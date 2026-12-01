@@ -13,11 +13,11 @@
     "@rspress/plugin-playground": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "solid-js": "^2.0.3"
+    "solid-js": "^2.0.4"
   },
   "devDependencies": {
     "@types/node": "^22.8.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }
 }
