@@ -73,7 +73,7 @@ jobs:
       # pnpm must exist before setup-node resolves the pnpm store for its
       # cache; without a version it reads the root `packageManager` field.
       - name: Enable pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
       - name: Activate Node.js 24 and pnpm
         id: node
@@ -156,7 +156,7 @@ jobs:
 
       - name: Run all Midscene cases
         id: midscene-test
-        uses: web-infra-dev/midscene-action@5ef922b20a69d69a0f34639c4c867ba2049f6ede # v1
+        uses: web-infra-dev/midscene-action@94837f568181d3e855a22a4854f4a2191ac82a6a # v1
         env:
           MIDSCENE_MODEL_API_KEY: ${{ secrets.MIDSCENE_MODEL_API_KEY }}
           MIDSCENE_MODEL_NAME: ${{ vars.MIDSCENE_MODEL_NAME || secrets.MIDSCENE_MODEL_NAME }}
