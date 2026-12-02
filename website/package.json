@@ -9,7 +9,7 @@
     "preview": "rspress preview"
   },
   "devDependencies": {
-    "@rsbuild/plugin-sass": "~2.0.1",
+    "@rsbuild/plugin-sass": "~2.1.0",
     "@rsdoctor/core": "2.0.4",
     "@rspress/core": "workspace:*",
     "@rspress/plugin-algolia": "workspace:*",
