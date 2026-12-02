@@ -1,4 +1,5 @@
 // cspell:ignore Googlebot
+import type { RouteMeta } from '@rspress/shared';
 import { describe, expect, test } from '@rstest/core';
 import {
   getInlineLocaleRedirectScript,
@@ -98,6 +99,7 @@ const runLocaleRedirectScript = (
   config: Parameters<typeof getInlineLocaleRedirectScript>[0],
   options: {
     language: string;
+    languages?: string[];
     pathname: string;
     search?: string;
     hash?: string;
@@ -106,54 +108,54 @@ const runLocaleRedirectScript = (
     blocked?: boolean;
     current?: string;
     links?: Record<string, string>;
+    devRoutes?: RouteMeta[];
   },
 ) => {
   let redirectedTo: string | undefined;
   const storage = options.storage ?? new Map<string, string>();
-  const script = renderLocalePage(
-    getInlineLocaleRedirectScript(config),
-    options.current ?? 'zh',
-    Object.entries(options.links ?? {}).map(([hrefLang, href]) => ({
-      hrefLang,
-      href,
-    })),
-  );
+  const script = options.devRoutes
+    ? getInlineLocaleRedirectScript(config, options.devRoutes)
+    : renderLocalePage(
+        getInlineLocaleRedirectScript(config),
+        options.current ?? 'zh',
+        Object.entries(options.links ?? {}).map(([hrefLang, href]) => ({
+          hrefLang,
+          href,
+        })),
+      );
+
+  const win: Record<string, unknown> = {
+    navigator: {
+      language: options.language,
+      ...(options.languages ? { languages: options.languages } : {}),
+      userAgent: options.userAgent ?? 'browser',
+    },
+    location: {
+      pathname: options.pathname,
+      search: options.search ?? '',
+      hash: options.hash ?? '',
+      replace: (url: string) => {
+        redirectedTo = url;
+      },
+    },
+  };
 
   Function(
     'window',
-    'document',
     'localStorage',
     script,
-  )(
-    {
-      addEventListener() {},
-      navigator: {
-        language: options.language,
-        userAgent: options.userAgent ?? 'browser',
-      },
-      location: {
-        pathname: options.pathname,
-        search: options.search ?? '',
-        hash: options.hash ?? '',
-        replace: (url: string) => {
-          redirectedTo = url;
-        },
-      },
+  )(win, {
+    getItem: (key: string) => {
+      if (options.blocked) throw new Error('Storage unavailable');
+      return storage.get(key) ?? null;
     },
-    { hidden: true, addEventListener() {} },
-    {
-      getItem: (key: string) => {
-        if (options.blocked) throw new Error('Storage unavailable');
-        return storage.get(key) ?? null;
-      },
-      setItem: (key: string, value: string) => {
-        if (options.blocked) throw new Error('Storage unavailable');
-        storage.set(key, value);
-      },
+    setItem: (key: string, value: string) => {
+      if (options.blocked) throw new Error('Storage unavailable');
+      storage.set(key, value);
     },
-  );
+  });
 
-  return { redirectedTo, storage };
+  return { redirectedTo, storage, win };
 };
 
 describe('getInlineLocaleRedirectScript', () => {
@@ -199,7 +201,7 @@ describe('getInlineLocaleRedirectScript', () => {
     expect(result.redirectedTo).toBe('/docs/v1/guide#start');
   });
 
-  test('ignores an unsupported saved or browser language', () => {
+  test('keeps the requested page when saved and browser languages are unsupported', () => {
     const storage = new Map([['rspress-locale:/', 'removed']]);
     const result = runLocaleRedirectScript(config, {
       language: 'nl-NL',
@@ -208,7 +210,110 @@ describe('getInlineLocaleRedirectScript', () => {
       links: { zh: '/guide' },
       storage,
     });
-    expect(result.redirectedTo).toBe('/guide');
+    expect(result.redirectedTo).toBeUndefined();
+  });
+
+  test('matches secondary navigator.languages and regional configured locales', () => {
+    expect(
+      runLocaleRedirectScript(config, {
+        language: 'de-DE',
+        languages: ['de-DE', 'en-GB'],
+        pathname: '/guide',
+        current: 'zh',
+        links: { en: '/en/guide' },
+      }).redirectedTo,
+    ).toBe('/en/guide');
+
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'en',
+          locales: [
+            { lang: 'en', label: 'English' },
+            { lang: 'zh_CN', label: '简体中文' },
+          ],
+        },
+        {
+          language: 'zh-Hans-CN',
+          pathname: '/guide',
+          current: 'en',
+          links: { 'zh-CN': '/zh_CN/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/zh_CN/guide');
+  });
+
+  test('normalizes unnormalized base and handles case-insensitive and malformed dev paths', () => {
+    const devRoutes: RouteMeta[] = [
+      {
+        routePath: '/guide/install',
+        pureRoutePath: '/guide/install',
+        lang: 'zh',
+        version: '',
+        absolutePath: '/zh/guide/install.md',
+        relativePath: 'zh/guide/install.md',
+        pageName: 'zh-install',
+      },
+      {
+        routePath: '/en/guide/install',
+        pureRoutePath: '/guide/install',
+        lang: 'en',
+        version: '',
+        absolutePath: '/en/guide/install.md',
+        relativePath: 'en/guide/install.md',
+        pageName: 'en-install',
+      },
+    ];
+
+    const caseResult = runLocaleRedirectScript(
+      { ...config, base: 'docs/' },
+      {
+        language: 'zh-CN',
+        pathname: '/docs/EN/Guide/Install',
+        devRoutes,
+      },
+    );
+    expect(caseResult.redirectedTo).toBe('/docs/guide/install.html');
+
+    const malformed = runLocaleRedirectScript(
+      { ...config, base: '/docs/' },
+      {
+        language: 'zh-CN',
+        pathname: '/docs/100%',
+        devRoutes,
+      },
+    );
+    expect(malformed.redirectedTo).toBeUndefined();
+  });
+
+  test('marks untranslated initial pages to skip dwell and omits self link from page data', () => {
+    const missing = runLocaleRedirectScript(config, {
+      language: 'en-US',
+      pathname: '/guide/quick-start',
+      current: 'zh',
+      links: {},
+    });
+    expect(missing.redirectedTo).toBeUndefined();
+    expect(missing.win.__rpNoDwell).toBe(1);
+
+    const matched = runLocaleRedirectScript(config, {
+      language: 'en-US',
+      pathname: '/en/',
+      current: 'en',
+      links: { zh: '/' },
+    });
+    expect(matched.redirectedTo).toBeUndefined();
+    expect(matched.win.__rpNoDwell).toBeUndefined();
+
+    const rendered = renderLocalePage(
+      getInlineLocaleRedirectScript(config),
+      'zh',
+      [
+        { hrefLang: 'zh', href: 'https://example.com/' },
+        { hrefLang: 'en', href: 'https://example.com/en/' },
+      ],
+    );
+    expect(rendered).toContain('p = ["zh",{"en":"/en/"}]');
   });
 
   test('does not redirect to a missing homepage or depend on storage access', () => {
@@ -223,9 +328,12 @@ describe('getInlineLocaleRedirectScript', () => {
         blocked: true,
       }).redirectedTo,
     ).toBe('/en/');
-    expect(
-      runLocaleRedirectScript(config, { ...options, userAgent: 'Googlebot' }),
-    ).toEqual({ redirectedTo: undefined, storage: new Map() });
+    const bot = runLocaleRedirectScript(config, {
+      ...options,
+      userAgent: 'Googlebot',
+    });
+    expect(bot.redirectedTo).toBeUndefined();
+    expect(bot.storage).toEqual(new Map());
   });
 
   test('preserves only-default-lang behavior', () => {
@@ -306,5 +414,11 @@ describe('getInlineLocaleRedirectScript', () => {
       }),
     ).toBe('');
     expect(getInlineLocaleRedirectScript({ locales: config.locales })).toBe('');
+    expect(
+      getInlineLocaleRedirectScript({
+        lang: 'zh',
+        locales: [{ lang: 'zh', label: '中文' }],
+      }),
+    ).toBe('');
   });
 });

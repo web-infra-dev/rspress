@@ -11,6 +11,7 @@ import { App } from './App';
 import { ErrorRoute } from './ErrorRoute';
 import { PageContext } from './hooks/usePage';
 import type { Page } from './initPageData';
+import { useLocalePreference } from './localePreference';
 import { PAGE_ROUTE_ID, pageDataLoader } from './pageDataLoader';
 
 nprogress.configure({ showSpinner: false });
@@ -28,6 +29,8 @@ function PageRoute() {
     },
     [page],
   );
+
+  useLocalePreference(data.routePath, data.pageType, data.lang);
 
   useEffect(() => {
     if (state === 'idle') {

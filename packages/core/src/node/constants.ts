@@ -51,7 +51,7 @@ const serializeInlineScriptData = (value: unknown) =>
 // wrong language while waiting for React to hydrate.
 export const getInlineLocaleRedirectScript = (
   config: UserConfig,
-  devRoutes?: () => RouteMeta[],
+  devRoutes?: RouteMeta[],
 ) => {
   const localeRedirect =
     config.route?.localeRedirect ??
@@ -60,7 +60,7 @@ export const getInlineLocaleRedirectScript = (
   const defaultLang = config.lang || '';
   const locales = config.locales ?? config.themeConfig?.locales ?? [];
 
-  if (localeRedirect === 'never' || !defaultLang || locales.length === 0) {
+  if (localeRedirect === 'never' || !defaultLang || locales.length < 2) {
     return '';
   }
 

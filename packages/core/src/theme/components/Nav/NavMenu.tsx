@@ -87,7 +87,7 @@ export function NavMenuItemWithChildren({
   return (
     <li
       className="rp-nav-menu__item"
-      data-rp-locale-menu={isLocaleMenu}
+      data-rp-locale-menu={isLocaleMenu ? '' : undefined}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleMouseEnter}

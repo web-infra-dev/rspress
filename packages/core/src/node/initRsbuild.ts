@@ -118,7 +118,7 @@ async function createInternalBuildConfig(
   const enableLlmsHint = isLlmsHintEnabled(config, enableSSG);
   const localeRedirectScript = getInlineLocaleRedirectScript(
     config,
-    isProduction() ? undefined : () => routeService.getRoutes(),
+    pluginDriver.isProd ? undefined : routeService.getRoutes(),
   );
 
   // In production, we need to add assetPrefix in asset path

@@ -23,7 +23,7 @@ export function NavScreenLangs() {
         </div>
       </div>
       <div
-        data-rp-locale-menu
+        data-rp-locale-menu=""
         className="rp-nav-screen-langs-group"
         style={{
           display: 'grid',

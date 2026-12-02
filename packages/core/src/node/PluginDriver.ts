@@ -108,6 +108,10 @@ export class PluginDriver {
     this.#plugins.push(plugin);
   }
 
+  get isProd(): boolean {
+    return this.#isProd;
+  }
+
   getPlugins() {
     return this.#plugins;
   }

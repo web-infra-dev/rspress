@@ -81,3 +81,50 @@ it('allows an environment-specific runtime override', async () => {
     'rspack',
   ]);
 });
+
+it('uses per-page locale placeholder in production builds regardless of NODE_ENV', async () => {
+  rs.stubEnv('NODE_ENV', 'development');
+  const driver = await PluginDriver.create(
+    {
+      root: directory,
+      lang: 'en',
+      locales: [
+        { lang: 'en', label: 'English' },
+        { lang: 'zh', label: '简体中文' },
+      ],
+    },
+    true,
+  );
+  const config = await driver.modifyConfig();
+  const routeService = await RouteService.create({
+    scanDir: directory,
+    config,
+    externalPages: [],
+  });
+  const rsbuild = await initRsbuild(
+    directory,
+    normalizeConfigResult(config),
+    driver,
+    routeService,
+    true,
+  );
+  const rsbuildConfig = rsbuild.getRsbuildConfig();
+  const tags = Array.isArray(rsbuildConfig.html?.tags)
+    ? rsbuildConfig.html.tags
+    : [];
+  const localeScript = tags.find(
+    tag =>
+      typeof tag === 'object' &&
+      tag &&
+      'children' in tag &&
+      typeof tag.children === 'string' &&
+      tag.children.includes('rspress-locale:'),
+  );
+  expect(
+    typeof localeScript === 'object' &&
+      localeScript &&
+      'children' in localeScript
+      ? localeScript.children
+      : '',
+  ).toContain('"__RSPRESS_LOCALE_PAGE__"');
+});
