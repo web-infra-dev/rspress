@@ -8,6 +8,7 @@ import {
   RSPRESS_VERSION,
 } from '../constants';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
+import { renderLocalePage } from '../localeRedirect';
 import { createError } from '../utils';
 import type { AlternateLink } from './alternateLinks';
 import { routePath2HtmlFileName } from './htmlFile';
@@ -53,7 +54,11 @@ export async function renderHtmlTemplate(
     await renderConfigHead(head, route),
     alternateLinkTags,
   ].join('');
-  const replacedHtmlTemplate = htmlTemplate
+  const replacedHtmlTemplate = renderLocalePage(
+    htmlTemplate,
+    route.lang,
+    alternateLinks,
+  )
     // Don't use `string` as second param
     // To avoid some special characters transformed to the marker, such as `$&`, etc.
     .replace(APP_HTML_MARKER, () => appHtml)

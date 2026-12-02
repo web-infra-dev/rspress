@@ -897,11 +897,11 @@ export default defineConfig({
 - **Type**: `'auto' | 'never' | 'only-default-lang'`
 - **Default**: `'auto'`
 
-Controls how first-time visitors are redirected to the closest configured locale based on `window.navigator.language`:
+Controls when Rspress redirects visitors to another language:
 
-- `auto`: Redirect from any locale to the closest configured locale.
+- `auto`: When visitors open a homepage or a documentation link, Rspress shows the same page in their saved language if a translation exists, even if the link specifies another language. Without a saved preference, it matches the browser language or falls back to the site default. After 30 seconds of visible browsing in that language, Rspress saves it in `localStorage` for this site. Switching languages in the language menu saves the choice immediately. If a translation is missing, the original page stays open.
 - `never`: Disable automatic locale redirects.
-- `only-default-lang`: Redirect only when the visitor opens the default locale.
+- `only-default-lang`: On the first visit only, redirect to the browser language if the visitor opens a page in the default locale.
 
 :::tip Prefer server-side redirects
 

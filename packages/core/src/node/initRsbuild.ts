@@ -116,7 +116,10 @@ async function createInternalBuildConfig(
   const base = config?.base ?? '/';
   const enableLlmsUI = isLlmsUIEnabled(config);
   const enableLlmsHint = isLlmsHintEnabled(config, enableSSG);
-  const localeRedirectScript = getInlineLocaleRedirectScript(config);
+  const localeRedirectScript = getInlineLocaleRedirectScript(
+    config,
+    isProduction() ? undefined : () => routeService.getRoutes(),
+  );
 
   // In production, we need to add assetPrefix in asset path
   const assetPrefix = isProduction()
