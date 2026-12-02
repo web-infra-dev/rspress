@@ -30,7 +30,7 @@
     "reset": "rimraf ./**/node_modules"
   },
   "dependencies": {
-    "@rsbuild/core": "^2.3.3",
+    "@rsbuild/core": "^2.3.7",
     "@shikijs/rehype": "^4.2.0",
     "@types/react": "^19.3.3",
     "mdast-util-mdx-jsx": "^3.2.2",
