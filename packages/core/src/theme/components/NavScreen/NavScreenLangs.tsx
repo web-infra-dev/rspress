@@ -7,7 +7,7 @@ import clsx from 'clsx';
 import { SvgDown } from './NavScreenMenuItem';
 
 export function NavScreenLangs() {
-  const { items, activeValue } = useLangsMenu();
+  const { items, activeValue, onLocaleSelect } = useLangsMenu();
   const [isOpen, setIsOpen] = useState(false);
   const t = useI18n();
 
@@ -24,6 +24,8 @@ export function NavScreenLangs() {
       </div>
       <div
         className="rp-nav-screen-langs-group"
+        onClickCapture={onLocaleSelect}
+        onAuxClickCapture={onLocaleSelect}
         style={{
           display: 'grid',
           gridTemplateRows: isOpen ? '1fr' : '0fr',

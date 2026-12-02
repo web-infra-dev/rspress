@@ -14,7 +14,7 @@ import {
   useHoverGroup,
 } from '@rspress/core/theme';
 import cls from 'clsx';
-import { type ReactNode, useMemo } from 'react';
+import { type MouseEventHandler, type ReactNode, useMemo } from 'react';
 import { NavListContext } from '../NavList/context';
 import { useLangsMenu, useVersionsMenu } from './hooks';
 import './NavMenu.scss';
@@ -71,9 +71,11 @@ export function NavMenuItemInner({
 export function NavMenuItemWithChildren({
   menuItem,
   activeMatcher,
+  onLocaleSelect,
 }: {
   menuItem: NavItemWithChildren | NavItemWithLinkAndChildren;
   activeMatcher?: HoverGroupProps['activeMatcher'];
+  onLocaleSelect?: MouseEventHandler<HTMLLIElement>;
 }) {
   const { handleMouseEnter, handleMouseLeave, hoverGroup } = useHoverGroup({
     items: menuItem.items,
@@ -88,6 +90,8 @@ export function NavMenuItemWithChildren({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleMouseEnter}
+      onClickCapture={onLocaleSelect}
+      onAuxClickCapture={onLocaleSelect}
     >
       <NavMenuItemInner menuItem={menuItem}>
         {hasItems && <SvgDown className="rp-nav-menu__item__icon" />}
@@ -144,12 +148,13 @@ export function NavMenuDivider() {
 }
 
 export function NavLangs() {
-  const { items, activeValue } = useLangsMenu();
+  const { items, activeValue, onLocaleSelect } = useLangsMenu();
 
   return items.length > 1 ? (
     <NavMenuItemWithChildren
       menuItem={{ text: activeValue, items }}
       activeMatcher={item => item.text === activeValue}
+      onLocaleSelect={onLocaleSelect}
     />
   ) : null;
 }

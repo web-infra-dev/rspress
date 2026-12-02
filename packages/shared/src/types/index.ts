@@ -645,8 +645,7 @@ export interface RouteOptions {
    */
   cleanUrlsRedirect?: boolean;
   /**
-   * How to redirect first-time visitors to the closest configured locale
-   * based on their browser language.
+   * How to redirect visitors based on their browser language or saved locale.
    * @default 'auto'
    */
   localeRedirect?: 'auto' | 'never' | 'only-default-lang';

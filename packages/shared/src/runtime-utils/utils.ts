@@ -80,6 +80,13 @@ export function removeTrailingSlash(url: string) {
   return url.charAt(url.length - 1) === '/' ? url.slice(0, -1) : url;
 }
 
+export function getLocaleStorageKey(base = '/'): string {
+  const normalizedBase = addTrailingSlash(
+    addLeadingSlash(normalizePosixPath(base)),
+  );
+  return `rspress-locale:${normalizedBase}`;
+}
+
 const EXTERNAL_URL_SCHEME_REGEXP = /^[a-zA-Z][a-zA-Z\d+\-.]*:/;
 const UNSAFE_EXTERNAL_URL_SCHEME_REGEXP = /^(?:javascript|data|file):/i;
 

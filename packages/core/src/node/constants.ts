@@ -2,11 +2,13 @@ import {
   getDefaultDarkModeValue,
   isDarkModeSwitchEnabled,
   type DarkMode,
+  type RouteMeta,
   type UserConfig,
 } from '@rspress/shared';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { version } from '../../package.json';
+import { getAutoLocaleScript } from './localeRedirect';
 
 const require = createRequire(import.meta.url);
 
@@ -47,7 +49,10 @@ const serializeInlineScriptData = (value: unknown) =>
 
 // Resolve the locale before the first render to avoid showing content in the
 // wrong language while waiting for React to hydrate.
-export const getInlineLocaleRedirectScript = (config: UserConfig) => {
+export const getInlineLocaleRedirectScript = (
+  config: UserConfig,
+  devRoutes?: RouteMeta[],
+) => {
   const localeRedirect =
     config.route?.localeRedirect ??
     config.themeConfig?.localeRedirect ??
@@ -55,13 +60,16 @@ export const getInlineLocaleRedirectScript = (config: UserConfig) => {
   const defaultLang = config.lang || '';
   const locales = config.locales ?? config.themeConfig?.locales ?? [];
 
-  if (localeRedirect === 'never' || !defaultLang || locales.length === 0) {
+  if (localeRedirect === 'never' || !defaultLang || locales.length < 2) {
     return '';
   }
 
   const langs = locales.map(locale => locale.lang);
-  const versions = config.multiVersion?.versions ?? [];
   const base = (config.base ?? '/').replace(/\/$/, '');
+  if (localeRedirect === 'auto') {
+    return getAutoLocaleScript(config, langs, devRoutes);
+  }
+  const versions = config.multiVersion?.versions ?? [];
   const routePathname = base ? 'cleanPathname' : 'pathname';
   const pathDeclarations = base
     ? `base = ${serializeInlineScriptData(base)}, cleanPathname = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname, pathSegments = cleanPathname.split('/').filter(Boolean)`
@@ -82,22 +90,9 @@ export const getInlineLocaleRedirectScript = (config: UserConfig) => {
   const replaceLocationScript = `
   var newPathname = '/' + newPathSegments.join('/'), trailingSlash = newPathname !== '/' && ${routePathname}.endsWith('/') ? '/' : ''
   window.location['replace'](${base ? 'base + ' : ''}newPathname + trailingSlash + search)`;
-  const redirectScript =
-    localeRedirect === 'only-default-lang'
-      ? `if (currentLang === defaultLang && langs.includes(targetLang) && targetLang !== defaultLang) {
+  const redirectScript = `if (currentLang === defaultLang && langs.includes(targetLang) && targetLang !== defaultLang) {
         var newPathSegments = pathSegments.slice()
         newPathSegments.splice(${langIndex}, 0, targetLang)
-        ${replaceLocationScript}
-      }`
-      : `if (langs.includes(targetLang) && targetLang !== currentLang) {
-        var newPathSegments = pathSegments.slice()
-        if (targetLang === defaultLang) {
-          newPathSegments.splice(${langIndex}, 1)
-        } else if (currentLang === defaultLang) {
-          newPathSegments.splice(${langIndex}, 0, targetLang)
-        } else {
-          newPathSegments[${langIndex}] = targetLang
-        }
         ${replaceLocationScript}
       }`;
 
