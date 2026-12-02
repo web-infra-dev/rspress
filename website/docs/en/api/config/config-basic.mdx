@@ -894,14 +894,15 @@ export default defineConfig({
 
 <VersionBadge version="2.0.19" />
 
-- **Type**: `'auto' | 'never' | 'only-default-lang'`
+- **Type**: `'auto' | 'never' | 'only-default-lang' | 'preferred'`
 - **Default**: `'auto'`
 
-Controls how first-time visitors are redirected to the closest configured locale based on `window.navigator.language`:
+Controls how the site chooses a locale in the browser:
 
-- `auto`: Redirect from any locale to the closest configured locale.
+- `auto`: On the first visit, redirect from any locale to the closest configured locale.
 - `never`: Disable automatic locale redirects.
-- `only-default-lang`: Redirect only when the visitor opens the default locale.
+- `only-default-lang`: On the first visit, redirect only from the default locale.
+- `preferred`: On every navigation, use the language the visitor selected in the language menu. Until the visitor makes a selection, follow the browser language, falling back to the site default. Keep the current page if the preferred translation is unavailable.
 
 :::tip Prefer server-side redirects
 

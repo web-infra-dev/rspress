@@ -888,14 +888,15 @@ export default defineConfig({
 
 <VersionBadge version="2.0.19" />
 
-- **类型**：`'auto' | 'never' | 'only-default-lang'`
+- **类型**：`'auto' | 'never' | 'only-default-lang' | 'preferred'`
 - **默认值**：`'auto'`
 
-控制如何根据 `window.navigator.language` 将首次访问的用户重定向到最匹配的已配置语言：
+控制站点如何在浏览器中选择语言：
 
-- `auto`：从任意语言重定向到最匹配的已配置语言。
+- `auto`：首次访问时，从任意语言重定向到最匹配的已配置语言。
 - `never`：禁用自动语言重定向。
-- `only-default-lang`：仅在访问默认语言时重定向。
+- `only-default-lang`：首次访问时，仅从默认语言重定向。
+- `preferred`：每次导航都优先使用访客在语言菜单中选择的语言。访客尚未选择时，跟随浏览器语言；没有匹配项时使用站点默认语言。如果当前页面没有相应译文，则保留当前页面。
 
 :::tip 建议使用服务端重定向
 

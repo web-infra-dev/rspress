@@ -645,11 +645,10 @@ export interface RouteOptions {
    */
   cleanUrlsRedirect?: boolean;
   /**
-   * How to redirect first-time visitors to the closest configured locale
-   * based on their browser language.
+   * How to select a locale from the browser language or a visitor's saved choice.
    * @default 'auto'
    */
-  localeRedirect?: 'auto' | 'never' | 'only-default-lang';
+  localeRedirect?: 'auto' | 'never' | 'only-default-lang' | 'preferred';
   /**
    * Enable concurrent, optimized routing for internal links rendered by
    * Rspress' default Link component.

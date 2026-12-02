@@ -1,4 +1,4 @@
-import { PageContext, useLocation } from '@rspress/core/runtime';
+import { PageContext, useLocation, useSite } from '@rspress/core/runtime';
 import {
   Layout,
   LlmsHint,
@@ -9,6 +9,7 @@ import {
   useWebMcpPageReading,
 } from '@rspress/core/theme';
 import React, { useContext } from 'react';
+import { PreferredLocale } from './PreferredLocale';
 import { useGlobalComponents } from './hooks/useGlobalComponents';
 
 enum QueryStatus {
@@ -38,6 +39,7 @@ const WebMCP =
     : null;
 
 export function App() {
+  const { site } = useSite();
   const globalComponents = useGlobalComponents();
   const { data } = useContext(PageContext);
   const location = useLocation();
@@ -64,6 +66,7 @@ export function App() {
       {WebMCP && <WebMCP />}
       {import.meta.env.ENABLE_LLMS_HINT && <LlmsHint />}
       <Layout />
+      {site.route.localeRedirect === 'preferred' && <PreferredLocale />}
       {
         // Global UI
         !hideGlobalUIComponents &&

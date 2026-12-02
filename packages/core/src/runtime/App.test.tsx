@@ -19,6 +19,7 @@ rs.mock('@rspress/core/runtime', () => ({
     },
     setData: () => {},
   }),
+  useSite: () => ({ site: { route: {} } }),
   useLocation: () => ({
     pathname: '/',
     search: '',

@@ -71,7 +71,9 @@ export function NavMenuItemInner({
 export function NavMenuItemWithChildren({
   menuItem,
   activeMatcher,
+  isLocaleMenu,
 }: {
+  isLocaleMenu?: boolean;
   menuItem: NavItemWithChildren | NavItemWithLinkAndChildren;
   activeMatcher?: HoverGroupProps['activeMatcher'];
 }) {
@@ -85,6 +87,7 @@ export function NavMenuItemWithChildren({
   return (
     <li
       className="rp-nav-menu__item"
+      data-rspress-locale-menu={isLocaleMenu || undefined}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleMouseEnter}
@@ -148,6 +151,7 @@ export function NavLangs() {
 
   return items.length > 1 ? (
     <NavMenuItemWithChildren
+      isLocaleMenu
       menuItem={{ text: activeValue, items }}
       activeMatcher={item => item.text === activeValue}
     />
