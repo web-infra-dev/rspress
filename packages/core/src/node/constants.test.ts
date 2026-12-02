@@ -155,7 +155,7 @@ const runLocaleRedirectScript = (
     },
   });
 
-  return { redirectedTo, storage, win };
+  return { redirectedTo, storage };
 };
 
 describe('getInlineLocaleRedirectScript', () => {
@@ -286,7 +286,7 @@ describe('getInlineLocaleRedirectScript', () => {
     expect(malformed.redirectedTo).toBeUndefined();
   });
 
-  test('marks untranslated initial pages to skip dwell and omits self link from page data', () => {
+  test('keeps untranslated and already matched pages without saving a preference', () => {
     const missing = runLocaleRedirectScript(config, {
       language: 'en-US',
       pathname: '/guide/quick-start',
@@ -294,7 +294,7 @@ describe('getInlineLocaleRedirectScript', () => {
       links: {},
     });
     expect(missing.redirectedTo).toBeUndefined();
-    expect(missing.win.__rpNoDwell).toBe(1);
+    expect(missing.storage.size).toBe(0);
 
     const matched = runLocaleRedirectScript(config, {
       language: 'en-US',
@@ -303,8 +303,10 @@ describe('getInlineLocaleRedirectScript', () => {
       links: { zh: '/' },
     });
     expect(matched.redirectedTo).toBeUndefined();
-    expect(matched.win.__rpNoDwell).toBeUndefined();
+    expect(matched.storage.size).toBe(0);
+  });
 
+  test('omits the current language from alternate page data', () => {
     const rendered = renderLocalePage(
       getInlineLocaleRedirectScript(config),
       'zh',

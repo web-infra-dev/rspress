@@ -22,9 +22,10 @@ test.afterAll(async () => {
   if (app) await killProcess(app);
 });
 
-test('keeps the requested page when a translation is missing', async ({
+test('keeps an untranslated page without saving its language', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'language', { value: 'en-US' }),
   );
@@ -32,6 +33,10 @@ test('keeps the requested page when a translation is missing', async ({
   await page.goto(url);
   await expect(page).toHaveURL(url);
   await expect(page.getByRole('link', { name: /绝对路径/ })).toBeVisible();
+  await page.clock.fastForward(31000);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
+  ).toBeNull();
 });
 
 test('keeps the requested page when the browser language is unsupported', async ({
@@ -86,7 +91,7 @@ test('redirects before hydration even when external scripts are blocked', async 
   ).toBeNull();
 });
 
-test('saves preferred language only after 30 seconds of visible browsing', async ({
+test('matches the browser on repeated visits without saving a preference', async ({
   page,
 }) => {
   await page.clock.install();
@@ -98,19 +103,10 @@ test('saves preferred language only after 30 seconds of visible browsing', async
   await expect(
     page.getByRole('heading', { name: 'Index', exact: true }),
   ).toBeVisible();
-  const preference = () =>
-    page.evaluate(() => localStorage.getItem('rspress-locale:/docs/'));
-  expect(await preference()).toBeNull();
-  await page.clock.fastForward(10000);
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', {
-      value: true,
-      configurable: true,
-    });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.clock.fastForward(60000);
-  expect(await preference()).toBeNull();
+  await page.clock.fastForward(31000);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
+  ).toBeNull();
   await page.goto(`${base}guide/basic/install?from=share#intro`);
   await expect(page).toHaveURL(
     `${base}en/guide/basic/install?from=share#intro`,
@@ -118,10 +114,12 @@ test('saves preferred language only after 30 seconds of visible browsing', async
   await expect(
     page.getByRole('heading', { name: 'Install', exact: true }),
   ).toBeVisible();
-  await page.clock.fastForward(19000);
-  expect(await preference()).toBeNull();
-  await page.clock.fastForward(1001);
-  expect(await preference()).toBe('en');
+  await page.clock.fastForward(31000);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
+  ).toBeNull();
+  await page.goto(base);
+  await expect(page).toHaveURL(`${base}en/`);
 });
 
 for (const mobile of [false, true]) {
@@ -129,7 +127,6 @@ for (const mobile of [false, true]) {
     page,
   }) => {
     await page.setViewportSize({ width: mobile ? 375 : 1440, height: 800 });
-    await page.clock.install();
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'language', { value: 'en-US' }),
     );
@@ -152,10 +149,6 @@ for (const mobile of [false, true]) {
     expect(
       await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
     ).toBe('zh');
-    await page.clock.fastForward(31000);
-    expect(
-      await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
-    ).toBe('zh');
     const shared = `${base}en/guide/basic/install`;
     await page.goto(shared);
     await expect(page).toHaveURL(`${base}guide/basic/install`);
@@ -167,42 +160,49 @@ for (const mobile of [false, true]) {
   });
 }
 
-test('persists a Cmd/Ctrl-clicked language menu choice so the new tab stays on that language', async ({
-  page,
-  context,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 800 });
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'language', { value: 'en-US' }),
-  );
-  await page.goto(base);
-  await expect(page).toHaveURL(`${base}en/`);
-  await page.evaluate(() =>
-    localStorage.setItem('rspress-locale:/docs/', 'en'),
-  );
-  await page
-    .locator('.rp-nav__others .rp-nav-menu__item__container', {
-      hasText: 'English',
-    })
-    .hover();
+for (const button of ['left', 'middle'] as const) {
+  test(`persists a ${button === 'left' ? 'Cmd/Ctrl' : 'middle'}-clicked language menu choice before opening a new tab`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'language', { value: 'en-US' }),
+    );
+    await page.goto(base);
+    await expect(page).toHaveURL(`${base}en/`);
+    await page.evaluate(() =>
+      localStorage.setItem('rspress-locale:/docs/', 'en'),
+    );
+    await page
+      .locator('.rp-nav__others .rp-nav-menu__item__container', {
+        hasText: 'English',
+      })
+      .hover();
 
-  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
-  const [newPage] = await Promise.all([
-    context.waitForEvent('page'),
-    page.locator('a[hreflang="zh"]:visible').click({ modifiers: [modifier] }),
-  ]);
-  await newPage.waitForLoadState('domcontentloaded');
-  await expect(newPage).toHaveURL(base);
-  await expect(
-    newPage.getByRole('heading', { name: '首页', exact: true }),
-  ).toBeVisible();
-  expect(
-    await newPage.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
-  ).toBe('zh');
-  await newPage.close();
-});
+    const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+    const [newPage] = await Promise.all([
+      context.waitForEvent('page'),
+      page.locator('a[hreflang="zh"]:visible').click({
+        button,
+        modifiers: button === 'left' ? [modifier] : [],
+      }),
+    ]);
+    await newPage.waitForLoadState('domcontentloaded');
+    await expect(newPage).toHaveURL(base);
+    await expect(
+      newPage.getByRole('heading', { name: '首页', exact: true }),
+    ).toBeVisible();
+    expect(
+      await newPage.evaluate(() =>
+        localStorage.getItem('rspress-locale:/docs/'),
+      ),
+    ).toBe('zh');
+    await newPage.close();
+  });
+}
 
-test('tracks dwell time per language across client-side SPA navigation', async ({
+test('does not save a preference after client-side navigation to an untranslated page', async ({
   page,
 }) => {
   await page.clock.install();
@@ -215,25 +215,22 @@ test('tracks dwell time per language across client-side SPA navigation', async (
     page.getByRole('heading', { name: 'Index', exact: true }),
   ).toBeVisible();
 
-  const preference = () =>
-    page.evaluate(() => localStorage.getItem('rspress-locale:/docs/'));
-
-  await page.clock.fastForward(10000);
-  expect(await preference()).toBeNull();
-
   await page.evaluate(() => {
-    window.history.pushState({}, '', '/docs/guide/basic/install');
+    window.history.pushState({}, '', '/docs/guide/basic/quick-start');
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
+  await expect(page.getByRole('heading', { name: '快速开始' })).toBeVisible();
+  await page.clock.fastForward(31000);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
+  ).toBeNull();
+
+  await page.getByRole('link', { name: /绝对路径/ }).click();
   await expect(
     page.getByRole('heading', { name: '安装', exact: true }),
   ).toBeVisible();
-
-  // 10s on English + 25s on Chinese must not save English or prematurely save Chinese.
-  await page.clock.fastForward(25000);
-  expect(await preference()).toBeNull();
-
-  // After 30s total on Chinese, Chinese is saved.
-  await page.clock.fastForward(5000);
-  expect(await preference()).toBe('zh');
+  await expect(page).toHaveURL(`${base}guide/basic/install`);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rspress-locale:/docs/')),
+  ).toBeNull();
 });

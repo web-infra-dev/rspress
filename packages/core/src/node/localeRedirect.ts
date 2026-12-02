@@ -1,5 +1,6 @@
 import {
   addLeadingSlash,
+  getLocaleStorageKey,
   normalizePosixPath,
   removeTrailingSlash,
   type RouteMeta,
@@ -51,9 +52,9 @@ export function getAutoLocaleScript(
   langs: string[],
   devRoutes?: RouteMeta[],
 ) {
-  const base = normalizeBase(config.base);
   let page = localePageMarker;
   if (devRoutes) {
+    const base = normalizeBase(config.base);
     const alternates = createAlternateLinksByRoute(devRoutes, config);
     const pages = Object.fromEntries(
       devRoutes.map(route => [
@@ -70,7 +71,7 @@ export function getAutoLocaleScript(
     if (!p || !p[0]) return;
     const L = ${serialize(langs)}, N = s => (s || '').replaceAll('_', '-').toLowerCase();
     let g;
-    try { g = localStorage.getItem(${serialize(`rspress-locale:${base}/`)}); } catch {}
+    try { g = localStorage.getItem(${serialize(getLocaleStorageKey(config.base))}); } catch {}
     if (!L.includes(g)) {
       g = undefined;
       const B = n.languages && n.languages[0] === n.language ? n.languages : [n.language];
@@ -84,7 +85,6 @@ export function getAutoLocaleScript(
     if (g && g !== p[0]) {
       const u = p[1] && p[1][g.replaceAll('_', '-')];
       if (typeof u === 'string' && u !== pathname) window.location['replace'](u + search + hash);
-      else window.__rpNoDwell = 1;
     }
   })();`.replace(/\n\s*/g, '');
 }

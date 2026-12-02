@@ -899,7 +899,7 @@ export default defineConfig({
 
 Controls when Rspress redirects visitors to another language:
 
-- `auto`: When visitors open a homepage or a documentation link, Rspress shows the same page in their saved language if a translation exists, even if the link specifies another language. Without a saved preference, it matches the browser's preferred languages; if none match a configured locale, it keeps the requested page. After 30 seconds of visible browsing in a language, Rspress saves it in `localStorage` for this site. Switching languages in the language menu saves the choice immediately. If a translation is missing, the original page stays open.
+- `auto`: When visitors open a homepage or a documentation link, Rspress shows the same page in their saved language if a translation exists, even if the link specifies another language. Only switching languages in the language menu saves a preference in `localStorage` for this site. Without a saved preference, Rspress matches the browser's preferred languages on every visit. If no configured locale matches or the target translation is missing, Rspress keeps the requested page.
 - `never`: Disable automatic locale redirects.
 - `only-default-lang`: On the first visit only, redirect to the browser language if the visitor opens a page in the default locale.
 

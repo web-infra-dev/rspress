@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 import {
+  getLocaleStorageKey,
   isExternalUrl,
   normalizeHref,
   normalizePosixPath,
@@ -83,6 +84,16 @@ describe('shared runtime utils', () => {
     expect(normalizePosixPath('/usr/./local/../../bin')).toBe('/bin');
     expect(normalizePosixPath('/')).toBe('/');
     expect(normalizePosixPath('')).toBe('');
+  });
+
+  test('normalizes locale preference storage keys for each base path', () => {
+    expect(getLocaleStorageKey()).toBe('rspress-locale:/');
+    expect(getLocaleStorageKey('/')).toBe('rspress-locale:/');
+    expect(getLocaleStorageKey('docs/')).toBe('rspress-locale:/docs/');
+    expect(getLocaleStorageKey('/docs')).toBe('rspress-locale:/docs/');
+    expect(getLocaleStorageKey('/docs//v2/../guide/')).toBe(
+      'rspress-locale:/docs/guide/',
+    );
   });
 
   test('normalizeHref', () => {
