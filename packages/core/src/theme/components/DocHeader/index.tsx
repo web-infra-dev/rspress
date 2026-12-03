@@ -7,19 +7,18 @@ import {
 } from '@rspress/core/theme';
 import clsx from 'clsx';
 import type React from 'react';
-import './index.scss';
 
 export interface DocHeaderProps extends React.ComponentProps<'h1'> {
   /**
-   * Optional content rendered before the heading row (e.g. status badges or breadcrumbs).
+   * Optional content rendered before the heading.
    */
   beforeTitle?: React.ReactNode;
   /**
-   * Optional content rendered after the header content.
+   * Optional content rendered after the heading and actions.
    */
   afterTitle?: React.ReactNode;
   /**
-   * Custom tag element rendered alongside the title.
+   * Custom tag element rendered inside the heading.
    * Defaults to `<Tag tag={frontmatter.tag} />`.
    * Pass `null` or `false` to hide the default tag.
    */
@@ -74,23 +73,14 @@ export function DocHeader(props: DocHeaderProps) {
     ) : null;
 
   return (
-    <header className="rp-doc-header">
+    <>
       {beforeTitle}
-      <div className="rp-doc-header__title-row">
-        <h1
-          className={clsx('rp-toc-include', 'rp-doc-header__title', className)}
-          {...rest}
-        >
-          {children}
-        </h1>
-        {resolvedTag && (
-          <div className="rp-doc-header__tags rp-not-doc">{resolvedTag}</div>
-        )}
-      </div>
-      {resolvedActions && (
-        <div className="rp-doc-header__actions">{resolvedActions}</div>
-      )}
+      <h1 className={clsx('rp-toc-include', className)} {...rest}>
+        {children}
+        {resolvedTag ? <> {resolvedTag}</> : null}
+      </h1>
+      {resolvedActions}
       {afterTitle}
-    </header>
+    </>
   );
 }

@@ -5,7 +5,7 @@ overviewHeaders: []
 
 # DocHeader
 
-`DocHeader` renders the header area for doc page H1 headings, separating the `<h1>` title, frontmatter `tag`, and built-in LLMs actions (`LlmsCopyButton` and `LlmsViewOptions`).
+`DocHeader` renders the header area for doc page H1 headings, combining the `<h1>` title, frontmatter `tag`, and built-in LLMs actions (`LlmsCopyButton` and `LlmsViewOptions`) without introducing extra wrapper DOM around `<h1>`.
 
 ## Usage
 
@@ -13,7 +13,7 @@ This component is automatically rendered by the default MDX `h1` component and u
 
 ### Customize via props
 
-Wrap `DocHeader` from `@rspress/core/theme-original` in your custom theme to add content before/after the title, or override/hide the built-in `tag` and `actions` areas:
+Wrap `DocHeader` from `@rspress/core/theme-original` in your custom theme to add content before or after the title, or override/hide the built-in `tag` and `actions` areas:
 
 ```tsx title="theme/index.tsx"
 import {
@@ -52,8 +52,8 @@ Then re-export it from `theme/index.tsx` and edit `theme/components/DocHeader/in
 
 `DocHeaderProps` extends `React.ComponentProps<'h1'>` with the following optional slots:
 
-- `beforeTitle?: React.ReactNode` - Content rendered above the title row.
-- `afterTitle?: React.ReactNode` - Content rendered below the header content.
+- `beforeTitle?: React.ReactNode` - Content rendered before the heading.
+- `afterTitle?: React.ReactNode` - Content rendered after the heading and actions.
 - `tag?: React.ReactNode` - Custom tag element. Defaults to `<Tag tag={frontmatter.tag} />`. Pass `null` or `false` to hide it.
 - `actions?: React.ReactNode` - Custom actions area. Defaults to `<LlmsContainer>` with `LlmsCopyButton` and `LlmsViewOptions` when enabled with `themeConfig.llmsUI.placement: 'title'`. Pass `null` or `false` to hide it.
 
