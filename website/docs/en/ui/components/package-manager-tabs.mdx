@@ -33,6 +33,7 @@ import { PackageManagerTabs } from '@rspress/core/theme';
     pnpm: 'pnpm create rspress@latest',
     bun: 'bun create rspress@latest',
     deno: 'deno init --npm rspress@latest',
+    vlt: 'vlt create rspress@latest',
   }}
 />
 ```
@@ -62,12 +63,12 @@ type PackageManagerTabProps = (
   | {
       command: string;
       /**
-       * If true, use local package execution (npx <pkg>, yarn <pkg>, pnpm <pkg>, bun <pkg>, deno run <pkg>).
+       * If true, use local package execution (npx <pkg>, yarn <pkg>, pnpm <pkg>, bun <pkg>, deno run <pkg>, vlx <pkg>).
        * For packages installed in node_modules.
        */
       exec?: boolean;
       /**
-       * If true, use remote package execution (npx, yarn dlx, pnpm dlx, bunx, deno run).
+       * If true, use remote package execution (npx, yarn dlx, pnpm dlx, bunx, deno run, vlx).
        * For downloading and running packages directly without local install.
        * Takes priority over exec.
        */
@@ -81,6 +82,7 @@ type PackageManagerTabProps = (
         pnpm?: string;
         bun?: string;
         deno?: string;
+        vlt?: string;
       };
       exec?: never;
       dlx?: never;
@@ -101,8 +103,9 @@ type PackageManagerTabProps = (
 
 :::tip
 
-- When `command` is a string, the component auto prefixes the correct package manager command and renders npm, yarn, pnpm, bun, and deno tabs by default.
+- When `command` is a string, the component auto prefixes the correct package manager command and renders npm, yarn, pnpm, bun, deno, and vlt tabs by default.
 - For install commands, yarn, pnpm, bun, and deno tabs automatically replace `install` with `add`.
 - In the deno tab, packages without an explicit source automatically get the `npm:` prefix.
+- In the vlt tab, `vlx` commands with flags automatically get a `--` after `vlx`, so the flags reach the package.
 
 :::

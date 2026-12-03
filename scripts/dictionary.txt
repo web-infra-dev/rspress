@@ -190,6 +190,7 @@ unshift
 unstub
 upath
 videoid
+vlx
 watchpack
 webm
 webp
