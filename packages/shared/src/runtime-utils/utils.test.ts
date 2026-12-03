@@ -25,6 +25,10 @@ describe('shared runtime utils', () => {
 
     // a lang that is a prefix of another lang
     expect(withoutLang('/zh-Hans/guide/', ['zh', 'zh-Hans'])).toBe('/guide/');
+
+    // regexp metacharacters in a lang are matched literally
+    expect(withoutLang('/c++/guide/', ['c++'])).toBe('/guide/');
+    expect(withoutLang('/zhXCN/guide/', ['zh.CN'])).toBe('/zhXCN/guide/');
   });
 
   test('withBase', () => {
@@ -82,6 +86,11 @@ describe('shared runtime utils', () => {
 
     // url that only shares a prefix with the base
     expect(removeBase('/docsify/', '/docs/')).toBe('/docsify/');
+
+    // regexp metacharacters in the base are matched literally
+    expect(removeBase('/c++/guide/', '/c++/')).toBe('/guide/');
+    expect(removeBase('/docs(v2)/guide/', '/docs(v2)')).toBe('/guide/');
+    expect(removeBase('/v1X0/guide/', '/v1.0/')).toBe('/v1X0/guide/');
   });
 
   test('normalizePosix', () => {
