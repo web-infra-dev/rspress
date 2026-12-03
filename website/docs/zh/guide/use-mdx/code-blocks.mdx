@@ -201,7 +201,7 @@ function hello() {
 }
 ```
 
-你也可以通过在配置文件中设置 [`showLineNumbers`](/api/config/config-build#markdownshowlinenumbers) 选项来全局启用行号：
+你也可以通过在配置文件中设置 [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) 选项来全局启用行号：
 
 ```ts title="rspress.config.ts"
 export default {
@@ -240,7 +240,7 @@ const longLine = '这是一行很长的代码，当存在 wrapCode meta 属性�
 const longLine = '这是一行很长的代码，当存在 wrapCode meta 属性时会自动换行显示';
 ```
 
-你也可以通过在配置文件中设置 [`defaultWrapCode`](/api/config/config-build#markdowndefaultwrapcode) 选项来全局启用代码换行：
+你也可以通过在配置文件中设置 [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) 选项来全局启用代码换行：
 
 ```ts title="rspress.config.ts"
 export default {
@@ -266,7 +266,7 @@ const longLine = '此代码块不会换行，即使全局启用了 defaultWrapCo
 
 - **`fold`**：可折叠代码块，底部显示展开按钮。高度默认 300px。
 - **`height=X`**：固定高度，显示垂直滚动条。如果同时使用 `fold`，则以指定高度折叠而非滚动。
-- **无 meta**：默认完全展开。可通过 [`markdown.defaultCodeOverflow`](/api/config/config-build#markdowndefaultcodeoverflow) 全局配置默认行为。
+- **无 meta**：默认完全展开。可通过 [`markdown.defaultCodeOverflow`](/api/config/config-markdown#markdowndefaultcodeoverflow) 全局配置默认行为。
 
 ### 折叠
 
@@ -386,7 +386,7 @@ function test() {
 
 Rspress 使用 [Shiki](https://shiki.style) 进行编译时的代码高亮，提供了灵活扩展的代码块能力。
 
-Rspress 内置了来自 [@shikijs/transformers](https://shiki.style/packages/transformers) 的一些 transformers，也可以通过 [`markdown.shiki.transformers`](../../api/config/config-build.mdx#markdownshikitransformers) 配置添加自定义 transformers。
+Rspress 内置了来自 [@shikijs/transformers](https://shiki.style/packages/transformers) 的一些 transformers，也可以通过 [`markdown.shiki.transformers`](../../api/config/config-markdown.mdx#markdownshikitransformers) 配置添加自定义 transformers。
 
 ### transformerNotationWordHighlight
 

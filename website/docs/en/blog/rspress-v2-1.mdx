@@ -139,7 +139,7 @@ Markdown code blocks and [`CodeBlockRuntime`](/ui/components/code-block-runtime)
 
 Rspress also re-exports all `@shikijs/transformers` exports from `@rspress/core/shiki-transformers`, so you can import additional transformers without installing a separate package.
 
-Use [`markdown.shiki.transformers`](/api/config/config-build#markdownshikitransformers) to add transformers or customize a default transformer. A custom transformer with the same `name` replaces the corresponding default while preserving the others. See [Shiki transformers](/guide/use-mdx/code-blocks#shiki-transformers) for examples.
+Use [`markdown.shiki.transformers`](/api/config/config-markdown#markdownshikitransformers) to add transformers or customize a default transformer. A custom transformer with the same `name` replaces the corresponding default while preserving the others. See [Shiki transformers](/guide/use-mdx/code-blocks#shiki-transformers) for examples.
 
 ## Built-in sitemaps
 
@@ -168,7 +168,7 @@ Your hosting platform must serve `/foo.html` directly when `/foo` is requested. 
 
 ## Internal anchor validation by default
 
-[`markdown.link.checkAnchors`](/api/config/config-build#markdownlinkcheckanchors) now defaults to `true` instead of `false`. Rspress checks whether linked sections exist, catching stale links such as `/guide/config#old-heading` after a heading is renamed.
+[`markdown.link.checkAnchors`](/api/config/config-markdown#markdownlinkcheckanchors) now defaults to `true` instead of `false`. Rspress checks whether linked sections exist, catching stale links such as `/guide/config#old-heading` after a heading is renamed.
 
 Validation covers same-page, relative, and absolute internal links to Markdown and MDX pages, and skips external URLs. Use `markdown.link.checkAnchors.excludes` for anchors that cannot be identified statically, such as dynamically generated anchors, or set `checkAnchors: false` to disable validation.
 

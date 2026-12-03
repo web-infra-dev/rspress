@@ -139,7 +139,7 @@ Markdown 代码块和 [`CodeBlockRuntime`](/zh/ui/components/code-block-runtime)
 
 Rspress 还通过 `@rspress/core/shiki-transformers` 重新导出 `@shikijs/transformers` 的所有导出，无需单独安装依赖即可导入更多 transformers。
 
-通过 [`markdown.shiki.transformers`](/zh/api/config/config-build#markdownshikitransformers) 可以添加 transformer 或自定义默认项。与默认项的 `name` 相同时会替换对应项，其他默认项会保留。示例见 [Shiki transformers](/zh/guide/use-mdx/code-blocks#shiki-transformers)。
+通过 [`markdown.shiki.transformers`](/zh/api/config/config-markdown#markdownshikitransformers) 可以添加 transformer 或自定义默认项。与默认项的 `name` 相同时会替换对应项，其他默认项会保留。示例见 [Shiki transformers](/zh/guide/use-mdx/code-blocks#shiki-transformers)。
 
 ## 内置 sitemap \{#built-in-sitemaps}
 
@@ -168,7 +168,7 @@ export default defineConfig({
 
 ## 锚点检查默认启用 \{#internal-anchor-validation-by-default}
 
-[`markdown.link.checkAnchors`](/zh/api/config/config-build#markdownlinkcheckanchors) 的默认值从 `false` 改为 `true`。Rspress 会检查站内链接指向的章节是否存在，帮助发现修改标题后遗留的无效链接，例如 `/guide/config#old-heading`。
+[`markdown.link.checkAnchors`](/zh/api/config/config-markdown#markdownlinkcheckanchors) 的默认值从 `false` 改为 `true`。Rspress 会检查站内链接指向的章节是否存在，帮助发现修改标题后遗留的无效链接，例如 `/guide/config#old-heading`。
 
 检查范围包括当前页面、相对路径和绝对路径的站内 Markdown / MDX 链接，不检查外部 URL。动态生成等无法静态识别的锚点可通过 `markdown.link.checkAnchors.excludes` 排除，也可设置 `checkAnchors: false` 关闭检查。
 
