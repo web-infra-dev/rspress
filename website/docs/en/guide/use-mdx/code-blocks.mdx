@@ -48,36 +48,21 @@ const HelloCodeBlockTitle = props => {
 
 ## Filename
 
-Use `filename` to show a filename or path above the code block. Rspress displays the path as written and resolves a matching built-in icon from `@rspress/core/theme` at compile time (checking the filename/extension first, then falling back to the code block language) so unused icons are tree-shaken out of the build. Unrecognized filenames automatically fall back to `IconCodeFile` in the UI layer.
+Use `filename="./path/to/file"` to show a file path and icon above a code block.
 
 ````mdx
-```ts filename="src/index.ts"
+```ts filename="./src/index.ts"
 export const greeting = 'Hello';
 ```
 ````
 
-```ts filename="src/index.ts"
+It renders as:
+
+```ts filename="./src/index.ts"
 export const greeting = 'Hello';
 ```
 
-`filename` takes precedence over `title`. It is a label, not a file reference: to load code from disk, use `file` instead or combine the two attributes.
-
-You can replace any built-in file icon (including the fallback `IconCodeFile`) or add icons for custom extensions via [custom theme re-export](/ui/icons/):
-
-```tsx filename="theme/index.tsx"
-import IconMyTs from './assets/ts.svg';
-import IconZig from './assets/zig.svg';
-
-export * from '@rspress/core/theme-original';
-
-// Replace a built-in file icon
-export const IconCodeTypeScript = IconMyTs;
-
-// Add icons for additional extensions or filenames
-export const codeBlockIcons = {
-  '.zig': IconZig,
-};
-```
+`filename` takes precedence over `title` and does not read the file. To load code from a file, use [`file`](#file-code-block).
 
 ## File code block \{#file-code-block}
 
