@@ -909,11 +909,15 @@ export default defineConfig({
 - **Type**: `'auto' | 'never' | 'only-default-lang'`
 - **Default**: `'auto'`
 
-Controls when Rspress redirects visitors to another language:
+Controls whether Rspress switches languages when a visitor opens a page:
 
-- `auto`: When visitors open a homepage or a documentation link, Rspress shows the same page in their saved language if a translation exists, even if the link specifies another language. Only switching languages in the language menu saves a preference in `localStorage` for this site. Without a saved preference, Rspress matches the browser's preferred languages on every visit. If no configured locale matches or the target translation is missing, Rspress keeps the requested page.
+- `auto`: Automatically redirect visitors to the selected language as follows.
+  1. **Each time a visitor opens a page**: If there is no usable saved language, Rspress checks the browser's language settings against the site's [`locales`](#locales). `navigator.language` is the browser's top preference. If `navigator.languages` provides a list that starts with that preference, Rspress tries each language in order. Otherwise, it uses only the top preference. For example, `en-US` can match `en` if the site doesn't offer `en-US`.
+     - **If the page has a translation in the matched language**: Open that translation without saving the automatic choice.
+     - **If the page has no translation in the matched language**: Stay on the requested page. The same applies if none of the browser's languages match.
+  2. **When a visitor switches languages**: Rspress saves the choice in the browser's `localStorage` when the visitor switches using the site's language menu. On later visits, the saved choice takes priority over the browser's preferences as long as it is still in `locales`. Even a link in another language redirects if the page has a translation in the saved language. Otherwise, the visitor stays on the requested page.
 - `never`: Disable automatic locale redirects.
-- `only-default-lang`: On the first visit only, redirect to the browser language if the visitor opens a page in the default locale.
+- `only-default-lang`: Only try to redirect on the first visit, and only if the visitor opens a page in the site's default language. This mode matches only the primary language code from `navigator.language`, such as `en` from `en-US`.
 
 :::tip Prefer server-side redirects
 
