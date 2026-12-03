@@ -1,14 +1,4 @@
 .rp-banner {
-  --rp-banner-default-start: color-mix(in srgb, var(--rp-c-brand) 45%, black);
-  --rp-banner-default-end: color-mix(in srgb, var(--rp-c-brand) 32%, black);
-
-  @supports (color: oklch(from white min(l, 0.52) c calc(h + 38))) {
-    --rp-banner-default-start: oklch(from var(--rp-c-brand) min(l, 0.52) c h);
-    --rp-banner-default-end: oklch(
-      from var(--rp-c-brand) min(l, 0.48) c calc(h + 38)
-    );
-  }
-
   display: flex;
   justify-content: center;
   align-items: center;
@@ -21,13 +11,24 @@
     --rp-banner-background,
     linear-gradient(
       105deg,
-      var(--rp-banner-start-color, var(--rp-banner-default-start)),
-      var(--rp-banner-end-color, var(--rp-banner-default-end))
+      color-mix(in srgb, var(--rp-c-brand) 45%, black),
+      color-mix(in srgb, var(--rp-c-brand) 32%, black)
     )
   );
   height: 36px;
   box-sizing: border-box;
   padding: 0 3.5rem;
+
+  @supports (color: oklch(from white min(l, 0.52) c calc(h + 38))) {
+    background: var(
+      --rp-banner-background,
+      linear-gradient(
+        105deg,
+        oklch(from var(--rp-c-brand) min(l, 0.52) c h),
+        oklch(from var(--rp-c-brand) min(l, 0.48) c calc(h + 38))
+      )
+    );
+  }
 
   &__link {
     display: block;

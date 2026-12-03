@@ -79,34 +79,16 @@ test.describe('banner', async () => {
     });
     await expect(banner).toHaveCSS('background-color', 'rgb(18, 52, 86)');
     await expect(banner).toHaveCSS('background-image', 'none');
-  });
 
-  test('Banner gradient stops can be overridden independently', async ({
-    page,
-  }) => {
-    await page.goto(`http://localhost:${appPort}`);
-
-    const banner = page.locator('.rp-banner');
-    await banner.evaluate(element => {
-      (element as HTMLElement).style.setProperty(
-        '--rp-banner-start-color',
-        '#123456',
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty(
+        '--rp-banner-background',
+        'linear-gradient(90deg, #0f766e, #1e40af)',
       );
     });
     await expect(banner).toHaveCSS(
       'background-image',
-      /^linear-gradient\(105deg, rgb\(18, 52, 86\), /,
-    );
-
-    await banner.evaluate(element => {
-      (element as HTMLElement).style.setProperty(
-        '--rp-banner-end-color',
-        '#234567',
-      );
-    });
-    await expect(banner).toHaveCSS(
-      'background-image',
-      'linear-gradient(105deg, rgb(18, 52, 86), rgb(35, 69, 103))',
+      'linear-gradient(90deg, rgb(15, 118, 110), rgb(30, 64, 175))',
     );
   });
 

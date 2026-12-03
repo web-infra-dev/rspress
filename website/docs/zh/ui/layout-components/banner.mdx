@@ -38,7 +38,15 @@ export { Layout };
 
 ## 背景颜色 \{#background-colors}
 
-默认渐变的起止色都跟随 `--rp-c-brand`。可以设置 `--rp-banner-start-color` 或 `--rp-banner-end-color` 来覆盖其中一端，也可以设置 `--rp-banner-background` 来替换整个背景。这些变量既可以全局设置，也可以通过 Banner 的 `className` 属性只覆盖某个横幅。
+Banner 的默认渐变跟随 `--rp-c-brand`。如果想改成纯色或自定义渐变，可以在全局 CSS 中设置 `--rp-banner-background`：
+
+```css
+:root {
+  --rp-banner-background: linear-gradient(90deg, #0f766e, #1e40af);
+}
+```
+
+如果只想自定义某个 Banner，把 `--rp-banner-background` 设置在传给其 `className` 属性的 CSS 类上即可。
 
 ## Props
 

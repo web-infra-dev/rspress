@@ -38,7 +38,15 @@ export { Layout };
 
 ## Background colors
 
-Both ends of the default gradient follow `--rp-c-brand`. Set `--rp-banner-start-color` or `--rp-banner-end-color` to override just one end, or set `--rp-banner-background` to replace the entire background. These overrides can be set globally or scoped to a specific Banner through its `className` prop.
+The default Banner gradient follows `--rp-c-brand`. To replace it with a solid color or a custom gradient, set `--rp-banner-background` in your global CSS:
+
+```css
+:root {
+  --rp-banner-background: linear-gradient(90deg, #0f766e, #1e40af);
+}
+```
+
+To customize just one Banner, set `--rp-banner-background` on the CSS class passed to its `className` prop.
 
 ## Props
 
