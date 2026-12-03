@@ -1,5 +1,5 @@
 ---
-description: 'Basic Rspress configuration options, including site metadata, locales, routes, and search.'
+description: 'Basic Rspress configuration options, including site metadata, locales, routes, sitemaps, and search.'
 ---
 
 import { VersionBadge } from '../../../components/VersionBadge';
@@ -437,6 +437,8 @@ export default defineConfig({
 
 Generate `sitemap.xml` in the output directory during production builds. This feature is built into Rspress and does not require a plugin. It also works when `ssg` is `false`. Existing sitemap files copied from the public directory are preserved. Generated URLs follow `route.cleanUrls`.
 
+Rspress adds a `<link rel="sitemap">` tag to each page's HTML `<head>` by default, including when the sitemap is copied from the public directory. Set [`sitemap.discovery.linkTag`](#sitemapdiscoverylinktag) to `false` to omit the tag without disabling sitemap generation.
+
 Configure [`siteOrigin`](#siteorigin) so the sitemap contains absolute URLs. Rspress combines `siteOrigin`, [`base`](#base), and each page's route path:
 
 ```ts title="rspress.config.ts"
@@ -499,6 +501,9 @@ export interface SitemapOptions {
   customMaps?: CustomMaps;
   defaultPriority?: Priority;
   defaultChangeFreq?: ChangeFreq;
+  discovery?: {
+    linkTag?: boolean | { rel?: string; type?: string; href?: string };
+  };
 }
 ```
 
@@ -550,6 +555,13 @@ The default `changefreq` value for each page. Available values are `'always'`, `
 - **Default**: `'0.5'`
 
 The default `priority` value for each page, from `'0.0'` to `'1.0'` in increments of `0.1`. The root route `/` uses `'1.0'`. Use `customMaps` to override it for a specific page.
+
+### sitemap.discovery.linkTag
+
+- **Type**: `boolean | { rel?: string; type?: string; href?: string }`
+- **Default**: `true`
+
+Controls the sitemap link tag in production builds. Pass an object to override its attributes. By default, `rel` is `'sitemap'`, `type` is `'application/xml'`, and `href` points to `sitemap.xml` under [`sitemap.siteUrl`](#sitemapsiteurl) or the configured `siteOrigin` and `base`. Without an origin, the link uses a base-prefixed path such as `/docs/sitemap.xml`.
 
 ## mediumZoom
 
