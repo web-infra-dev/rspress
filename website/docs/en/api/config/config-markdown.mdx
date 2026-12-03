@@ -267,7 +267,13 @@ When enabled globally, you can use `wrapCode=false` in the code block meta to di
 - **Type**: `{ height?: number; behavior?: 'fold' | 'scroll' }`
 - **Default**: `undefined`
 
-Sets how code blocks are displayed when they exceed a given height. When unset, code blocks are fully expanded unless their meta attributes specify otherwise.
+By default, Rspress code blocks are fully expanded with no overflow behavior. You can use meta attributes like ` ```tsx fold ` to control overflow for individual code blocks. This config sets the global default overflow behavior, which is automatically applied when code blocks exceed the specified height.
+
+- `height`: Height threshold in pixels. When not set, no overflow behavior is applied.
+- `behavior`: How to handle code blocks exceeding the height.
+  - **Default**: `'scroll'`
+  - `'scroll'`: Fixed height with vertical scrollbar.
+  - `'fold'`: Collapsible with an expand/collapse button.
 
 ```ts title="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -283,23 +289,6 @@ export default defineConfig({
 ```
 
 Individual code blocks can override the default using `height` or `fold` meta attributes. See [Code block height](/guide/use-mdx/code-blocks#code-block-height) for details.
-
-### markdown.defaultCodeOverflow.height
-
-- **Type**: `number`
-- **Default**: `undefined`
-
-Height threshold in pixels. If unset, the global overflow behavior does not apply.
-
-### markdown.defaultCodeOverflow.behavior
-
-- **Type**: `'fold' | 'scroll'`
-- **Default**: `'scroll'`
-
-Controls how code blocks exceeding the configured height are displayed:
-
-- `'scroll'`: Fixed height with a vertical scrollbar.
-- `'fold'`: Collapsible with an expand/collapse button.
 
 ## markdown.crossCompilerCache
 
