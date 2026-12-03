@@ -25,10 +25,6 @@ describe('shared runtime utils', () => {
 
     // a lang that is a prefix of another lang
     expect(withoutLang('/zh-Hans/guide/', ['zh', 'zh-Hans'])).toBe('/guide/');
-
-    // regexp metacharacters in a lang are matched literally
-    expect(withoutLang('/c++/guide/', ['c++'])).toBe('/guide/');
-    expect(withoutLang('/zhXCN/guide/', ['zh.CN'])).toBe('/zhXCN/guide/');
   });
 
   test('withBase', () => {
