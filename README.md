@@ -17,12 +17,14 @@ A fast Rsbuild-based static site generator.
 
 ## 🔥 Features
 
-- **🚀 Fast Startup**: Based on Rsbuild and MDX compiler, the build speed is extremely fast, bringing you the ultimate development experience.
-- **📚 MDX Support**: MDX is a powerful way to write content, allowing you to use React components in Markdown.
-- **📦 Built-in Full Text Search**: Automatically generates a full-text search index for you during building process, providing out-of-the-box full-text search capabilities.
-- **🌈 Static Site Generation**: In production, it automatically builds into static HTML files, which can be easily deployed anywhere.
-- **🔌 Providing Plugin System**: Providing a plugin system, you can customize the build process and theme according to your needs.
-- **📝 Component Document**: Support multi ways to preview your component demo.
+- **[Fast builds](https://rspress.rs/guide/start/introduction)**: Built on Rsbuild and the Rust-powered Rspack bundler for fast dev server startup and production builds.
+- **[MDX support](https://rspress.rs/guide/use-mdx/components)**: Use React components in Markdown to add interactive examples and demos.
+- **[Built-in full-text search](https://rspress.rs/guide/advanced/custom-search)**: Rspress generates a search index at build time, with no external service required.
+- **[AI-friendly Markdown output](https://rspress.rs/guide/basic/ssg-md)**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
+- **[Static site generation](https://rspress.rs/guide/basic/ssg)**: Build your site into static HTML that you can deploy to any static host.
+- **[Automatic navigation](https://rspress.rs/guide/basic/auto-nav-sidebar)**: Generate the navbar and sidebar with `_nav.json` and `_meta.json` files alongside your docs.
+- **[Internationalization](https://rspress.rs/guide/basic/i18n) and [versioning](https://rspress.rs/guide/basic/multi-version)**: Publish docs in multiple languages and keep older versions available.
+- **[Flexible customization](https://rspress.rs/guide/basic/custom-theme)**: Customize the default theme and extend the build with plugins.
 
 ## 📚 Getting started
 
