@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, rs } from '@rstest/core';
 import { compile } from '../processor';
-import { createImageSizeLoader } from './imageDimensions';
+import { createImageSizeLoader } from './image';
 
 const pngHeader = Buffer.from(
   '89504e470d0a1a0a0000000d494844520000087c000002d4',

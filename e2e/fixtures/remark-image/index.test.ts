@@ -31,8 +31,13 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
     'base64',
   );
   let requests = 0;
+  let imageAvailable = false;
   const server = createServer((_request, response) => {
     requests += 1;
+    if (!imageAvailable) {
+      response.writeHead(503).end();
+      return;
+    }
     response.writeHead(200, { 'Content-Type': 'image/png' });
     response.write(png.subarray(0, 24));
     const timer = setTimeout(() => response.end(png.subarray(24)), 30_000);
@@ -79,11 +84,25 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
       import.meta.dirname,
       '../../../packages/core/bin/rspress.js',
     );
-    await promisify(execFile)(
-      process.execPath,
-      [cli, 'build', '--config', configPath],
-      { cwd: import.meta.dirname },
-    );
+    const build = () =>
+      promisify(execFile)(
+        process.execPath,
+        [cli, 'build', '--config', configPath],
+        {
+          cwd: import.meta.dirname,
+          env: { ...process.env, RSPRESS_PERSISTENT_CACHE: 'true' },
+        },
+      );
+    const failed = await build();
+    expect(failed.stderr + failed.stdout).toContain('HTTP 503');
+    expect(requests).toBe(1);
+    expect(
+      await fs.readFile(path.join(outDir, 'other.html'), 'utf8'),
+    ).not.toMatch(/<img [^>]*width="1" height="1"[^>]*>/);
+
+    requests = 0;
+    imageAvailable = true;
+    await build();
 
     for (const [file, imageCount] of [
       ['index.html', 2],

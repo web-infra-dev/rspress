@@ -43,7 +43,7 @@ import {
   hintThemeBreakingChange,
 } from './logger/hint';
 import { isLlmsHintEnabled, isLlmsUIEnabled } from './llms';
-import { createImageSizeLoader } from './mdx/remarkPlugins/imageDimensions';
+import { createImageSizeLoader } from './mdx/remarkPlugins/image';
 import type { PluginDriver } from './PluginDriver';
 import type { RouteService } from './route/RouteService';
 import { RouteChunkAssetsPlugin } from './route/routeChunkAssets';

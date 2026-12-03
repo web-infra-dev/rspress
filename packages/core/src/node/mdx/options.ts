@@ -19,8 +19,7 @@ import { createRehypeShikiOptions } from './rehypePlugins/shiki';
 import { remarkBuiltin } from './remarkPlugins/builtin';
 import { remarkContainerSyntax } from './remarkPlugins/containerSyntax';
 import { remarkFileCodeBlock } from './remarkPlugins/fileCodeBlock';
-import { remarkImage } from './remarkPlugins/image';
-import type { ImageSizeLoader } from './remarkPlugins/imageDimensions';
+import { type ImageSizeLoader, remarkImage } from './remarkPlugins/image';
 import { remarkLink } from './remarkPlugins/link';
 import { remarkToc } from './remarkPlugins/toc';
 
@@ -32,6 +31,7 @@ export async function createMDXOptions(options: {
   pluginDriver: PluginDriver | null;
   addDependency?: Rspack.LoaderContext['addDependency'];
   imageSizeLoader?: ImageSizeLoader;
+  onImageProbeFailure?: () => void;
   isSsgMd?: boolean;
 }): Promise<ProcessorOptions> {
   const {
@@ -42,6 +42,7 @@ export async function createMDXOptions(options: {
     pluginDriver,
     addDependency,
     imageSizeLoader,
+    onImageProbeFailure,
     isSsgMd = false,
   } = options;
   const remarkLinkOptions = config?.markdown?.link;
@@ -123,6 +124,7 @@ export async function createMDXOptions(options: {
               remarkImageOptions: config?.markdown?.image,
               addDependency,
               imageSizeLoader,
+              onImageProbeFailure,
             },
       ],
       isSsgMd && [

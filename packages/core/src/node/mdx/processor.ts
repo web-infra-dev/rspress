@@ -13,7 +13,7 @@ import {
   slash,
 } from '../utils';
 import { createMDXOptions } from './options';
-import type { ImageSizeLoader } from './remarkPlugins/imageDimensions';
+import type { ImageSizeLoader } from './remarkPlugins/image';
 import type { TocItem } from './remarkPlugins/toc';
 import type { PageMeta } from './types';
 
@@ -29,6 +29,7 @@ interface CompileOptions {
 
   addDependency?: Rspack.LoaderContext['addDependency'];
   imageSizeLoader?: ImageSizeLoader;
+  onImageProbeFailure?: () => void;
 
   /**
    * @default false
@@ -46,6 +47,7 @@ async function compile(options: CompileOptions): Promise<string> {
     pluginDriver,
     addDependency,
     imageSizeLoader,
+    onImageProbeFailure,
     isSsgMd = false,
   } = options;
 
@@ -57,6 +59,7 @@ async function compile(options: CompileOptions): Promise<string> {
     routeService,
     addDependency,
     imageSizeLoader,
+    onImageProbeFailure,
     isSsgMd,
   });
   // Separate frontmatter and content in MDX source
@@ -129,7 +132,11 @@ MDXContent.__RSPRESS_PAGE_META["${encodeURIComponent(
 
 const cache = new Map<
   string,
-  { promise: Promise<string>; dependencies: Set<string> }
+  {
+    promise: Promise<string>;
+    dependencies: Set<string>;
+    imageProbeFailed: boolean;
+  }
 >();
 
 async function compileWithCrossCompilerCache(
@@ -145,18 +152,32 @@ async function compileWithCrossCompilerCache(
     for (const dependency of task.dependencies) {
       options.addDependency?.(dependency);
     }
+    if (task.imageProbeFailed) {
+      options.onImageProbeFailure?.();
+    }
     return result;
   }
 
   const dependencies = new Set<string>();
+  let imageProbeFailed = false;
   const promise = compile({
     ...options,
     addDependency: dependency => {
       dependencies.add(dependency);
       options.addDependency?.(dependency);
     },
+    onImageProbeFailure: () => {
+      imageProbeFailed = true;
+      options.onImageProbeFailure?.();
+    },
   });
-  cache.set(filepath, { promise, dependencies });
+  cache.set(filepath, {
+    promise,
+    dependencies,
+    get imageProbeFailed() {
+      return imageProbeFailed;
+    },
+  });
   return promise;
 }
 

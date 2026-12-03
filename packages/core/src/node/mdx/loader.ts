@@ -22,6 +22,7 @@ export default async function mdxLoader(
   } = options;
 
   const crossCompilerCache = config?.markdown?.crossCompilerCache ?? true;
+  const onImageProbeFailure = () => this.cacheable(false);
 
   try {
     // TODO wrong but good enough for now (example: "build --watch")
@@ -39,6 +40,7 @@ export default async function mdxLoader(
         routeService,
         addDependency: this.addDependency,
         imageSizeLoader,
+        onImageProbeFailure,
       });
       callback(null, compileResult);
     } else {
@@ -52,6 +54,7 @@ export default async function mdxLoader(
         addDependency: this.addDependency,
         isSsgMd,
         imageSizeLoader,
+        onImageProbeFailure,
       });
       callback(null, compileResult);
     }
