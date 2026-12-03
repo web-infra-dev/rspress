@@ -23,7 +23,7 @@ A fast Rsbuild-based static site generator.
 - **🤖 AI-friendly**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
 - **📄 Static site generation**: Build your site into static HTML that you can deploy to any static host.
 - **🧭 Automatic navigation**: Generate the navbar and sidebar with `_nav.json` and `_meta.json` files alongside your docs.
-- **🌐 Internationalization and versioning**: Publish docs in multiple languages and keep older versions available.
+- **🌐 i18n and versioning**: Publish docs in multiple languages and keep older versions available.
 - **🎨 Flexible customization**: Customize the default theme and extend the build with plugins.
 
 ## 📚 Getting started
