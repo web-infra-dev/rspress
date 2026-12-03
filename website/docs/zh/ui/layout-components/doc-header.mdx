@@ -1,0 +1,65 @@
+---
+description: DocHeader 文档页头组件，用于渲染文档页 H1 标题、frontmatter 标签和 LLMs 操作按钮。
+overviewHeaders: []
+---
+
+# DocHeader
+
+`DocHeader` 用于渲染文档页面 H1 标题的页头区域，将 `<h1>` 标题、frontmatter `tag` 以及内置的 LLMs 操作按钮（`LlmsCopyButton` 和 `LlmsViewOptions`）解耦为独立的区块。
+
+## 用法
+
+该组件由默认的 MDX `h1` 组件自动渲染，通常不需要手动使用。
+
+### 通过 Props 自定义
+
+在自定义主题中从 `@rspress/core/theme-original` 包装 `DocHeader`，即可在标题前后插入内容，或覆盖、隐藏默认的 `tag` 和 `actions` 区域：
+
+```tsx title="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">Internal Only</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+### 通过 Eject 完全自定义
+
+如果需要完全控制 DOM 结构与组件位置（例如把 `LlmsCopyButton` 放到标题右侧，或把 `Tag` 移到独立的元信息行），可以直接 eject 该组件：
+
+```bash
+npx rspress eject DocHeader
+```
+
+然后在 `theme/index.tsx` 中重新导出，并按需修改 `theme/components/DocHeader/index.tsx`：
+
+```tsx title="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
+
+```
+
+## Props
+
+`DocHeaderProps` 继承自 `React.ComponentProps<'h1'>`，并提供以下可选插槽：
+
+- `beforeTitle?: React.ReactNode` - 渲染在标题行上方的内容。
+- `afterTitle?: React.ReactNode` - 渲染在页头区域下方的内容。
+- `tag?: React.ReactNode` - 自定义标签元素。默认渲染 `<Tag tag={frontmatter.tag} />`，传入 `null` 或 `false` 可隐藏。
+- `actions?: React.ReactNode` - 自定义操作区域。当启用 LLMs UI 且 `themeConfig.llmsUI.placement` 为 `'title'` 时，默认渲染包含 `LlmsCopyButton` 和 `LlmsViewOptions` 的 `<LlmsContainer>`，传入 `null` 或 `false` 可隐藏。
+
+## 包含的组件
+
+`DocHeader` 由以下组件组成：
+
+- [Tag](/ui/layout-components/tag) - 显示 frontmatter 标签
+- `LlmsContainer` / `LlmsCopyButton` / `LlmsViewOptions` - 显示复制 Markdown 和 AI 工具入口按钮

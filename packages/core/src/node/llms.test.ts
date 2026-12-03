@@ -14,6 +14,21 @@ describe('LLMS UI build config', () => {
     expect(isLlmsHintEnabled(config, true)).toBe(false);
   });
 
+  it('keeps LLMS UI and hint enabled when placement is none', () => {
+    const config = {
+      llms: true,
+      themeConfig: {
+        llmsUI: {
+          placement: 'none' as const,
+        },
+      },
+    };
+
+    expect(isLlmsUIEnabled(config)).toBe(true);
+    expect(isLlmsHintEnabled(config, true)).toBe(true);
+    expect(isLlmsHintEnabled(config, true, 'markdown')).toBe(true);
+  });
+
   it('allows the LLM directive hint to be disabled independently', () => {
     expect(
       isLlmsHintEnabled(

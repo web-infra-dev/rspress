@@ -29,6 +29,7 @@ export { getCustomMDXComponent } from './components/DocContent/docComponents/ind
 export type { ShikiPreProps } from './components/DocContent/docComponents/pre';
 export { DocContent } from './components/DocContent/index';
 export { DocFooter } from './components/DocFooter/index';
+export { DocHeader, type DocHeaderProps } from './components/DocHeader/index';
 export { EditLink } from './components/EditLink/index';
 export { useEditLink } from './components/EditLink/useEditLink';
 export { FallbackHeading } from './components/FallbackHeading/index';
