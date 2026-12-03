@@ -350,7 +350,7 @@
   left: -10%;
   width: 150px;
   height: 150px;
-  background: var(--rp-c-brand);
+  background: var(--rp-home-hero-secondary-color);
   border-radius: 50%;
   filter: blur(80px);
   z-index: -1;
@@ -368,9 +368,7 @@
   right: -10%;
   width: 200px;
   height: 200px;
-  background: var(
-    --rp-c-brand
-  ); // Fallback if tint not strong enough, or use brand
+  background: var(--rp-home-hero-secondary-color);
   border-radius: 50%;
   filter: blur(60px);
   z-index: -1;
