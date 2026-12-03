@@ -136,7 +136,8 @@ describe('walk', () => {
 
     expect(orderStringSet(metaFileSet)).toMatchInlineSnapshot(`
       "<ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/_nav.json
-      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/_meta.json"
+      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/_meta.json
+      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/test-dir/_meta.json"
     `);
 
     expect(orderStringSet(mdFileSet)).toMatchInlineSnapshot(`
