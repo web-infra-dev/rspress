@@ -52,6 +52,35 @@ test.describe('banner', async () => {
     }
   });
 
+  test('Banner follows the brand color unless its background is overridden', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}`, {
+      waitUntil: 'networkidle',
+    });
+
+    const banner = page.locator('.rp-banner');
+    const defaultBackground = await banner.evaluate(
+      element => getComputedStyle(element).backgroundImage,
+    );
+    expect(defaultBackground).toContain('linear-gradient');
+
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--rp-c-brand', '#00ff00');
+    });
+    await expect(banner).not.toHaveCSS('background-image', defaultBackground);
+    await expect(banner).toHaveCSS('background-image', /linear-gradient/);
+
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty(
+        '--rp-banner-background',
+        '#123456',
+      );
+    });
+    await expect(banner).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+    await expect(banner).toHaveCSS('background-image', 'none');
+  });
+
   test('Banner close hides banner and persists state', async ({ page }) => {
     await page.goto(`http://localhost:${appPort}`, {
       waitUntil: 'networkidle',

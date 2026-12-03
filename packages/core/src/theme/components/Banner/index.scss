@@ -1,5 +1,9 @@
 :root {
-  --rp-banner-background: linear-gradient(90deg, #005fcc, #5145cd);
+  --rp-banner-background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--rp-c-brand) 45%, black),
+    color-mix(in srgb, var(--rp-c-brand) 35%, black)
+  );
 }
 
 .rp-banner {
