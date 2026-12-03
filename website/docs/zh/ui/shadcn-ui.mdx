@@ -16,7 +16,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 在 `tsconfig.json` 的 `compilerOptions` 中添加 `paths`，以便正确解析 shadcn/ui 组件：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -33,7 +33,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 在项目根目录创建 `components.json` 文件，配置 shadcn/ui CLI：
 
-```json title="components.json"
+```json filename="components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
   "style": "new-york",
@@ -67,7 +67,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 <PackageManagerTabs command="install clsx tailwind-merge class-variance-authority" />
 
-```ts title="src/lib/utils.ts"
+```ts filename="src/lib/utils.ts"
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -86,7 +86,7 @@ export function cn(...inputs: ClassValue[]) {
 
 在 MDX 文件中导入并使用组件：
 
-```mdx title="doc/index.mdx"
+```mdx filename="doc/index.mdx"
 import { Button } from '@/components/ui/button';
 
 # 我的页面

@@ -41,14 +41,14 @@ Rspress exposes commonly used CSS variables. Compared with rewriting built-in Re
 └── rspress.config.ts
 ```
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import './index.css';
 export * from '@rspress/core/theme-original';
 ```
 
 Another approach is to use the [globalStyles](/api/config/config-basic#globalstyles) config in `rspress.config.ts`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -100,7 +100,7 @@ By default, create a `theme` directory under the project root, then create an `i
 
 You can write the `theme/index.tsx` file using built-in components from `@rspress/core/theme-original`:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>some content</div>} />;
@@ -184,7 +184,7 @@ Ejecting means fully replacing a built-in Rspress component with your own versio
 
 2. Update `theme/index.tsx` re-export:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 // Assuming you ejected the DocFooter component
 export { DocFooter } from './components/DocFooter';
 export * from '@rspress/core/theme-original';

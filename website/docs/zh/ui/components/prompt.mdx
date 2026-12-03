@@ -15,7 +15,7 @@ import { Prompt } from '@rspress/core/theme';
 
 在 MDX 中使用前，先引入 `Prompt`：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import { Prompt } from '@rspress/core/theme';
 
 <Prompt
@@ -49,7 +49,7 @@ Prompt 内容可以折叠，点击卡片任意位置即可复制完整的 prompt
 
 设置 `custom` 后，组件只保留 eyebrow 和外边框，内部内容由 MDX children 渲染。Custom Prompt 不包含复制和折叠功能。
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 <Prompt custom>
 
 **hello** world
@@ -66,7 +66,7 @@ Prompt 内容可以折叠，点击卡片任意位置即可复制完整的 prompt
 :::tip
 如果 prompt 内容较长，可以将其放到单独的文件中，通过 `?raw` 导入使用：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import { Prompt } from '@rspress/core/theme';
 import promptText from './_prompt.txt?raw';
 
@@ -89,7 +89,7 @@ npx rspress eject Prompt
 
 这会将组件复制到 `theme/components/Prompt`。自定义后，在 `theme/index.tsx` 中重新导出：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 export { Prompt } from './components/Prompt';
 export * from '@rspress/core/theme-original';
 ```

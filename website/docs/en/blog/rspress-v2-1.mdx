@@ -147,7 +147,7 @@ Rspress 2.1 generates `sitemap.xml` by default during production builds. Install
 
 Set the deployment origin with `siteOrigin` and the subpath with `base` to generate absolute URLs:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -188,7 +188,7 @@ Rspress restores the scroll position when readers go back, go forward, or reload
 
 - [ ] Update `@rspress/core` and any official plugins used by your project, for example:
 
-  ```json title="package.json"
+  ```json filename="package.json"
   {
     "devDependencies": {
       "@rspress/core": "~2.1.0",

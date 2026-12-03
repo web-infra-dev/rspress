@@ -8,7 +8,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 主题配置位于 `doc` 配置中的 `themeConfig` 下。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -48,7 +48,7 @@ interface NavItem {
 
 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -85,7 +85,7 @@ interface NavGroup {
 
 例如下面的配置:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -152,7 +152,7 @@ type SidebarItem = {
 
 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -213,7 +213,7 @@ export interface Footer {
 
 比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -233,7 +233,7 @@ export default defineConfig({
 
 是否展示每个文档页面的最后更新时间。Rspress 会从文件最新一次 Git 提交中读取该时间。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -247,7 +247,7 @@ export default defineConfig({
 
 设置 `author` 可以同时展示最后一次提交的作者，也可以传入函数来自定义展示的作者文本。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -267,7 +267,7 @@ export default defineConfig({
 你可以通过如下的配置添加相关链接，比如 `github` 链接、`x` 链接等。
 相关链接支持五种模式：`link` `text` `img` `dom` `github-stars`，相关例子如下：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -407,7 +407,7 @@ html.dark .custom-content {
 
 比如，始终使用暗黑模式，并隐藏切换按钮：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -436,7 +436,7 @@ interface EditLink {
 
 比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -458,7 +458,7 @@ export default defineConfig({
 
 > 转场动画暂时不能配置。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -477,7 +477,7 @@ export default defineConfig({
 
 > 切换动画暂时不能配置。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -494,7 +494,7 @@ export default defineConfig({
 
 是否显示搜索框。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -511,7 +511,7 @@ export default defineConfig({
 
 启用文档上的滚动到顶部按钮. 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -534,7 +534,7 @@ export default defineConfig({
 
 :::
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -551,7 +551,7 @@ export default defineConfig({
 
 是否在文档不书写 H1 时将 [`frontmatter.title`](./config-frontmatter#title) 作为后备内容。比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -596,7 +596,7 @@ ssg-md 仅在构建过程中生效，因此在 `dev` 模式下复制 Markdown �
 
 示例：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -640,7 +640,7 @@ export default defineConfig({
 
 将 `injectLlmsHint` 设置为 `false`，可以禁用这一行为：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -677,7 +677,7 @@ LlmsViewOptions 下拉菜单的选项。内置选项包括：
 - `'title'`：在 H1 标题下方以按钮形式显示（默认行为）
 - `'outline'`：在右侧大纲面板中以独立行形式显示
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

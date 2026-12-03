@@ -6,7 +6,7 @@ description: '通过 Rsbuild 插件和全局样式在 Rspress 中集成 Tailwind
 
 [Tailwind CSS](https://tailwindcss.com/) 是一个以 utility class 为核心的 CSS 框架，用于快速构建自定义用户界面。它可以配合 Rspress 中的 MDX 文件使用，帮助你更高效地创作文档样式，例如。
 
-```mdx title="docs/foo.mdx"
+```mdx filename="docs/foo.mdx"
 # Foo
 
 <div className="text-3xl font-bold underline">Hello world!</div>
@@ -38,7 +38,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 在项目根目录创建 `tailwind.css` 文件：
 
-```css title="tailwind.css"
+```css filename="tailwind.css"
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 ```
@@ -59,7 +59,7 @@ Rspress 通过判断 `html` 元素上的 `.dark` 类来实现暗黑模式切换�
 
 在 `rspress.config.ts` 中，使用 `globalStyles` 选项引入 Tailwind CSS 文件：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import * as path from 'node:path';
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 import { defineConfig } from '@rspress/core';
@@ -79,7 +79,7 @@ export default defineConfig({
 
 现在你可以在 MDX 文件中使用 Tailwind 工具类：
 
-```mdx title="docs/foo.mdx"
+```mdx filename="docs/foo.mdx"
 # Foo
 
 <div className="text-3xl font-bold underline">Hello world!</div>

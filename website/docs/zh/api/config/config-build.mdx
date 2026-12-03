@@ -16,7 +16,7 @@ description: 自定义 Rspress 的 Rsbuild 构建配置，包括路径别名、R
 
 - 示例：使用 [resolve.alias](https://rsbuild.rs/zh/config/resolve/alias) 配置路径别名：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default defineConfig({
   builderConfig: {
     resolve: {
@@ -30,7 +30,7 @@ export default defineConfig({
 
 - 示例：使用 [tools.rspack](https://rsbuild.rs/zh/config/tools/rspack) 修改 Rspack 配置，比如注册一个 webpack 或 Rspack 插件。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default defineConfig({
   builderConfig: {
     tools: {
@@ -60,7 +60,7 @@ export default defineConfig({
 
 - 示例：通过 [@rsbuild/plugin-vue](https://rsbuild.rs/plugins/list/plugin-vue) 支持 Vue SFC。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
@@ -73,7 +73,7 @@ export default defineConfig({
 
 - 示例：通过 [rsbuild-plugin-google-analytics](https://github.com/rstackjs/rsbuild-plugin-google-analytics) 添加 Google analytics。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
 
@@ -91,7 +91,7 @@ export default defineConfig({
 
 - 示例：通过 [rsbuild-plugin-open-graph](https://github.com/rstackjs/rsbuild-plugin-open-graph) 添加 Open Graph meta 标签。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 
@@ -112,7 +112,7 @@ export default defineConfig({
 
 比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 

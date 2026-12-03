@@ -10,7 +10,7 @@ Rspress's default theme supports multi-version docs. This guide shows how to ena
 
 Configure the version list and default version with `multiVersion`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -51,7 +51,7 @@ For document links, you do not need to manually add the version prefix. Rspress 
 
 You can use multi-version docs together with [internationalization](/guide/basic/i18n). When both are enabled, the directory structure uses **versions at the top level, then language subdirectories** within each version:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -127,7 +127,7 @@ export default () => {
 
 By default, `search.versioned` is `true`, which means the search will only query the index corresponding to the currently selected version. If you want to search across all versions, you can set it to `false`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

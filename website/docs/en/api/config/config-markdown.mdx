@@ -13,7 +13,7 @@ Use `markdown` to extend Markdown and MDX syntax, configure code highlighting, c
 
 Configures remark plugins. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -36,7 +36,7 @@ export default defineConfig({
 
 Configures rehype plugins. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -108,7 +108,7 @@ Custom transformers run before the default notation transformers. A custom trans
 
 Import transformers directly from `@rspress/core/shiki-transformers` without installing `@shikijs/transformers` separately. For example, add `transformerMetaWordHighlight` to highlight words using `/word/` in code block meta attributes:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { transformerMetaWordHighlight } from '@rspress/core/shiki-transformers';
 
@@ -156,7 +156,7 @@ When enabled, Rspress checks document links against the conventional routes. If 
 
 If a link is reported incorrectly, ignore it with `excludes`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -181,7 +181,7 @@ Set this option to `false` to disable anchor checking.
 
 If an anchor is reported incorrectly, ignore it with `excludes`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -230,7 +230,7 @@ For relative image paths (e.g., `./image.png`), the file is resolved relative to
 
 If an image is reported incorrectly, ignore it with `excludes`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -271,7 +271,7 @@ By default, Rspress code blocks are fully expanded with no overflow behavior. Yo
   - `'scroll'`: Fixed height with vertical scrollbar.
   - `'fold'`: Collapsible with an expand/collapse button.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -295,7 +295,7 @@ Whether to enable cross-compiler cache for MDX compilation during `rspress build
 
 This option only takes effect in production builds and is inspired by [Docusaurus](https://docusaurus.io/).
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -311,7 +311,7 @@ export default defineConfig({
 
 Registers components globally so they are available in every MDX file without import statements. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -324,7 +324,7 @@ export default defineConfig({
 
 Then you can use the `Alert` component in any MDX file:
 
-```mdx title="test.mdx"
+```mdx filename="test.mdx"
 <Alert type="info">This is an info alert</Alert>
 ```
 
@@ -348,7 +348,7 @@ This addresses a [CommonMark spec limitation](https://github.com/commonmark/comm
 
 Enabled by default. To disable:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

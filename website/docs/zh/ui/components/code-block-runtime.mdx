@@ -10,7 +10,7 @@ tag: non-ejectable
 
 ## 用法
 
-```tsx title="index.mdx"
+```tsx filename="index.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 export default function Page() {
@@ -48,7 +48,7 @@ import { CodeBlockRuntime } from '@rspress/core/theme';
 
 以下是一个无需配置的行高亮示例：
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 <CodeBlockRuntime
@@ -74,7 +74,7 @@ console.log('Not highlighted');`}
 
 可以使用 `?raw` query 将文件内容作为字符串导入，然后传递给 `code` prop。详见 [Rsbuild - 静态资源](https://rsbuild.rs/zh/guide/basic/static-assets)。
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 import codeContent from './example.ts?raw';
 

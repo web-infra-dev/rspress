@@ -9,7 +9,7 @@ overviewHeaders: []
 
 ## Usage
 
-```mdx title="index.mdx" preview
+```mdx filename="index.mdx" preview
 import { Tab, Tabs } from '@rspress/core/theme';
 
 <Tabs>
@@ -20,13 +20,13 @@ import { Tab, Tabs } from '@rspress/core/theme';
 
 ## Code blocks
 
-````mdx title="index.mdx" preview
+````mdx filename="index.mdx" preview
 import { Tab, Tabs } from '@rspress/core/theme';
 
 <Tabs>
 <Tab label="Tab 1">
 
-```tsx title="src/index.mjs"
+```tsx filename="src/index.mjs"
 import foo from 'foo';
 import bar from 'bar';
 ```
@@ -34,7 +34,7 @@ import bar from 'bar';
 </Tab>
 <Tab label="Tab 2">
 
-```tsx title="src/index.cjs"
+```tsx filename="src/index.cjs"
 const foo = require('foo');
 const bar = require('bar');
 ```
@@ -47,7 +47,7 @@ const bar = require('bar');
 
 Use the same `groupId` to synchronize the active tab across multiple `Tabs`.
 
-```mdx title="index.mdx" preview
+```mdx filename="index.mdx" preview
 import { Tab, Tabs } from '@rspress/core/theme';
 
 <Tabs groupId="package-manager">
@@ -65,7 +65,7 @@ import { Tab, Tabs } from '@rspress/core/theme';
 
 Use `label` on each `Tab` to render custom tab labels.
 
-```mdx title="index.mdx" preview
+```mdx filename="index.mdx" preview
 import {
   IconGithub,
   IconGitlab,
@@ -102,7 +102,7 @@ import {
 
 Use `values` to define tab labels separately from panel content. Each item provides a `value`, and the matching `<Tab value="...">` supplies the content. Use `defaultValue` to preselect a tab by `value`.
 
-```mdx title="index.mdx" preview
+```mdx filename="index.mdx" preview
 import { Tab, Tabs } from '@rspress/core/theme';
 
 <Tabs

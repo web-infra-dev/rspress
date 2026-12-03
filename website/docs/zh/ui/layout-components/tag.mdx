@@ -14,7 +14,7 @@ Tag 组件用于在 **侧边栏或导航栏** 中进行 UI 信息展示。它支
 
 通过 [frontmatter](../../guide/use-mdx/frontmatter.mdx) 使用，之后在侧边栏或者导航栏会进行对应展示：
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 ---
 tag: new
 ---
@@ -40,7 +40,7 @@ tag: new, experimental
 
 也可通过 `_meta.json` 使用，例如：
 
-```json title="_meta.json"
+```json filename="_meta.json"
 [
   {
     "name": "foo",
@@ -54,7 +54,7 @@ tag: new, experimental
 
 **侧边栏或导航栏** 的 UI 展示主要通过 Tag 组件作为入口。除此之外，右侧用于显示各级标题的 **目录栏** 功能更加丰富，支持任何 React 组件。
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 # Foo
 
 ### Bar <MyComponent />
@@ -83,7 +83,7 @@ Tag 组件是 ejectable 的，当你想扩充常用标签时，可使用 wrap/ej
 
 以下是一个本站通过 wrap 增加 `theme-only` 自定义标签的使用示例：
 
-```tsx title="theme/components/Tag/index.tsx"
+```tsx filename="theme/components/Tag/index.tsx"
 import {
   Badge as BasicBadge,
   Tag as BasicTag,
@@ -97,7 +97,7 @@ export const Tag = ({ tag }: { tag: string }) => {
 };
 ```
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 tag: new, theme-only
 ---

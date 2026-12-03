@@ -22,7 +22,7 @@ Use this plugin alongside [@rspress/plugin-preview](./preview). Unlike `plugin-p
 
 First, write the following config in the config file:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPlayground } from '@rspress/plugin-playground';
 
@@ -35,7 +35,7 @@ export default defineConfig({
 
 Use the ` ```tsx playground ` syntax in MDX files:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground
 import { useState } from 'react';
 
@@ -87,13 +87,13 @@ export default App;
 
 In addition to writing component code in the code block of the mdx file, you can also use it with [File Code Block](../../guide/use-mdx/code-blocks.mdx#file-code-block) to write the example code in other files.
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_playgroundDemo.jsx" playground
 
 ```
 ````
 
-```tsx title="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
+```tsx filename="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
 
 ```
 
@@ -113,7 +113,7 @@ Horizontal layout is the default mode, with the editor and preview area arranged
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=horizontal
 
 ```
@@ -125,7 +125,7 @@ Vertical layout mode, with the editor and preview area arranged top to bottom.
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=vertical
 
 ```
@@ -154,7 +154,7 @@ export default App;
 
 You can write `playgroundDirection` in frontmatter to define the layout of the editor and preview area for the entire page.
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: Title
 playgroundDirection: vertical

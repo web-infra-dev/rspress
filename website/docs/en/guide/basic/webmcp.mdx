@@ -26,7 +26,7 @@ If Chrome is missing, run npx -y agent-browser@latest install first, then retry.
 Read the live tool registry rather than inferring tools from HTML or documentation. If setup or discovery fails, report the actual error; distinguish this from a successfully retrieved empty tool list.`}
 />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -50,7 +50,7 @@ Set `webMcp: false` to disable the Rspress built-in tools. The [`useWebMcp`](/ui
 <details>
 <summary>View tool input schemas</summary>
 
-```json file="../../../../../e2e/fixtures/webmcp/toolInputSchemas.json" title="toolInputSchemas.json"
+```json file="../../../../../e2e/fixtures/webmcp/toolInputSchemas.json" filename="toolInputSchemas.json"
 
 ```
 

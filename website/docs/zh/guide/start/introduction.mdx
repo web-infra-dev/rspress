@@ -43,7 +43,7 @@ Rspress 通过多种优化手段实现了显著的性能提升：
 
 Rspress 提供了 **SSG-MD** 能力，它将页面渲染为 Markdown 文件而非 HTML 文件，并生成符合 [llms.txt](https://llmstxt.org/) 规范的索引文件。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -106,7 +106,7 @@ Rspress 提供了 [Tag 组件](/ui/layout-components/tag)，你可以在 frontma
 
 - **声明式配置**。通过在目录中声明 `_meta.json` 来配置对应的数据，比如：
 
-```json title="_meta.json"
+```json filename="_meta.json"
 ["introduction", "install", "start"]
 ```
 

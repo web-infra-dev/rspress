@@ -16,7 +16,7 @@ Customizes the Rsbuild configuration. For details, see [Rsbuild - Config](https:
 
 - Example: Use [resolve.alias](https://rsbuild.rs/config/resolve/alias) to configure path aliases:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default defineConfig({
   builderConfig: {
     resolve: {
@@ -30,7 +30,7 @@ export default defineConfig({
 
 - Example: Use [tools.rspack](https://rsbuild.rs/config/tools/rspack) to modify the Rspack configuration, such as registering a webpack or Rspack plugin:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default defineConfig({
   builderConfig: {
     tools: {
@@ -60,7 +60,7 @@ You can leverage Rsbuild's extensive plugin ecosystem to enhance and extend your
 
 - Example: Support Vue SFCs with [@rsbuild/plugin-vue](https://rsbuild.rs/plugins/list/plugin-vue)
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
@@ -73,7 +73,7 @@ export default defineConfig({
 
 - Example: Add Google Analytics with [rsbuild-plugin-google-analytics](https://github.com/rstackjs/rsbuild-plugin-google-analytics).
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
 
@@ -91,7 +91,7 @@ export default defineConfig({
 
 - Example: Add Open Graph meta tags with [rsbuild-plugin-open-graph](https://github.com/rstackjs/rsbuild-plugin-open-graph).
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 
@@ -112,7 +112,7 @@ You can also override the built-in plugin [@rsbuild/plugin-react](https://rsbuil
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 

@@ -22,7 +22,7 @@ import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
 
 首先在配置文件中写入以下的配置：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPlayground } from '@rspress/plugin-playground';
 
@@ -35,7 +35,7 @@ export default defineConfig({
 
 在 mdx 文件中使用 ` ```tsx playground ` 的语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground
 import { useState } from 'react';
 
@@ -87,13 +87,13 @@ export default App;
 
 除了将组件代码写在 mdx 文件的代码块中，你还可以配合[文件代码块](../../guide/use-mdx/code-blocks.mdx#file-code-block)一起使用，将示例代码写在其他文件中。
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_playgroundDemo.jsx" playground
 
 ```
 ````
 
-```tsx title="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
+```tsx filename="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
 
 ```
 
@@ -113,7 +113,7 @@ export default App;
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=horizontal
 
 ```
@@ -125,7 +125,7 @@ export default App;
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=vertical
 
 ```
@@ -154,7 +154,7 @@ export default App;
 
 可以在 frontmatter 中编写 `playgroundDirection`，来定义整个页面中编辑器与预览区域的布局。
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: 标题
 playgroundDirection: vertical

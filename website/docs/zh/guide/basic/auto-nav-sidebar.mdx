@@ -82,7 +82,7 @@ docs
 
 当根目录存在 `_meta.json` 时，Rspress 会生成一个以 `'/'` 为键的全局侧边栏，无论当前激活的是哪个导航项，侧边栏内容都保持一致。根目录的 `_meta.json` 作为整个侧边栏树的入口，通常可以用分组标题的方式组织各个子目录：
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "dir-section-header",
@@ -103,7 +103,7 @@ docs
 
 以 VSCode 为例，可以在 `.vscode/settings.json` 中添加如下配置:
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   //...
   "json.schemas": [
@@ -126,7 +126,7 @@ docs
 
 在导航栏级别的情况中，你可以在 `_nav.json` 中填入一个数组，其类型跟默认主题的 nav 配置完全一致，详情可以参考 [nav 配置](/api/config/config-theme.html#nav)。比如:
 
-```json title="docs/_nav.json"
+```json filename="docs/_nav.json"
 [
   {
     "text": "Guide",
@@ -310,11 +310,11 @@ docs
     └── _meta.json
 ```
 
-```json title="basic/_meta.json"
+```json filename="basic/_meta.json"
 [{ "type": "dir", "name": "guide" }]
 ```
 
-```json title="basic/guide/_meta.json"
+```json filename="basic/guide/_meta.json"
 ["getting-started"]
 ```
 
@@ -545,13 +545,13 @@ basic
 
 例如，可以在 `_meta.json` 中声明需要展示的文件及其顺序：
 
-```json title="docs/guide/_meta.json"
+```json filename="docs/guide/_meta.json"
 ["introduction"]
 ```
 
 然后在页面 frontmatter 中配置文件项的展示信息：
 
-```md title="docs/guide/introduction.mdx"
+```md filename="docs/guide/introduction.mdx"
 ---
 title: Introduction
 icon: /icon.png
@@ -571,7 +571,7 @@ context: guide-introduction
 
 例如，将本地图片放在 `docs/public/icon.png`，然后在 `_meta.json` 中引用：
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "file",
@@ -585,7 +585,7 @@ context: guide-introduction
 
 如果希望将图标直接嵌入配置中，也可以传入一个内联 SVG 字符串：
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "file",

@@ -18,7 +18,7 @@ Preview components from code blocks in MDX files. This is useful for component l
 
 First, add the following configuration:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 
@@ -31,7 +31,7 @@ export default defineConfig({
 
 Use the ` ```tsx preview ` syntax in MDX files:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx preview
 import { useState } from 'react';
 
@@ -82,13 +82,13 @@ export default App;
 
 Instead of writing component code directly in an MDX code block, you can use it with [File Code Block](../../guide/use-mdx/code-blocks.mdx#file-code-block) and keep example code in separate files.
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
 ````
 
-```tsx title="_demo.tsx" file="./_demo.tsx"
+```tsx filename="_demo.tsx" file="./_demo.tsx"
 
 ```
 
@@ -120,7 +120,7 @@ Iframe preview mode has separate compilation and runtime environments.
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
@@ -128,7 +128,7 @@ Syntax:
 
 or
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="internal"
 
 ```
@@ -146,7 +146,7 @@ This mode displays an iframe preview area on the right side of the code block th
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-follow"
 
 ```
@@ -164,7 +164,7 @@ This mode displays a fixed iframe preview area on the right side of the page, id
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-fixed"
 
 ```
@@ -184,7 +184,7 @@ You can inject global scripts or styles into the iframe preview environment usin
 
 - **Using Tailwind CSS**: Since the iframe preview environment is a separate Rsbuild instance, if your previewed components depend on Tailwind CSS v4, configure `@rsbuild/plugin-tailwindcss` in `iframeOptions.builderConfig.plugins` and inject your Tailwind CSS entry via `preEntry`.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 pluginPreview({
@@ -212,7 +212,7 @@ This plugin uses the [plugin API `i18nSource`](../system/plugin-api.mdx#i18nsour
 <details>
 <summary>Translation source</summary>
 
-```ts title="i18n.ts" file="../../../../../packages/plugin-preview/static/i18n.ts"
+```ts filename="i18n.ts" file="../../../../../packages/plugin-preview/static/i18n.ts"
 
 ```
 
@@ -289,7 +289,7 @@ For example, to add Less or Sass support in previews, install and configure the 
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';
@@ -403,7 +403,7 @@ When migrating from Rspress V1, the plugin functionality remains unchanged. Only
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';
