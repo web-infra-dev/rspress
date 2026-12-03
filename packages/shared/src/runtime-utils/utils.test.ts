@@ -21,7 +21,7 @@ describe('shared runtime utils', () => {
 
     // paths that only share a prefix with a lang are not localized
     expect(withoutLang('/entry/', langs)).toBe('/entry/');
-    expect(withoutLang('/zhang/guide', langs)).toBe('/zhang/guide');
+    expect(withoutLang('/english/guide', langs)).toBe('/english/guide');
 
     // a lang that is a prefix of another lang
     expect(withoutLang('/zh-Hans/guide/', ['zh', 'zh-Hans'])).toBe('/guide/');
