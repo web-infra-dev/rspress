@@ -8,3 +8,29 @@ import { CdnTabs } from '@rspress/core/theme';
 />
 
 <CdnTabs package="@scope/package@1" files={['dist/bundle.js']} />
+
+export const additionalTabs = [
+  {
+    name: 'mirror',
+    label: 'CDN mirror',
+    getUrl: (packageName, file) =>
+      `https://cdn.example.com/${packageName}/files/${file}`,
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6" />
+      </svg>
+    ),
+  },
+];
+
+<CdnTabs
+  package="@scope/package@1"
+  files={['dist/bundle.js']}
+  additionalTabs={additionalTabs}
+/>
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/bootstrap.css']}
+  additionalTabs={additionalTabs}
+/>

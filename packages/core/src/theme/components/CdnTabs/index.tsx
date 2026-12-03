@@ -6,29 +6,43 @@ import {
   Tab,
   Tabs,
 } from '@rspress/core/theme';
-import { Fragment, useMemo } from 'react';
+import { Fragment, type ReactNode, useMemo } from 'react';
 
 export type CdnName = 'jsdelivr' | 'unpkg';
+
+export type CdnProvider = {
+  /** Unique tab identifier within the CDN list. */
+  name: string;
+  /** Tab label. Defaults to the provider name. */
+  label?: string;
+  /** Builds a URL from the encoded package specifier and file path. */
+  getUrl: (packageName: string, file: string) => string;
+  /** Icon shown next to the tab label. */
+  icon?: ReactNode;
+};
 
 export type CdnTabsProps = {
   /** Package name and version, e.g. `bootstrap@5`. */
   package: string;
   /** CSS and JavaScript asset paths within the package. */
   files: ReadonlyArray<string>;
-  /** CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
+  /** Built-in CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
   cdns?: ReadonlyArray<CdnName>;
+  /** Custom providers appended after the built-in tabs. */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
 };
 
 const DEFAULT_CDNS: ReadonlyArray<CdnName> = ['jsdelivr', 'unpkg'];
 
-const CDN_INFO: Record<CdnName, { label: string; baseUrl: string }> = {
+const CDN_INFO: Record<CdnName, Pick<CdnProvider, 'label' | 'getUrl'>> = {
   jsdelivr: {
     label: 'jsDelivr',
-    baseUrl: 'https://cdn.jsdelivr.net/npm/',
+    getUrl: (packageName, file) =>
+      `https://cdn.jsdelivr.net/npm/${packageName}/${file}`,
   },
   unpkg: {
     label: 'unpkg',
-    baseUrl: 'https://unpkg.com/',
+    getUrl: (packageName, file) => `https://unpkg.com/${packageName}/${file}`,
   },
 };
 
@@ -39,29 +53,31 @@ function encodePath(path: string): string {
     .join('/');
 }
 
-function getAssetUrl(cdn: CdnName, packageName: string, file: string): string {
-  return `${CDN_INFO[cdn].baseUrl}${encodePath(packageName)}/${encodePath(file)}`;
-}
-
 type AssetTag = {
   tag: 'link' | 'script';
   attributes: Record<string, string>;
 };
 
 function getAssetTags(
-  cdn: CdnName,
   packageName: string,
   files: ReadonlyArray<string>,
+  getUrl: CdnProvider['getUrl'],
 ): AssetTag[] {
+  const encodedPackageName = encodePath(packageName);
   return files.flatMap<AssetTag>(file => {
-    const url = getAssetUrl(cdn, packageName, file);
-    if (file.toLowerCase().endsWith('.css')) {
-      return [{ tag: 'link', attributes: { rel: 'stylesheet', href: url } }];
+    const lowerCaseFile = file.toLowerCase();
+    const isCss = lowerCaseFile.endsWith('.css');
+    if (!isCss && !lowerCaseFile.endsWith('.js')) {
+      return [];
     }
-    if (file.toLowerCase().endsWith('.js')) {
-      return [{ tag: 'script', attributes: { src: url } }];
-    }
-    return [];
+    const url = getUrl(encodedPackageName, encodePath(file))
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+    return isCss
+      ? [{ tag: 'link', attributes: { rel: 'stylesheet', href: url } }]
+      : [{ tag: 'script', attributes: { src: url } }];
   });
 }
 
@@ -82,15 +98,32 @@ export function CdnTabs({
   package: packageName,
   files,
   cdns = DEFAULT_CDNS,
+  additionalTabs = [],
 }: CdnTabsProps) {
   const Pre = useMemo(
     () => getCustomMDXComponent().pre,
     [getCustomMDXComponent],
   );
-  const tabs = cdns.map(cdn => ({
-    cdn,
-    label: CDN_INFO[cdn].label,
-    tags: getAssetTags(cdn, packageName, files),
+  const providers = [
+    ...cdns.map((name): CdnProvider => ({
+      name,
+      ...CDN_INFO[name],
+      icon: (
+        <SvgWrapper
+          icon={name === 'jsdelivr' ? IconJsdelivr : IconUnpkg}
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        />
+      ),
+    })),
+    ...additionalTabs,
+  ];
+  const tabs = providers.map(({ name, label = name, icon, getUrl }) => ({
+    name,
+    label,
+    icon,
+    tags: getAssetTags(packageName, files, getUrl),
   }));
 
   if (import.meta.env.SSG_MD) {
@@ -102,22 +135,25 @@ export function CdnTabs({
       .join('');
   }
 
+  const groupId = additionalTabs.length
+    ? `cdn:${JSON.stringify(tabs.map(({ name }) => name))}`
+    : 'cdn';
+
   return (
-    <Tabs groupId="cdn">
-      {tabs.map(({ cdn, label, tags }) => (
+    <Tabs groupId={groupId}>
+      {tabs.map(({ name, label, icon, tags }) => (
         <Tab
-          key={cdn}
-          value={cdn}
+          key={name}
+          value={name}
           label={
-            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <SvgWrapper
-                icon={cdn === 'jsdelivr' ? IconJsdelivr : IconUnpkg}
-                width="1em"
-                height="1em"
-                aria-hidden="true"
-              />
-              {label}
-            </span>
+            icon ? (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {icon}
+                {label}
+              </span>
+            ) : (
+              label
+            )
           }
         >
           <Pre

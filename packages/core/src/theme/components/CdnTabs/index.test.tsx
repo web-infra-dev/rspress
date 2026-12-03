@@ -68,4 +68,35 @@ describe('CdnTabs', () => {
       '<script src="https://cdn.jsdelivr.net/npm/@scope/package@5/dist/bundle.js"></script>',
     );
   });
+
+  it('renders custom provider URLs with encoded paths and escaped attributes', async () => {
+    setSsgMd(true);
+    const getUrl = rs.fn(
+      (packageName: string, file: string) =>
+        `https://cdn.example.com/${packageName}/files/${file}?mode=full&name="bundle"`,
+    );
+
+    const markdown = await renderToMarkdownString(
+      <CdnTabs
+        package="@scope/package@5"
+        files={['dist/main file.CSS', 'README.md', 'dist/bundle.js']}
+        cdns={['unpkg']}
+        additionalTabs={[{ name: 'Example CDN', getUrl }]}
+      />,
+    );
+
+    expect(getUrl.mock.calls).toEqual([
+      ['@scope/package@5', 'dist/main%20file.CSS'],
+      ['@scope/package@5', 'dist/bundle.js'],
+    ]);
+    expect(markdown.indexOf('```html [unpkg]')).toBeLessThan(
+      markdown.indexOf('```html [Example CDN]'),
+    );
+    expect(markdown).toContain(
+      '<link rel="stylesheet" href="https://cdn.example.com/@scope/package@5/files/dist/main%20file.CSS?mode=full&amp;name=&quot;bundle&quot;" />',
+    );
+    expect(markdown).toContain(
+      '<script src="https://cdn.example.com/@scope/package@5/files/dist/bundle.js?mode=full&amp;name=&quot;bundle&quot;"></script>',
+    );
+  });
 });

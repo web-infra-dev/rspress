@@ -47,6 +47,7 @@ domcontentloaded
 envinfo
 estree
 facti
+Fastly
 figtree
 flac
 flexbox

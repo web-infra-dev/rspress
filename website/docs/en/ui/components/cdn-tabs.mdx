@@ -1,5 +1,5 @@
 ---
-description: CdnTabs component for displaying CSS and JavaScript files hosted on a CDN.
+description: Display CSS and JavaScript files from built-in or custom CDN providers with CdnTabs.
 overviewHeaders: []
 ---
 
@@ -44,19 +44,61 @@ import { CdnTabs } from '@rspress/core/theme';
 />
 ```
 
-All `CdnTabs` components use the `cdn` tab group, so the selected tab is synchronized across them.
+Components that use only built-in providers share the `cdn` tab group.
+
+## Add a custom CDN
+
+Use `additionalTabs` to append custom providers after the built-in tabs:
+
+```mdx preview filename="index.mdx"
+import { CdnTabs, IconJsdelivr, SvgWrapper } from '@rspress/core/theme';
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/css/bootstrap.min.css']}
+  additionalTabs={[
+    {
+      name: 'jsdelivr-fastly',
+      label: 'jsDelivr (Fastly)',
+      getUrl: (packageName, file) =>
+        `https://fastly.jsdelivr.net/npm/${packageName}/${file}`,
+      icon: (
+        <SvgWrapper
+          icon={IconJsdelivr}
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        />
+      ),
+    },
+  ]}
+/>
+```
+
+Use a unique `name` for each provider. It also serves as the tab label if you omit `label`. Use `cdns={[]}` to show only custom providers.
+
+`getUrl` receives the URL-encoded package specifier and file path, with `@` and `/` preserved. Components with custom providers synchronize their selected tab only when they use the same provider names in the same order.
 
 ## Props
 
 ```ts
 type CdnName = 'jsdelivr' | 'unpkg';
 
+type CdnProvider = {
+  name: string;
+  label?: string;
+  getUrl: (packageName: string, file: string) => string;
+  icon?: React.ReactNode;
+};
+
 type CdnTabsProps = {
   /** Package name and version, for example `bootstrap@5`. */
   package: string;
   /** CSS and JavaScript asset paths relative to the package root. */
   files: ReadonlyArray<string>;
-  /** CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
+  /** Built-in CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
   cdns?: ReadonlyArray<CdnName>;
+  /** Custom providers appended after the built-in tabs. */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
 };
 ```

@@ -87,4 +87,30 @@ test.describe('CDN tabs', () => {
           '<script src="https://unpkg.com/bootstrap@5/dist/js/bootstrap.min.js"></script>',
       );
   });
+
+  test('renders custom providers and only synchronizes matching custom lists', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}/cdn-tabs`, {
+      waitUntil: 'networkidle',
+    });
+
+    const tabs = page.locator('.rp-tabs');
+    const customTabs = tabs.nth(2);
+    const labels = customTabs.locator('.rp-tabs__label__item');
+    await expect(labels).toHaveText(['jsDelivr', 'unpkg', 'CDN mirror']);
+    await expect(labels.last().locator('svg circle')).toHaveCount(1);
+
+    await labels.getByText('CDN mirror', { exact: true }).click();
+    const activeCode = '.rp-tabs__content__item--active code';
+    await expect(customTabs.locator(activeCode)).toHaveText(
+      '<script src="https://cdn.example.com/@scope/package@1/files/dist/bundle.js"></script>',
+    );
+    await expect(tabs.nth(3).locator(activeCode)).toHaveText(
+      '<link rel="stylesheet" href="https://cdn.example.com/bootstrap@5/files/dist/bootstrap.css" />',
+    );
+    await expect(tabs.first().locator(activeCode)).toContainText(
+      'https://cdn.jsdelivr.net/npm/bootstrap@5/',
+    );
+  });
 });
