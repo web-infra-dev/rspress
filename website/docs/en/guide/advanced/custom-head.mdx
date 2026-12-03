@@ -18,8 +18,8 @@ Currently, Rspress automatically injects the following head tags:
 | `<link rel="alternate" hreflang="${lang}" href="${url}">`         | Alternate language versions of the current page on multilingual sites                                                                                                                                    |
 | `<link rel="sitemap" type="application/xml" href="${url}">`       | Points to `sitemap.xml` in production builds when the built-in sitemap is enabled. To disable or customize the tag, see [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag). |
 | `<link rel="preload" href="${currentRouteChunk}" as="script">`    | Performance optimization that preloads the current page's async route chunk                                                                                                                              |
-| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | Markdown version of the current page, added when [`injectLlmsHint`](/api/config/config-theme#injectllmshint) is enabled for statically generated HTML                                                    |
-| `<link rel="describedby" href="${llmsTxtUrl}">`                   | Link to the `llms.txt` documentation index, added when [`injectLlmsHint`](/api/config/config-theme#injectllmshint) is enabled for statically generated HTML                                              |
+| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | Markdown version of the current page, added during builds when [SSG-MD](/api/config/config-agent#llms) is enabled                                                                                        |
+| `<link rel="describedby" href="${llmsTxtUrl}">`                   | Link to the `llms.txt` documentation index, added during builds when [SSG-MD](/api/config/config-agent#llms) is enabled                                                                                  |
 
 ## How description is determined
 

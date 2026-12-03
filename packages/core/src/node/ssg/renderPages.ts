@@ -14,7 +14,10 @@ import {
   type AlternateLinksByRoute,
 } from './alternateLinks';
 import { routePath2HtmlFileName } from './htmlFile';
-import { renderHtmlTemplate } from './renderHtmlTemplate';
+import {
+  type LlmsDiscoveryOptions,
+  renderHtmlTemplate,
+} from './renderHtmlTemplate';
 import { renderPage } from './renderPage';
 import {
   getNumberOfThreads,
@@ -22,6 +25,20 @@ import {
   SSGWorkerThreadRecyclerMaxMemory,
   SSGWorkerThreadTaskSize,
 } from './ssgEnv';
+
+function getLlmsDiscoveryOptions(
+  routeService: RouteService,
+  config: UserConfig,
+): LlmsDiscoveryOptions | undefined {
+  if (!config.llms) return;
+
+  return {
+    base: config.base,
+    siteOrigin: config.siteOrigin,
+    defaultLang: routeService.getDefaultLang(),
+    defaultVersion: routeService.getDefaultVersion(),
+  };
+}
 
 export async function renderPages(
   routeService: RouteService,
@@ -34,6 +51,7 @@ export async function renderPages(
 ) {
   const startTime = Date.now();
   const ssg = config.ssg ?? true;
+  const llmsDiscovery = getLlmsDiscoveryOptions(routeService, config);
 
   try {
     const routes = routeService.getRoutes();
@@ -76,6 +94,7 @@ export async function renderPages(
               alternateLinksByRoute,
               emitAsset,
               routeChunkAssets,
+              llmsDiscovery,
             ),
           );
         } else {
@@ -130,6 +149,7 @@ export async function renderPages(
             alternateLinksByRoute,
             distPath: workerOutputDistPath,
             routeChunkAssets,
+            llmsDiscovery,
           },
         },
       });
@@ -164,6 +184,7 @@ export async function renderPages(
             ssrBundlePath,
             alternateLinksByRoute[route.routePath] ?? [],
             routeChunkAssets,
+            llmsDiscovery,
           );
 
           const fileName = routePath2HtmlFileName(route.routePath);
@@ -194,6 +215,7 @@ async function renderCSRPage(
   alternateLinksByRoute: AlternateLinksByRoute,
   emitAsset: (assetName: string, content: string | Buffer) => void,
   routeChunkAssets?: RouteChunkAssetsManifest,
+  llmsDiscovery?: LlmsDiscoveryOptions,
 ) {
   const html = await renderHtmlTemplate(
     htmlTemplate,
@@ -202,6 +224,7 @@ async function renderCSRPage(
     '',
     alternateLinksByRoute[route.routePath] ?? [],
     routeChunkAssets,
+    llmsDiscovery,
   );
   const fileName = routePath2HtmlFileName(route.routePath);
   emitAsset(fileName, html);
@@ -216,6 +239,7 @@ export async function renderCSRPages(
 ) {
   const routes = routeService.getRoutes();
   const alternateLinksByRoute = createAlternateLinksByRoute(routes, config);
+  const llmsDiscovery = getLlmsDiscoveryOptions(routeService, config);
   if (!routeService.isExistRoute('/404')) {
     // @ts-expect-error 404 page is special
     routes.push({ routePath: '/404' });
@@ -230,6 +254,7 @@ export async function renderCSRPages(
         alternateLinksByRoute,
         emitAsset,
         routeChunkAssets,
+        llmsDiscovery,
       );
     }),
   );

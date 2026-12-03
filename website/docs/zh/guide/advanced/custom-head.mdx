@@ -18,8 +18,8 @@ description: '了解 Rspress 自动注入的 Head 标签，以及如何为 SEO �
 | `<link rel="alternate" hreflang="${lang}" href="${url}">`         | 多语言站点中当前页面的其它语言版本                                                                                                                                  |
 | `<link rel="sitemap" type="application/xml" href="${url}">`       | 启用内置 sitemap 时，在生产构建中指向 `sitemap.xml`。如需禁用或自定义此标签，参见 [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag)。 |
 | `<link rel="preload" href="${currentRouteChunk}" as="script">`    | 性能优化：预加载当前页面对应的异步路由 chunk                                                                                                                        |
-| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | 指向当前页面的 Markdown 版本，在静态生成的 HTML 页面启用 [`injectLlmsHint`](/api/config/config-theme#injectllmshint) 时添加                                         |
-| `<link rel="describedby" href="${llmsTxtUrl}">`                   | 指向 `llms.txt` 文档索引，在静态生成的 HTML 页面启用 [`injectLlmsHint`](/api/config/config-theme#injectllmshint) 时添加                                             |
+| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | 指向当前页面的 Markdown 版本，启用 [SSG-MD](/api/config/config-agent#llms) 时在构建中添加                                                                           |
+| `<link rel="describedby" href="${llmsTxtUrl}">`                   | 指向 `llms.txt` 文档索引，启用 [SSG-MD](/api/config/config-agent#llms) 时在构建中添加                                                                               |
 
 ## description 的获取方式
 

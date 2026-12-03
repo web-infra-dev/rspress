@@ -632,7 +632,7 @@ export default defineConfig({
 
 This option controls whether an LLM directive hint is injected into generated pages. The same `LlmsHint` component has two output forms:
 
-- In SSG HTML output, it adds two links to `<head>`: `<link rel="alternate" type="text/markdown">` points to the page's Markdown version, and `<link rel="describedby">` points to the `llms.txt` index. It also renders a visually hidden plain-text DOM element near the top of the page. The element does not use `display: none`, the `hidden` attribute, `aria-hidden`, or nested links, so agent-side HTML-to-Markdown conversion can preserve the directive as text.
+- In SSG HTML output, it renders a visually hidden plain-text DOM element near the top of the page. The element does not use `display: none`, the `hidden` attribute, `aria-hidden`, or nested links, so agent-side HTML-to-Markdown conversion can preserve the directive as text.
 - In SSG-MD Markdown output, it renders a blockquote string near the top of the Markdown page.
 
 Assuming [`siteOrigin`](/api/config/config-basic#siteorigin) is `https://example.com`, the following HTML directive is injected into the `/guide/` page:
@@ -650,7 +650,7 @@ The SSG-MD Markdown output for the same page starts with:
 
 The URLs automatically include the configured `siteOrigin`, [`base`](/api/config/config-basic#base), locale, and version prefixes. Without `siteOrigin`, the URLs remain base-aware paths.
 
-Set `injectLlmsHint` to `false` to disable this behavior:
+Set `injectLlmsHint` to `false` to disable the text hint. This does not remove the [SSG-MD discovery links](/api/config/config-agent#llms) from the HTML `<head>`.
 
 ```ts title="rspress.config.ts"
 import { defineConfig } from '@rspress/core';

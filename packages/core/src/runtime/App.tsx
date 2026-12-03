@@ -10,6 +10,7 @@ import {
 } from '@rspress/core/theme';
 import React, { useContext } from 'react';
 import { useGlobalComponents } from './hooks/useGlobalComponents';
+import { LlmsDiscoveryLinks } from './LlmsDiscoveryLinks';
 
 enum QueryStatus {
   Show = '1',
@@ -62,6 +63,9 @@ export function App() {
   return (
     <Root>
       {WebMCP && <WebMCP />}
+      {!import.meta.env.SSR && import.meta.env.ENABLE_SSG_MD ? (
+        <LlmsDiscoveryLinks />
+      ) : null}
       {import.meta.env.ENABLE_LLMS_HINT && <LlmsHint />}
       <Layout />
       {

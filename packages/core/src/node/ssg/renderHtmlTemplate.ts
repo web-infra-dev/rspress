@@ -2,6 +2,11 @@ import { posix } from 'node:path';
 import type { RouteMeta, UserConfig } from '@rspress/shared';
 
 import {
+  getLlmsOutputPrefix,
+  getSsgMdAssetUrl,
+  routePathToMdFilename,
+} from '../../ssgMdPaths';
+import {
   APP_HTML_MARKER,
   HEAD_MARKER,
   META_GENERATOR,
@@ -12,6 +17,11 @@ import { renderLocalePage } from '../localeRedirect';
 import { createError } from '../utils';
 import type { AlternateLink } from './alternateLinks';
 import { routePath2HtmlFileName } from './htmlFile';
+
+export type LlmsDiscoveryOptions = Pick<UserConfig, 'base' | 'siteOrigin'> & {
+  defaultLang: string;
+  defaultVersion: string;
+};
 
 async function renderConfigHead(
   head: UserConfig['head'],
@@ -41,6 +51,7 @@ export async function renderHtmlTemplate(
   appHtml: string = '',
   alternateLinks: AlternateLink[] = [],
   routeChunkAssets?: RouteChunkAssetsManifest,
+  llmsDiscovery?: LlmsDiscoveryOptions,
 ) {
   const alternateLinkTags = alternateLinks
     .map(
@@ -53,6 +64,7 @@ export async function renderHtmlTemplate(
     routePreloadLinks,
     await renderConfigHead(head, route),
     alternateLinkTags,
+    renderLlmsDiscoveryLinks(route, llmsDiscovery),
   ].join('');
   const replacedHtmlTemplate = renderLocalePage(
     htmlTemplate,
@@ -68,6 +80,24 @@ export async function renderHtmlTemplate(
     )
     .replace(HEAD_MARKER, () => headHtml);
   return replacedHtmlTemplate;
+}
+
+function renderLlmsDiscoveryLinks(
+  route: RouteMeta,
+  options?: LlmsDiscoveryOptions,
+): string {
+  if (!options || !isRouteMeta(route)) return '';
+
+  const { base, siteOrigin, defaultLang, defaultVersion } = options;
+  const href = (filename: string) =>
+    escapeHtmlAttribute(getSsgMdAssetUrl(filename, base, siteOrigin));
+  const prefix = getLlmsOutputPrefix(
+    route.lang,
+    route.version,
+    defaultLang,
+    defaultVersion,
+  );
+  return `<link rel="alternate" type="text/markdown" href="${href(routePathToMdFilename(route.routePath))}" data-rspress-llms><link rel="describedby" href="${href(`${prefix}llms.txt`)}" data-rspress-llms>`;
 }
 
 function renderRoutePreloadLinks(

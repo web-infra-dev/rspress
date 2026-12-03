@@ -14,6 +14,27 @@ const route: RouteMeta = {
 };
 
 describe('renderHtmlTemplate', () => {
+  it('links to the generated Markdown and locale-specific index', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${HEAD_MARKER}</head>`,
+      [],
+      { ...route, routePath: '/v1/zh/文档 & FAQ/', lang: 'zh', version: 'v1' },
+      '',
+      [],
+      undefined,
+      {
+        base: '/v1/',
+        siteOrigin: 'https://example.com',
+        defaultLang: 'en',
+        defaultVersion: 'v2',
+      },
+    );
+
+    expect(html).toBe(
+      '<head><link rel="alternate" type="text/markdown" href="https://example.com/v1/v1/zh/%E6%96%87%E6%A1%A3%20%26%20FAQ/index.md" data-rspress-llms><link rel="describedby" href="https://example.com/v1/v1/zh/llms.txt" data-rspress-llms></head>',
+    );
+  });
+
   it('injects preload links for the current route chunks', async () => {
     const html = await renderHtmlTemplate(
       `<html><head>${META_GENERATOR}${HEAD_MARKER}</head><body>${APP_HTML_MARKER}</body></html>`,
