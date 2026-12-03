@@ -592,7 +592,7 @@ type LlmsUI =
       injectLlmsHint?: boolean;
       viewOptions?:
         false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>;
-      placement?: 'title' | 'outline';
+      placement?: 'title' | 'outline' | 'none';
     };
 ```
 
@@ -681,13 +681,14 @@ Set `viewOptions` to `false` or `[]` to hide the view options UI.
 
 ### placement
 
-- **Type**: `'title' | 'outline'`
+- **Type**: `'title' | 'outline' | 'none'`
 - **Default**: `'title'`
 
 Controls where the LLMS UI components are displayed.
 
-- `'title'`: Show as buttons below the H1 title (default behavior)
+- `'title'`: Show as buttons in [DocHeader](/ui/layout-components/doc-header) below the H1 title (default behavior)
 - `'outline'`: Show as separate rows in the right-side outline panel
+- `'none'`: Do not automatically render LLMS UI components, while keeping `injectLlmsHint` enabled (useful when placing `LlmsCopyButton` / `LlmsViewOptions` manually)
 
 ```ts title="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
