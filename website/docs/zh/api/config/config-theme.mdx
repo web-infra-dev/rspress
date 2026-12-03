@@ -620,7 +620,7 @@ export default defineConfig({
 
 此选项用于控制是否在生成的页面中注入面向 LLM 的 directive hint。同一个 `LlmsHint` 组件有两种输出形态：
 
-- 在 SSG HTML 输出中，它会在页面顶部附近渲染一个 visually hidden 的纯文本 DOM 元素。它不会使用 `display: none`、`hidden` 属性、`aria-hidden` 或嵌套链接，这样 agent 在进行 HTML 到 Markdown 转换时可以将该 directive 保留为文本。
+- 在 SSG HTML 输出中，它会在 `<head>` 中添加两个链接：`<link rel="alternate" type="text/markdown">` 指向当前页面的 Markdown 版本，`<link rel="describedby">` 指向 `llms.txt` 索引。它还会在页面顶部附近渲染一个 visually hidden 的纯文本 DOM 元素。该元素不使用 `display: none`、`hidden` 属性、`aria-hidden` 或嵌套链接，这样 agent 在进行 HTML 到 Markdown 转换时可以将该 directive 保留为文本。
 - 在 SSG-MD Markdown 输出中，它会在 Markdown 页面顶部附近渲染为 blockquote 字符串。
 
 假设 [`siteOrigin`](/api/config/config-basic#siteorigin) 是 `https://example.com`，会在 `/guide/` 页面中注入以下 HTML directive：
