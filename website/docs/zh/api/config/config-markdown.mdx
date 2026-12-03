@@ -212,7 +212,12 @@ export default defineConfig({
 
 ```ts
 export type RemarkImageOptions = {
-  addDimensions?: boolean | { remote: { origins: string[]; timeout?: number } };
+  addDimensions?:
+    | boolean
+    | {
+        remote?: { origins: string[]; timeout?: number };
+        sizes?: Record<string, { width: number; height: number }>;
+      };
   checkDeadImages?:
     boolean | { excludes: string[] | ((url: string) => boolean) };
 };
@@ -224,18 +229,24 @@ export type RemarkImageOptions = {
 
 ### markdown.image.addDimensions
 
-- **类型**: `boolean | { remote: { origins: string[]; timeout?: number } }`
+- **类型**: `boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
 - **默认值**: `false`
 
 设置 `addDimensions: true`，Rspress 会为本地 Markdown 图片和 `src` 为字面量的 MDX `<img>` 标签添加原始 `width` 和 `height`，让浏览器在图片加载前预留空间。已指定 `width`、`height` 或使用展开属性的 MDX 标签保持不变。
 
-要处理远程图片，请在 `remote.origins` 中配置受信任的来源（协议、主机名和可选端口）。可以用 `remote.timeout` 调整单次请求的超时，默认是 `3000` 毫秒：
+如果构建环境无法访问图片服务器，可以在 `sizes` 中按图片的绝对 URL 提供已知尺寸，Rspress 不会为这些图片发出请求。要探测未登记的图片，请在 `remote.origins` 中配置受信任的来源（协议、主机名和可选端口）。`remote.timeout` 默认是每个请求 `3000` 毫秒。
 
 ```ts title="rspress.config.ts"
 export default defineConfig({
   markdown: {
     image: {
       addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
         remote: {
           origins: ['https://assets.rspack.rs'],
           timeout: 3000,

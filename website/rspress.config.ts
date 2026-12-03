@@ -12,6 +12,7 @@ import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
 import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 import pluginFileTree from 'rspress-plugin-file-tree';
 import pluginOg from 'rspress-plugin-og';
+import { imageSizes } from './imageSizes';
 import { pluginThemePreview } from './theme/presets/build/pluginThemePreview';
 import minimalMeta from './themes/minimal/meta';
 
@@ -62,9 +63,7 @@ export default defineConfig({
   ],
   markdown: {
     image: {
-      addDimensions: {
-        remote: { origins: ['https://assets.rspack.rs'], timeout: 10_000 },
-      },
+      addDimensions: { sizes: imageSizes },
     },
     shiki: {
       // "markdown" and "mdx" can contain any language, so it does not support lazy loading for now

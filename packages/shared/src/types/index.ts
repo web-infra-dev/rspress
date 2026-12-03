@@ -714,7 +714,7 @@ export type RemarkImageOptions = {
   addDimensions?:
     | boolean
     | {
-        remote: {
+        remote?: {
           /** Trusted origins (scheme, hostname, and optional port). */
           origins: string[];
           /**
@@ -723,6 +723,8 @@ export type RemarkImageOptions = {
            */
           timeout?: number;
         };
+        /** Known dimensions by absolute image URL, used without a network request. */
+        sizes?: Record<string, { width: number; height: number }>;
       };
   /**
    * Whether to enable check dead images

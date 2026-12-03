@@ -210,7 +210,12 @@ If a user writes a link `[](/guide/getting-started)` in `docs/zh/guide/index.md`
 
 ```ts
 export type RemarkImageOptions = {
-  addDimensions?: boolean | { remote: { origins: string[]; timeout?: number } };
+  addDimensions?:
+    | boolean
+    | {
+        remote?: { origins: string[]; timeout?: number };
+        sizes?: Record<string, { width: number; height: number }>;
+      };
   checkDeadImages?:
     boolean | { excludes: string[] | ((url: string) => boolean) };
 };
@@ -222,18 +227,24 @@ Configure image validation and sizing.
 
 ### markdown.image.addDimensions
 
-- **Type**: `boolean | { remote: { origins: string[]; timeout?: number } }`
+- **Type**: `boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
 - **Default**: `false`
 
 Set `addDimensions: true` to add intrinsic `width` and `height` to local Markdown images and MDX `<img>` tags with a literal `src`. The browser can then reserve space before the image loads. Rspress leaves MDX tags with an explicit `width`, `height`, or spread props unchanged.
 
-To include remote images, set `remote.origins` to a list of trusted origins (scheme, hostname, and optional port). Set `remote.timeout` to override the per-request timeout, which defaults to `3000` milliseconds:
+For builds that cannot reach the image host, provide known dimensions in `sizes`, keyed by the absolute image URL. Rspress uses these values without a request. To probe images that are not listed, set `remote.origins` to trusted origins (scheme, hostname, and optional port). `remote.timeout` defaults to `3000` milliseconds per request.
 
 ```ts title="rspress.config.ts"
 export default defineConfig({
   markdown: {
     image: {
       addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
         remote: {
           origins: ['https://assets.rspack.rs'],
           timeout: 3000,

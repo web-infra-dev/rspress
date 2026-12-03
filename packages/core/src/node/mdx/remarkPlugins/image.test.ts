@@ -270,6 +270,34 @@ describe('addDimensions', () => {
     }
   });
 
+  it('uses known remote dimensions without fetching or enabling a remote origin', async () => {
+    const url = 'https://cdn.example.com/image.png';
+    const fetch = rs
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('offline'));
+    try {
+      const result = await build(
+        `![known](${url}#fragment)\n\n![unknown](${url}?v=2)`,
+        {
+          config: {
+            markdown: {
+              image: {
+                addDimensions: {
+                  sizes: { [url]: { width: 2172, height: 724 } },
+                },
+              },
+            },
+          },
+        },
+      );
+      expect(result).toMatch(/alt: "known",\s*width: "2172",\s*height: "724"/);
+      expect(result).toMatch(/alt: "unknown"\s*\}/);
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it('limits concurrent probes and releases slots after failures', async () => {
     const origin = 'https://cdn.example.com';
     const imageSizeLoader = createImageSizeLoader({

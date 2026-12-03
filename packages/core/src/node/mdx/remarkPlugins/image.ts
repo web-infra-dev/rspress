@@ -78,8 +78,8 @@ export function createImageSizeLoader(options: ImageOptions['addDimensions']) {
     return undefined;
   }
 
-  const remoteOptions =
-    typeof options === 'object' ? options.remote : undefined;
+  const { remote: remoteOptions, sizes } =
+    typeof options === 'object' ? options : {};
   const origins = new Set(remoteOptions?.origins);
   const timeout = remoteOptions?.timeout ?? DEFAULT_REMOTE_TIMEOUT;
   const cache = new Map<string, Promise<ImageDimensions | null>>();
@@ -135,19 +135,27 @@ export function createImageSizeLoader(options: ImageOptions['addDimensions']) {
       if (localPath) {
         addDependency?.(localPath);
       } else {
-        if (origins.size === 0 || !/^https?:\/\//i.test(url)) {
+        if ((origins.size === 0 && !sizes) || !/^https?:\/\//i.test(url)) {
           return;
         }
         remote = URL.parse(url);
-        if (
-          !remote ||
-          remote.username ||
-          remote.password ||
-          !origins.has(remote.origin)
-        ) {
+        if (!remote || remote.username || remote.password) {
           return;
         }
         remote.hash = '';
+        const known = sizes?.[remote.href];
+        if (
+          known &&
+          Number.isFinite(known.width) &&
+          known.width > 0 &&
+          Number.isFinite(known.height) &&
+          known.height > 0
+        ) {
+          return Promise.resolve(known);
+        }
+        if (!origins.has(remote.origin)) {
+          return;
+        }
       }
 
       const key = remote?.href ?? localPath;
