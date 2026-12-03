@@ -98,8 +98,8 @@ test.describe('CDN tabs', () => {
     const tabs = page.locator('.rp-tabs');
     const customTabs = tabs.nth(2);
     const labels = customTabs.locator('.rp-tabs__label__item');
-    await expect(labels).toHaveText(['jsDelivr', 'CDN mirror']);
-    await expect(labels.locator('svg')).toHaveCount(1);
+    await expect(labels).toHaveText(['jsDelivr', 'unpkg', 'CDN mirror']);
+    await expect(labels.last().locator('svg circle')).toHaveCount(1);
 
     await labels.getByText('CDN mirror', { exact: true }).click();
     const activeCode = '.rp-tabs__content__item--active code';

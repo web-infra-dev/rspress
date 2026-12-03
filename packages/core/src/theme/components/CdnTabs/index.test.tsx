@@ -80,7 +80,8 @@ describe('CdnTabs', () => {
       <CdnTabs
         package="@scope/package@5"
         files={['dist/main file.CSS', 'README.md', 'dist/bundle.js']}
-        cdns={['unpkg', { name: 'example', label: 'Example CDN', getUrl }]}
+        cdns={['unpkg']}
+        additionalTabs={[{ name: 'Example CDN', getUrl }]}
       />,
     );
 

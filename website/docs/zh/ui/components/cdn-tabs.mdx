@@ -48,7 +48,7 @@ import { CdnTabs } from '@rspress/core/theme';
 
 ## 添加自定义 CDN \{#add-a-custom-cdn}
 
-在 `cdns` 中添加自定义提供商对象，并保留需要展示的内置提供商：
+使用 `additionalTabs` 在内置标签页之后添加自定义提供商：
 
 ```mdx preview filename="index.mdx"
 import { CdnTabs } from '@rspress/core/theme';
@@ -56,9 +56,7 @@ import { CdnTabs } from '@rspress/core/theme';
 <CdnTabs
   package="bootstrap@5"
   files={['dist/css/bootstrap.min.css']}
-  cdns={[
-    'jsdelivr',
-    'unpkg',
+  additionalTabs={[
     {
       name: 'jsdelivr-fastly',
       label: 'jsDelivr (Fastly)',
@@ -69,7 +67,9 @@ import { CdnTabs } from '@rspress/core/theme';
 />
 ```
 
-同一列表中的每个提供商都应使用唯一的 `name`。`getUrl` 接收经过 URL 编码的包标识和文件路径，其中 `@` 和 `/` 会保留。使用自定义提供商的组件只有在提供商名称和顺序都一致时，才会同步选中的标签页。
+每个提供商都应使用唯一的 `name`。如果未设置 `label`，则使用 `name` 作为标签页标题。使用 `cdns={[]}` 可以只展示自定义提供商。
+
+`getUrl` 接收经过 URL 编码的包标识和文件路径，其中 `@` 和 `/` 会保留。使用自定义提供商的组件只有在提供商名称和顺序都一致时，才会同步选中的标签页。
 
 ## 属性
 
@@ -78,8 +78,9 @@ type CdnName = 'jsdelivr' | 'unpkg';
 
 type CdnProvider = {
   name: string;
-  label: string;
+  label?: string;
   getUrl: (packageName: string, file: string) => string;
+  icon?: React.ReactNode;
 };
 
 type CdnTabsProps = {
@@ -87,7 +88,9 @@ type CdnTabsProps = {
   package: string;
   /** 相对于 npm 包根目录的 CSS 和 JavaScript 文件路径。 */
   files: ReadonlyArray<string>;
-  /** 要展示的 CDN 及其顺序。默认为 jsDelivr 和 unpkg。 */
-  cdns?: ReadonlyArray<CdnName | CdnProvider>;
+  /** 要展示的内置 CDN 及其顺序。默认为 jsDelivr 和 unpkg。 */
+  cdns?: ReadonlyArray<CdnName>;
+  /** 追加在内置标签页之后的自定义提供商。 */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
 };
 ```

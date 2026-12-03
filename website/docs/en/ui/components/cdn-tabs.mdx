@@ -48,7 +48,7 @@ Components that use only built-in providers share the `cdn` tab group.
 
 ## Add a custom CDN
 
-Add a provider object to `cdns` alongside any built-in providers you want to keep:
+Use `additionalTabs` to append custom providers after the built-in tabs:
 
 ```mdx preview filename="index.mdx"
 import { CdnTabs } from '@rspress/core/theme';
@@ -56,9 +56,7 @@ import { CdnTabs } from '@rspress/core/theme';
 <CdnTabs
   package="bootstrap@5"
   files={['dist/css/bootstrap.min.css']}
-  cdns={[
-    'jsdelivr',
-    'unpkg',
+  additionalTabs={[
     {
       name: 'jsdelivr-fastly',
       label: 'jsDelivr (Fastly)',
@@ -69,7 +67,9 @@ import { CdnTabs } from '@rspress/core/theme';
 />
 ```
 
-Use a unique `name` for each provider in the list. `getUrl` receives the URL-encoded package specifier and file path, with `@` and `/` preserved. Components with custom providers synchronize their selected tab only when they use the same provider names in the same order.
+Use a unique `name` for each provider. It also serves as the tab label if you omit `label`. Use `cdns={[]}` to show only custom providers.
+
+`getUrl` receives the URL-encoded package specifier and file path, with `@` and `/` preserved. Components with custom providers synchronize their selected tab only when they use the same provider names in the same order.
 
 ## Props
 
@@ -78,8 +78,9 @@ type CdnName = 'jsdelivr' | 'unpkg';
 
 type CdnProvider = {
   name: string;
-  label: string;
+  label?: string;
   getUrl: (packageName: string, file: string) => string;
+  icon?: React.ReactNode;
 };
 
 type CdnTabsProps = {
@@ -87,7 +88,9 @@ type CdnTabsProps = {
   package: string;
   /** CSS and JavaScript asset paths relative to the package root. */
   files: ReadonlyArray<string>;
-  /** CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
-  cdns?: ReadonlyArray<CdnName | CdnProvider>;
+  /** Built-in CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
+  cdns?: ReadonlyArray<CdnName>;
+  /** Custom providers appended after the built-in tabs. */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
 };
 ```

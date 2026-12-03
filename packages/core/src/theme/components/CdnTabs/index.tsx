@@ -6,17 +6,19 @@ import {
   Tab,
   Tabs,
 } from '@rspress/core/theme';
-import { Fragment, useMemo } from 'react';
+import { Fragment, type ReactNode, useMemo } from 'react';
 
 export type CdnName = 'jsdelivr' | 'unpkg';
 
 export type CdnProvider = {
   /** Unique tab identifier within the CDN list. */
   name: string;
-  /** Tab label. */
-  label: string;
+  /** Tab label. Defaults to the provider name. */
+  label?: string;
   /** Builds a URL from the encoded package specifier and file path. */
   getUrl: (packageName: string, file: string) => string;
+  /** Icon shown next to the tab label. */
+  icon?: ReactNode;
 };
 
 export type CdnTabsProps = {
@@ -24,8 +26,10 @@ export type CdnTabsProps = {
   package: string;
   /** CSS and JavaScript asset paths within the package. */
   files: ReadonlyArray<string>;
-  /** CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
-  cdns?: ReadonlyArray<CdnName | CdnProvider>;
+  /** Built-in CDNs to display, in tab order. Defaults to jsDelivr and unpkg. */
+  cdns?: ReadonlyArray<CdnName>;
+  /** Custom providers appended after the built-in tabs. */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
 };
 
 const DEFAULT_CDNS: ReadonlyArray<CdnName> = ['jsdelivr', 'unpkg'];
@@ -94,23 +98,33 @@ export function CdnTabs({
   package: packageName,
   files,
   cdns = DEFAULT_CDNS,
+  additionalTabs = [],
 }: CdnTabsProps) {
   const Pre = useMemo(
     () => getCustomMDXComponent().pre,
     [getCustomMDXComponent],
   );
-  const tabs = cdns.map(cdn => {
-    const name = typeof cdn === 'string' ? cdn : cdn.name;
-    const { label, getUrl } = typeof cdn === 'string' ? CDN_INFO[cdn] : cdn;
-    const icon =
-      cdn === 'jsdelivr' ? IconJsdelivr : cdn === 'unpkg' ? IconUnpkg : null;
-    return {
+  const providers = [
+    ...cdns.map((name): CdnProvider => ({
       name,
-      label,
-      icon,
-      tags: getAssetTags(packageName, files, getUrl),
-    };
-  });
+      ...CDN_INFO[name],
+      icon: (
+        <SvgWrapper
+          icon={name === 'jsdelivr' ? IconJsdelivr : IconUnpkg}
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        />
+      ),
+    })),
+    ...additionalTabs,
+  ];
+  const tabs = providers.map(({ name, label = name, icon, getUrl }) => ({
+    name,
+    label,
+    icon,
+    tags: getAssetTags(packageName, files, getUrl),
+  }));
 
   if (import.meta.env.SSG_MD) {
     return tabs
@@ -121,7 +135,7 @@ export function CdnTabs({
       .join('');
   }
 
-  const groupId = cdns.some(cdn => typeof cdn !== 'string')
+  const groupId = additionalTabs.length
     ? `cdn:${JSON.stringify(tabs.map(({ name }) => name))}`
     : 'cdn';
 
@@ -134,12 +148,7 @@ export function CdnTabs({
           label={
             icon ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <SvgWrapper
-                  icon={icon}
-                  width="1em"
-                  height="1em"
-                  aria-hidden="true"
-                />
+                {icon}
                 {label}
               </span>
             ) : (
