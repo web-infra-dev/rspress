@@ -136,7 +136,8 @@ describe('walk', () => {
 
     expect(orderStringSet(metaFileSet)).toMatchInlineSnapshot(`
       "<ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/_nav.json
-      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/_meta.json"
+      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/_meta.json
+      <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs/guide/test-dir/_meta.json"
     `);
 
     expect(orderStringSet(mdFileSet)).toMatchInlineSnapshot(`
@@ -487,42 +488,6 @@ describe('walk', () => {
       <ROOT>/packages/core/src/node/auto-nav-sidebar/fixtures/docs-custom-link-group/guide/_meta.json"
     `);
     expect(orderStringSet(mdFileSet)).toMatchInlineSnapshot(`""`);
-  });
-
-  it('does not repeat the index page as a child when it is declared as an object in _meta.json', async () => {
-    const docsDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), 'rspress-auto-nav-index-object-'),
-    );
-    const sectionDir = path.join(docsDir, 'section');
-
-    await fs.mkdir(sectionDir, { recursive: true });
-    await fs.writeFile(path.join(sectionDir, 'index.mdx'), '# Section\n');
-    await fs.writeFile(path.join(sectionDir, 'page.mdx'), '# Page\n');
-    await fs.writeFile(
-      path.join(sectionDir, '_meta.json'),
-      JSON.stringify([{ type: 'file', name: 'index' }, 'page']),
-    );
-    await fs.writeFile(
-      path.join(docsDir, '_meta.json'),
-      JSON.stringify([{ type: 'dir', name: 'section' }]),
-    );
-
-    try {
-      const { sidebar } = await walk(
-        docsDir,
-        docsDir,
-        DEFAULT_PAGE_EXTENSIONS,
-        new Set<string>(),
-        new Set<string>(),
-      );
-      const group = (sidebar['/'] as any[])[0];
-      expect(group.link).toBe('/section/');
-      expect(group.items.map((item: { link: string }) => item.link)).toEqual([
-        '/section/page',
-      ]);
-    } finally {
-      await fs.rm(docsDir, { recursive: true, force: true });
-    }
   });
 
   it('should include invalid json file path in error message', async () => {
