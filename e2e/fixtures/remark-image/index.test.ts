@@ -10,15 +10,20 @@ import { remark } from 'remark';
 import remarkStringify from 'remark-stringify';
 import { lintRule } from 'unified-lint-rule';
 
-import config from './rspress.config.mjs';
+import config from './rspress.config';
 
-const checkDeadImages = lintRule('check-dead-images', (tree, file) => {
-  remarkImage({
-    docDirectory: config.root,
-    remarkImageOptions: config.markdown.image,
-    lint: true,
-  })(tree, file);
-});
+type MarkdownRoot = ReturnType<typeof remark.parse>;
+
+const checkDeadImages = lintRule<MarkdownRoot>(
+  'check-dead-images',
+  (tree, file) => {
+    remarkImage({
+      docDirectory: config.root,
+      remarkImageOptions: config.markdown.image,
+      lint: true,
+    })(tree, file);
+  },
+);
 
 test('shares remote image probes across pages and writes dimensions to HTML', async () => {
   const png = Buffer.from(
@@ -26,7 +31,7 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
     'base64',
   );
   let requests = 0;
-  const server = createServer((request, response) => {
+  const server = createServer((_request, response) => {
     requests += 1;
     response.writeHead(200, { 'Content-Type': 'image/png' });
     response.write(png.subarray(0, 24));
@@ -38,23 +43,21 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
   );
 
   try {
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected a TCP address');
+    }
     const origin = `http://127.0.0.1:${address.port}`;
+    const configPath = path.join(appDir, 'rspress.config.mjs');
+    const outDir = path.join(appDir, 'doc_build');
     await fs.mkdir(path.join(appDir, 'docs/public'), { recursive: true });
     await Promise.all([
       fs.writeFile(
-        path.join(appDir, 'package.json'),
-        JSON.stringify({ type: 'module' }),
-      ),
-      fs.symlink(
-        path.join(import.meta.dirname, 'node_modules'),
-        path.join(appDir, 'node_modules'),
-        'junction',
-      ),
-      fs.writeFile(
-        path.join(appDir, 'rspress.config.mjs'),
+        configPath,
         `export default ${JSON.stringify({
+          root: path.join(appDir, 'docs'),
+          outDir: path.relative(import.meta.dirname, outDir),
           markdown: {
             image: { addDimensions: { remote: { origins: [origin] } } },
           },
@@ -76,18 +79,17 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
       import.meta.dirname,
       '../../../packages/core/bin/rspress.js',
     );
-    await promisify(execFile)(process.execPath, [cli, 'build'], {
-      cwd: appDir,
-    });
+    await promisify(execFile)(
+      process.execPath,
+      [cli, 'build', '--config', configPath],
+      { cwd: import.meta.dirname },
+    );
 
     for (const [file, imageCount] of [
       ['index.html', 2],
       ['other.html', 1],
-    ]) {
-      const html = await fs.readFile(
-        path.join(appDir, 'doc_build', file),
-        'utf8',
-      );
+    ] as const) {
+      const html = await fs.readFile(path.join(outDir, file), 'utf8');
       expect(html.match(/<img [^>]*width="1" height="1"[^>]*>/g)).toHaveLength(
         imageCount,
       );
@@ -95,7 +97,7 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
     expect(requests).toBe(1);
   } finally {
     server.closeAllConnections();
-    await new Promise(resolve => server.close(resolve));
+    await new Promise<void>(resolve => server.close(() => resolve()));
     await fs.rm(appDir, { recursive: true, force: true });
   }
 });
