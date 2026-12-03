@@ -2088,6 +2088,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@fumari/image-size':
+        specifier: ^0.1.1
+        version: 0.1.1
       '@mdx-js/mdx':
         specifier: ^3.1.1
         version: 3.1.1(supports-color@9.4.0)
@@ -3543,6 +3546,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fumari/image-size@0.1.1':
+    resolution: {integrity: sha512-iaiV2wyzJ4mW358NX4CX3yGit+WjKYzpaQ+rldK9BjL/5jFpeV6ruWnZVq7MEyMn3Gd0DLi8g/79NZAAQaGscw==}
 
   '@gerrit0/mini-shiki@3.23.0':
     resolution: {integrity: sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg==}
@@ -9986,6 +9992,8 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fumari/image-size@0.1.1': {}
 
   '@gerrit0/mini-shiki@3.23.0':
     dependencies:
