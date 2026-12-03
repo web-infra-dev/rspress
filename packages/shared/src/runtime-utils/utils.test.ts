@@ -82,6 +82,11 @@ describe('shared runtime utils', () => {
 
     // url that only shares a prefix with the base
     expect(removeBase('/docsify/', '/docs/')).toBe('/docsify/');
+
+    // regexp metacharacters in the base are matched literally
+    expect(removeBase('/c++/guide/', '/c++/')).toBe('/guide/');
+    expect(removeBase('/docs(v2)/guide/', '/docs(v2)')).toBe('/guide/');
+    expect(removeBase('/v1X0/guide/', '/v1.0/')).toBe('/v1X0/guide/');
   });
 
   test('normalizePosix', () => {

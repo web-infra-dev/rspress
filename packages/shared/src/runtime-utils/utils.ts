@@ -264,8 +264,12 @@ export function normalizeHref(
 }
 
 export function withoutLang(path: string, langs: string[]) {
-  const langRegexp = new RegExp(`^\\/(${langs.join('|')})(?=/|$)`);
-  return addLeadingSlash(path.replace(langRegexp, ''));
+  const lang = langs.find(
+    item => path === `/${item}` || path.startsWith(`/${item}/`),
+  );
+  return addLeadingSlash(
+    lang === undefined ? path : path.slice(lang.length + 1),
+  );
 }
 
 function normalizeSlash(url: string) {
@@ -300,10 +304,12 @@ export function withSiteOrigin(url: string, siteOrigin?: string): string {
 export function removeBase(url: string, base: string) {
   const normalizedUrl = addLeadingSlash(url);
   const normalizedBase = normalizeSlash(base);
-  const removedBaseUrl = normalizedUrl.replace(
-    new RegExp(`^${normalizedBase}(?=/|$)`),
-    '',
-  );
+  const hasBase =
+    normalizedUrl === normalizedBase ||
+    normalizedUrl.startsWith(`${normalizedBase}/`);
+  const removedBaseUrl = hasBase
+    ? normalizedUrl.slice(normalizedBase.length)
+    : normalizedUrl;
   if (removedBaseUrl === '') {
     return '/';
   }
