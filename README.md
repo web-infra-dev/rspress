@@ -20,7 +20,7 @@ A fast Rsbuild-based static site generator.
 - **⚡ Fast builds**: Built on Rsbuild and the Rust-powered Rspack bundler for fast dev server startup and production builds.
 - **🧩 MDX support**: Use React components in Markdown to add interactive examples and demos.
 - **🔍 Built-in full-text search**: Rspress generates a search index at build time, with no external service required.
-- **🤖 AI-friendly Markdown output**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
+- **🤖 AI-friendly**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
 - **📄 Static site generation**: Build your site into static HTML that you can deploy to any static host.
 - **🧭 Automatic navigation**: Generate the navbar and sidebar with `_nav.json` and `_meta.json` files alongside your docs.
 - **🌐 Internationalization and versioning**: Publish docs in multiple languages and keep older versions available.
