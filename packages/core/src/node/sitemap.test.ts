@@ -33,10 +33,6 @@ afterEach(async () => {
 function route(routePath: string): RouteMeta {
   return { routePath, absolutePath: filepath } as RouteMeta;
 }
-const readRobots = (fileName = 'robots.txt') =>
-  readFile(path.join(outDir, fileName), 'utf8');
-const readHtml = (fileName = 'index.html') =>
-  readFile(path.join(outDir, fileName), 'utf8');
 
 async function generate(
   config: UserConfig = {},
@@ -72,6 +68,7 @@ async function generate(
 }
 
 const readSitemap = () => readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+const readHtml = () => readFile(path.join(outDir, 'index.html'), 'utf8');
 
 describe('built-in sitemap', () => {
   it('generates one entry per route using siteOrigin and base', async () => {
@@ -93,15 +90,20 @@ describe('built-in sitemap', () => {
   });
 
   it('generates a sitemap by default', async () => {
-    await generate({ siteOrigin: 'https://example.com' });
+    await generate({ siteOrigin: 'https://example.com', base: '/docs/' });
     expect(await readSitemap()).toContain(
-      '<loc>https://example.com/guide</loc>',
+      '<loc>https://example.com/docs/guide</loc>',
+    );
+    const head = (await readHtml()).match(/<head>[\s\S]*?<\/head>/)?.[0];
+    expect(head).toContain(
+      '<link rel="sitemap" type="application/xml" href="https://example.com/docs/sitemap.xml"',
     );
   });
 
   it('does not emit when sitemap is false', async () => {
     await generate({ sitemap: false });
     await expect(readSitemap()).rejects.toThrow('ENOENT');
+    expect(await readHtml()).not.toContain('rel="sitemap"');
   });
 
   it.each([true, { siteUrl: 'invalid' }])(
@@ -109,12 +111,14 @@ describe('built-in sitemap', () => {
     async sitemap => {
       await generate({ sitemap }, false);
       await expect(readSitemap()).rejects.toThrow('ENOENT');
+      expect(await readHtml()).not.toContain('rel="sitemap"');
     },
   );
 
   it('preserves relative URLs when no origin is configured', async () => {
     await generate({ sitemap: {}, base: '/docs/' });
     expect(await readSitemap()).toContain('<loc>/docs/guide</loc>');
+    expect(await readHtml()).toContain('href="/docs/sitemap.xml"');
   });
 
   it.each(['https://custom.example/base', 'https://custom.example/base/'])(
@@ -139,6 +143,9 @@ describe('built-in sitemap', () => {
       });
       const xml = await readSitemap();
       expect(xml).toContain('<loc>https://custom.example/base/guide</loc>');
+      expect(await readHtml()).toContain(
+        'href="https://custom.example/base/sitemap.xml"',
+      );
       expect(xml).toContain(
         '<priority>0.8</priority><changefreq>weekly</changefreq>',
       );
@@ -147,6 +154,29 @@ describe('built-in sitemap', () => {
       );
     },
   );
+
+  it('supports custom sitemap link tag attributes', async () => {
+    await generate({
+      sitemap: {
+        discovery: {
+          linkTag: {
+            rel: 'alternate',
+            type: 'text/xml',
+            href: 'https://custom.example/map.xml',
+          },
+        },
+      },
+    });
+    expect(await readHtml()).toContain(
+      '<link rel="alternate" type="text/xml" href="https://custom.example/map.xml"',
+    );
+  });
+
+  it('can disable the link tag without disabling sitemap generation', async () => {
+    await generate({ sitemap: { discovery: { linkTag: false } } });
+    expect(await readHtml()).not.toContain('rel="sitemap"');
+    expect(await readSitemap()).toContain('<urlset');
+  });
 
   it.each(['string', 'object'])(
     'uses builderConfig.output.distPath as %s',
@@ -284,6 +314,7 @@ describe('built-in sitemap', () => {
     await writeFile(path.join(outDir, 'sitemap.xml'), '<manual-sitemap />');
     await generate();
     expect(await readSitemap()).toBe('<manual-sitemap />');
+    expect(await readHtml()).toContain('href="/sitemap.xml"');
   });
 
   it('preserves public output that replaces a previously generated sitemap', async () => {
@@ -346,165 +377,5 @@ describe('built-in sitemap', () => {
     await expect(
       generate({ sitemap: true, siteOrigin: 'invalid' }),
     ).rejects.toThrow('`siteOrigin`');
-  });
-
-  it('generates default robots.txt when enabled', async () => {
-    await generate({
-      siteOrigin: 'https://example.com',
-      base: '/docs/',
-      sitemap: {
-        discovery: {
-          robotsTxt: true,
-        },
-      },
-    });
-    const robots = await readRobots();
-    expect(robots).toContain('User-agent: *');
-    expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Sitemap: https://example.com/docs/sitemap.xml');
-  });
-
-  it('supports custom robots policies, host, and additional sitemaps', async () => {
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          robotsTxt: {
-            host: 'example.com',
-            policies: [
-              {
-                userAgent: ['Googlebot', 'Bingbot'],
-                disallow: ['/private/', '/tmp/'],
-                crawlDelay: 10,
-              },
-            ],
-            additionalSitemaps: ['https://example.com/extra-sitemap.xml'],
-          },
-        },
-      },
-    });
-    const robots = await readRobots();
-    expect(robots).toContain('User-agent: Googlebot');
-    expect(robots).toContain('User-agent: Bingbot');
-    expect(robots).toContain('Disallow: /private/');
-    expect(robots).toContain('Disallow: /tmp/');
-    expect(robots).toContain('Crawl-delay: 10');
-    expect(robots).toContain('Host: example.com');
-    expect(robots).toContain('Sitemap: https://example.com/sitemap.xml');
-    expect(robots).toContain('Sitemap: https://example.com/extra-sitemap.xml');
-  });
-
-  it('merges with existing public robots.txt without duplicate sitemaps', async () => {
-    await mkdir(path.join(directory, 'public'), { recursive: true });
-    await writeFile(
-      path.join(directory, 'public/robots.txt'),
-      'User-agent: CustomBot\nDisallow: /admin\nSitemap: https://example.com/sitemap.xml\n',
-    );
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          robotsTxt: {
-            mergeStrategy: 'merge',
-            additionalSitemaps: ['https://example.com/extra.xml'],
-          },
-        },
-      },
-    });
-    const robots = await readRobots();
-    expect(robots).toContain('User-agent: CustomBot');
-    expect(robots).toContain('Disallow: /admin');
-    expect(
-      robots.match(/Sitemap: https:\/\/example\.com\/sitemap\.xml/g),
-    ).toHaveLength(1);
-    expect(robots).toContain('Sitemap: https://example.com/extra.xml');
-  });
-
-  it('preserves existing robots.txt when mergeStrategy is preserve', async () => {
-    await mkdir(path.join(directory, 'public'), { recursive: true });
-    await writeFile(
-      path.join(directory, 'public/robots.txt'),
-      'User-agent: KeepMe\nDisallow: /',
-    );
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          robotsTxt: {
-            mergeStrategy: 'preserve',
-          },
-        },
-      },
-    });
-    expect(await readRobots()).toBe('User-agent: KeepMe\nDisallow: /');
-  });
-
-  it('supports robots.txt transform hook', async () => {
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          robotsTxt: {
-            transform: content => `${content}\n# Custom Footer`,
-          },
-        },
-      },
-    });
-    const robots = await readRobots();
-    expect(robots).toContain('# Custom Footer');
-  });
-
-  it('does not emit robots.txt during development', async () => {
-    await generate(
-      {
-        siteOrigin: 'https://example.com',
-        sitemap: {
-          discovery: {
-            robotsTxt: true,
-          },
-        },
-      },
-      false,
-    );
-    await expect(readRobots()).rejects.toThrow('ENOENT');
-  });
-
-  it('injects sitemap link tag into HTML head in production by default', async () => {
-    await generate({
-      siteOrigin: 'https://example.com',
-    });
-    const html = await readHtml();
-    expect(html).toContain(
-      '<link rel="sitemap" type="application/xml" href="https://example.com/sitemap.xml"',
-    );
-  });
-
-  it('supports custom link tag options and disabling link tag', async () => {
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          linkTag: {
-            rel: 'alternate-sitemap',
-            href: 'https://custom.example/map.xml',
-          },
-        },
-      },
-    });
-    const customHtml = await readHtml();
-    expect(customHtml).toContain(
-      '<link rel="alternate-sitemap" type="application/xml" href="https://custom.example/map.xml"',
-    );
-
-    await generate({
-      siteOrigin: 'https://example.com',
-      sitemap: {
-        discovery: {
-          linkTag: false,
-        },
-      },
-    });
-    const disabledHtml = await readHtml();
-    expect(disabledHtml).not.toContain('rel="sitemap"');
   });
 });
