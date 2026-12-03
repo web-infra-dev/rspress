@@ -11,7 +11,7 @@ overviewHeaders: []
 
 Modify or override through [custom theme](/guide/basic/custom-theme):
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
 
 export default function HomeLayout() {
@@ -25,7 +25,7 @@ The `HomeLayout` component reads the `hero` and `features` configuration from fr
 
 Use slot props to insert custom content before and after each section:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
 
 export default function HomeLayout() {

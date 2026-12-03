@@ -13,7 +13,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 Specifies the docs root directory. For example:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -37,7 +37,7 @@ rspress build docs
 
 Deployment base path. For example, if you plan to deploy your site to `https://foo.github.io/bar/`, then you should set `base` to `"/bar/"`:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -60,7 +60,7 @@ If `siteOrigin` is not configured, Rspress uses `base + routePath` as the fallba
 
 If your site is deployed to `https://foo.github.io/bar/`, set `siteOrigin` to `"https://foo.github.io"` and `base` to `"/bar/"`:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -76,7 +76,7 @@ export default defineConfig({
 
 Site title. Rspress uses this as the HTML page title. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -91,7 +91,7 @@ export default defineConfig({
 
 Site description. Rspress uses this as the HTML page description. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -106,7 +106,7 @@ export default defineConfig({
 
 Site icon. Rspress uses this path as the page icon. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -123,7 +123,7 @@ For a normal path, Rspress resolves the icon from the `public` directory. You ca
 
 Default language of the site. See [i18n](/guide/basic/i18n) for more details.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -168,7 +168,7 @@ Set the top-level [`lang`](#lang) to one of these language codes to select the d
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -199,7 +199,7 @@ For the complete setup, see [i18n](/guide/basic/i18n). For language-specific the
 
 Specifies the path of the i18n text data source file. By default, Rspress reads from `i18n.json` in the current working directory. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -241,7 +241,7 @@ The first-level `textKey` is the text key, the second-level `locale` is the lang
 
 Here is an example of modifying Rspress's built-in i18n text:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 export default defineConfig({
   i18nSource: {
@@ -285,7 +285,7 @@ Here are the built-in i18n texts in Rspress:
 
 Site logo. Rspress uses this path for the logo in the upper-left corner of the navbar. In the object form, optional `width` and `height` set the intrinsic dimensions (in pixels) for both images; use the source images' dimensions to reserve their aspect ratio and reduce layout shifts. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -297,7 +297,7 @@ Rspress resolves the logo from the `public` directory. You can also use a CDN UR
 
 You can also set different logos for dark and light mode:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -317,7 +317,7 @@ export default defineConfig({
 
 Custom link for the logo. By default, clicking the logo navigates to the homepage of the current language. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -333,7 +333,7 @@ export default defineConfig({
 
 Site logo text. Rspress displays this text in the upper-left corner of the navbar. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -348,7 +348,7 @@ export default defineConfig({
 
 Custom output directory for built sites. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -363,7 +363,7 @@ export default defineConfig({
 
 Specifies the custom theme directory. By default, Rspress uses the `theme` directory under the current working directory as the custom theme directory. You can use `themeDir` to customize it. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -383,7 +383,7 @@ For more details on custom themes, see [Custom Theme](/guide/basic/custom-theme)
 
 Adds extra elements to the page's HTML `<head>` in production builds.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -413,7 +413,7 @@ export default defineConfig({
 
 Adds global styles from a style file path. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -422,7 +422,7 @@ export default defineConfig({
 });
 ```
 
-```css title="styles/global.css"
+```css filename="styles/global.css"
 :root {
   --rp-c-brand: #f00;
 }
@@ -441,7 +441,7 @@ Rspress adds a `<link rel="sitemap">` tag to each page's HTML `<head>` by defaul
 
 Configure [`siteOrigin`](#siteorigin) so the sitemap contains absolute URLs. Rspress combines `siteOrigin`, [`base`](#base), and each page's route path:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -453,7 +453,7 @@ export default defineConfig({
 
 Set `sitemap: false` to disable generation, or pass an options object to customize it:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -523,7 +523,7 @@ If neither `sitemap.siteUrl` nor `siteOrigin` is configured, entries use `base +
 
 Override sitemap values for individual pages. Keys are route paths without `base`, and values override the generated `loc`, `lastmod`, `changefreq`, and `priority`. By default, `lastmod` is the source file's modification time. This option customizes existing pages; it does not add routes.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -574,7 +574,7 @@ Controls whether image zoom is enabled. It is enabled by default; set `mediumZoo
 
 Example usage:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -610,7 +610,7 @@ To exclude an individual page from the search index, set [`search: false`](/api/
 
 Use `searchHooks` to add runtime hooks for search. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -630,7 +630,7 @@ For specific hook logic, you can read [Customize Search Functions](/guide/advanc
 
 When using [`multiVersion`](/guide/basic/multi-version), a separate search index is created for each version by default, so that search results only include pages from the version the user is currently viewing. Set `versioned` to `false` to disable this behavior and include all versions in search results.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -647,7 +647,7 @@ export default defineConfig({
 
 Whether to include code block content in the search index, which allows users to search code blocks.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -664,7 +664,7 @@ export default defineConfig({
 
 You can register global UI components through the `globalUIComponents` parameter, for example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -675,7 +675,7 @@ export default defineConfig({
 
 Each `globalUIComponents` item can be either a component file path string or a tuple. In the tuple form, the first item is the component file path and the second item is the component props. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -700,7 +700,7 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 Enable multi-version support with `multiVersion`. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -772,7 +772,7 @@ A [routing convention](../../guide/use-mdx/components.mdx) that makes it easier 
 
 If you really need some routes starting with `_`, you can adjust this rule, for example, set it to exclude only files starting with `_fragment-`:
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -925,7 +925,7 @@ This option performs the redirect in the browser. For production sites, prefer h
 
 :::
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -946,7 +946,7 @@ Enable concurrent, optimized routing for internal links rendered by Rspress' def
 
 By default, this option is enabled. Internal page transitions are wrapped inside React's `startTransition` unless you explicitly set `useTransitions` to `false`. This prevents the heavy rendering of new page content from blocking user input, keeping the page responsive and interactive during navigation.
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -973,7 +973,7 @@ In development, link prefetching is designed to work together with [`dev.lazyCom
 
 Example:
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -992,7 +992,7 @@ Controls whether page content is rendered into HTML at build time. Rspress enabl
 
 Set `ssg: false` to generate HTML shells for client-side rendering.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -1008,7 +1008,7 @@ Both [SSG](/guide/basic/ssg) and [SSG-MD](/guide/basic/ssg-md) require source co
 
 2. If your code does not support SSR, set both `ssg: false` and `llms: false`:
 
-   ```ts title="rspress.config.ts"
+   ```ts filename="rspress.config.ts"
    import { defineConfig } from '@rspress/core';
 
    export default defineConfig({
@@ -1042,7 +1042,7 @@ This option only affects SSG; it does not exclude pages from SSG-MD. If excluded
 
 You can set text replacement rules for the entire site through `replaceRules`. The rules will apply to everything including `_meta.json` files, frontmatter configurations, and document content and titles.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   replaceRules: [
     {
@@ -1066,7 +1066,7 @@ Scans `md` and `mdx` files in the docs root to detect missing language versions 
 
 Whether to enable language parity checks.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -1083,7 +1083,7 @@ export default defineConfig({
 
 Specifies which folders to check. By default, all files in the docs root are checked. Paths should be relative to each language directory. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -1101,7 +1101,7 @@ export default defineConfig({
 
 Excludes certain folders and files from the checks.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

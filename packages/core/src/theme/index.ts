@@ -9,7 +9,12 @@ export {
   type CdnName,
   type CdnTabsProps,
 } from './components/CdnTabs/index';
-export { CodeBlock, type CodeBlockProps } from './components/CodeBlock/index';
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeBlockTitleIcon,
+  type CodeBlockTitleIconItem,
+} from './components/CodeBlock/index';
 export {
   CodeBlockRuntime,
   type CodeBlockRuntimeProps,

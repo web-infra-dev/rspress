@@ -165,7 +165,7 @@ URL 形式与文件路径形不同的一点是，Rspress 会根据 [`cleanUrls`]
 
 需要在 [死链检查](#死链检查) 排除该链接。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -246,7 +246,7 @@ Rspress 支持在链接中添加锚点跳转，使用 `#` 符号来指定跳转�
 
 通过 [markdown.link.checkDeadLinks](/api/config/config-markdown#markdownlinkcheckdeadlinks) 配置进行配置，自动对失效的链接进行检查。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -264,7 +264,7 @@ Rspress 也可以检查站内链接中的锚点是否存在于目标页面中。
 
 锚点检查默认开启。将 [markdown.link.checkAnchors](/api/config/config-markdown#markdownlinkcheckanchors) 设置为 `false` 可关闭检查：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -282,7 +282,7 @@ export default defineConfig({
 
 通过 [markdown.image.checkDeadImages](/api/config/config-markdown#markdownimagecheckdeadimages) 配置即可自动检查无效图片。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

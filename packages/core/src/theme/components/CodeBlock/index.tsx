@@ -1,18 +1,128 @@
 import {
   CodeButtonGroup,
   type CodeButtonGroupProps,
+  codeBlockIcons,
   IconArrowDown,
+  IconCodeFile,
   SvgWrapper,
+  type SvgWrapperProps,
   useCodeButtonGroup,
 } from '@rspress/core/theme';
 import clsx from 'clsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  isValidElement,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import './index.scss';
 
 const DEFAULT_FOLD_HEIGHT = 300;
 
+export type CodeBlockTitleIconItem = SvgWrapperProps['icon'] | ReactElement;
+
+export type CodeBlockTitleIcon =
+  | CodeBlockTitleIconItem
+  | {
+      light: CodeBlockTitleIconItem;
+      dark: CodeBlockTitleIconItem;
+    };
+
+function isThemedTitleIcon(
+  icon: CodeBlockTitleIcon,
+): icon is { light: CodeBlockTitleIconItem; dark: CodeBlockTitleIconItem } {
+  return (
+    typeof icon === 'object' &&
+    icon !== null &&
+    !isValidElement(icon) &&
+    'light' in icon &&
+    'dark' in icon
+  );
+}
+
+function renderTitleIconItem(icon: CodeBlockTitleIconItem, className: string) {
+  return (
+    <span className={className} aria-hidden="true">
+      {isValidElement(icon) ? icon : <SvgWrapper icon={icon} />}
+    </span>
+  );
+}
+
+const normalizedCodeBlockIconsCache = new WeakMap<
+  Record<string, CodeBlockTitleIcon>,
+  Map<string, CodeBlockTitleIcon> | null
+>();
+
+function getNormalizedCodeBlockIcons(
+  customIcons: Record<string, CodeBlockTitleIcon> | undefined,
+): Map<string, CodeBlockTitleIcon> | null {
+  if (!customIcons) {
+    return null;
+  }
+  const cached = normalizedCodeBlockIconsCache.get(customIcons);
+  if (cached !== undefined) {
+    return cached;
+  }
+  let normalizedMap: Map<string, CodeBlockTitleIcon> | null = null;
+  for (const key in customIcons) {
+    if (Object.hasOwn(customIcons, key)) {
+      if (!normalizedMap) {
+        normalizedMap = new Map<string, CodeBlockTitleIcon>();
+      }
+      normalizedMap.set(key.toLowerCase(), customIcons[key]);
+    }
+  }
+  normalizedCodeBlockIconsCache.set(customIcons, normalizedMap);
+  return normalizedMap;
+}
+
+function resolveCustomCodeBlockIcon(
+  filename: string,
+  customIcons: Record<string, CodeBlockTitleIcon> | undefined,
+): CodeBlockTitleIcon | undefined {
+  const normalizedMap = getNormalizedCodeBlockIcons(customIcons);
+  if (!normalizedMap) {
+    return undefined;
+  }
+
+  const normalizedPath = filename.trim().toLowerCase();
+  const fullPathMatch = normalizedMap.get(normalizedPath);
+  if (fullPathMatch) {
+    return fullPathMatch;
+  }
+
+  const basename = normalizedPath.split(/[\\/]/).pop() ?? '';
+  const basenameMatch = normalizedMap.get(basename);
+  if (basenameMatch) {
+    return basenameMatch;
+  }
+
+  for (
+    let dot = basename.indexOf('.');
+    dot !== -1;
+    dot = basename.indexOf('.', dot + 1)
+  ) {
+    const extWithDot = basename.slice(dot);
+    const dotMatch = normalizedMap.get(extWithDot);
+    if (dotMatch) {
+      return dotMatch;
+    }
+    const ext = basename.slice(dot + 1);
+    const extMatch = normalizedMap.get(ext);
+    if (extMatch) {
+      return extMatch;
+    }
+  }
+
+  return undefined;
+}
+
 export type CodeBlockProps = {
   title?: string;
+  filename?: string;
+  titleIcon?: CodeBlockTitleIcon;
   lang?: string;
   /**
    * @default false
@@ -73,6 +183,8 @@ export type CodeBlockProps = {
 export function CodeBlock({
   containerElementClassName,
   title,
+  filename,
+  titleIcon,
   lang = 'txt',
   wrapCode: wrapCodeProp = false,
   lineNumbers: lineNumbersProp = false,
@@ -84,6 +196,13 @@ export function CodeBlock({
   if (import.meta.env.SSG_MD) {
     return <>{children}</>;
   }
+
+  const displayTitle = filename || title;
+  const resolvedTitleIcon = filename
+    ? (resolveCustomCodeBlockIcon(filename, codeBlockIcons) ??
+      titleIcon ??
+      IconCodeFile)
+    : titleIcon;
 
   const {
     wrapCode: wrapCodeState,
@@ -134,7 +253,26 @@ export function CodeBlock({
       )}
       ref={codeBlockRef}
     >
-      {title && <div className="rp-codeblock__title">{title}</div>}
+      {displayTitle && (
+        <div className="rp-codeblock__title">
+          {resolvedTitleIcon &&
+            (isThemedTitleIcon(resolvedTitleIcon) ? (
+              <>
+                {renderTitleIconItem(
+                  resolvedTitleIcon.light,
+                  'rp-codeblock__title-icon rp-codeblock__title-icon--light',
+                )}
+                {renderTitleIconItem(
+                  resolvedTitleIcon.dark,
+                  'rp-codeblock__title-icon rp-codeblock__title-icon--dark',
+                )}
+              </>
+            ) : (
+              renderTitleIconItem(resolvedTitleIcon, 'rp-codeblock__title-icon')
+            ))}
+          <span>{displayTitle}</span>
+        </div>
+      )}
       <div
         className={clsx(
           'rp-codeblock__content',

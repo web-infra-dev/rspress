@@ -13,7 +13,7 @@ description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 
 
 用于增加一些自定义 remark 插件。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import remarkAutolinkHeadings from 'remark-autolink-headings';
 
@@ -37,7 +37,7 @@ export default defineConfig({
 
 用于增加一些自定义的 rehype 插件。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import rehypeAutoLinkHeadings from 'rehype-autolink-headings';
 
@@ -110,7 +110,7 @@ const transformers = [
 
 可直接从 `@rspress/core/shiki-transformers` 导入 transformers，无需单独安装 `@shikijs/transformers`。例如，添加 `transformerMetaWordHighlight` 后，可以通过代码块 meta 属性中的 `/word/` 高亮单词：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { transformerMetaWordHighlight } from '@rspress/core/shiki-transformers';
 
@@ -158,7 +158,7 @@ export type RemarkLinkOptions = {
 
 如果存在误判链接的情况，可以通过 `excludes` 配置忽略该错误：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -183,7 +183,7 @@ export default defineConfig({
 
 如果存在误判锚点的情况，可以通过 `excludes` 配置忽略该错误：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -232,7 +232,7 @@ export type RemarkImageOptions = {
 
 如果某些图片被误判，可以通过 `excludes` 配置忽略这些错误：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -273,7 +273,7 @@ export default defineConfig({
   - `'scroll'`：固定高度，显示垂直滚动条。
   - `'fold'`：可折叠，显示展开/收起按钮。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -297,7 +297,7 @@ export default defineConfig({
 
 该选项仅在生产环境构建时生效，灵感来自 [Docusaurus](https://docusaurus.io/)。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -313,7 +313,7 @@ export default defineConfig({
 
 注册全局组件，无需 import 语句，就可以在每个 MDX 文件中使用。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -326,7 +326,7 @@ export default defineConfig({
 
 这样你就可以在 MDX 文件中使用 `Alert` 组件了：
 
-```mdx title="test.mdx"
+```mdx filename="test.mdx"
 <Alert type="info">This is a info alert</Alert>
 ```
 
@@ -350,7 +350,7 @@ export default defineConfig({
 
 默认启用。如需禁用：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

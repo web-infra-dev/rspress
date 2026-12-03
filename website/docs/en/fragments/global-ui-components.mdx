@@ -2,7 +2,7 @@ When you register global components, Rspress automatically renders these React c
 
 Global components can implement many custom features, such as:
 
-```tsx title="compUi.tsx"
+```tsx filename="compUi.tsx"
 import React from 'react';
 
 // Need a default export
@@ -16,7 +16,7 @@ The component content is then rendered in the theme, for example to add a **Back
 
 You can also use a global component to register side effects:
 
-```tsx title="compSideEffect.tsx"
+```tsx filename="compSideEffect.tsx"
 import { useEffect } from 'react';
 import { useLocation } from '@rspress/core/runtime';
 

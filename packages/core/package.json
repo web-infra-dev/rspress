@@ -112,6 +112,7 @@
     "@rsbuild/plugin-svgr": "^2.0.5",
     "@rspress/config": "workspace:*",
     "@types/body-scroll-lock": "^3.1.2",
+    "@types/estree": "^1.0.8",
     "@types/hast": "^3.0.5",
     "@types/node": "^22.8.1",
     "@types/nprogress": "^0.2.3",

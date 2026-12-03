@@ -10,7 +10,7 @@ tag: non-ejectable
 
 ## Usage
 
-```tsx title="index.mdx"
+```tsx filename="index.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 export default function Page() {
@@ -48,7 +48,7 @@ Notation syntax for line and word highlighting, diff, focus, and error/warning a
 
 Here is an example using line highlighting without configuration:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 <CodeBlockRuntime
@@ -74,7 +74,7 @@ console.log('Not highlighted');`}
 
 You can use the `?raw` query to import file content as a string and pass it to the `code` prop. See [Rsbuild - Static Assets](https://rsbuild.rs/guide/basic/static-assets) for details.
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 import codeContent from './example.ts?raw';
 

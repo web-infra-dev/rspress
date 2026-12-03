@@ -11,7 +11,7 @@ This component is part of the navbar. `NavTitle` renders the site Logo and title
 
 Use it through a [custom theme](/guide/basic/custom-theme). The component reads configuration from `rspress.config.ts` through [`useSite`](/ui/hooks/use-site):
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
 
 You can customize NavTitle through the `navTitle` prop of the Layout component:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout navTitle={<MyCustomNavTitle />} />;
@@ -41,7 +41,7 @@ export * from '@rspress/core/theme-original';
 
 Or use `beforeNavTitle` and `afterNavTitle` props to insert custom content:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => (
@@ -81,7 +81,7 @@ Site title. Displayed when `logo` and `logoText` are not configured.
 
 For multilingual sites, you can configure `title` in each locale:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({

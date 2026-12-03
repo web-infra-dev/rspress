@@ -23,7 +23,7 @@ Currently, Rspress automatically injects the following head tags:
 
 By default, Rspress extracts the first contentful paragraph below the `h1` heading as the page description (see [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription)). If the extracted result does not meet your needs, you can specify the `description` field in [frontmatter](/api/config/config-frontmatter#description) to override it:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 description: Custom description for this page.
 ---
@@ -43,7 +43,7 @@ In `rspress.config.ts`, you can set HTML metadata (head tags) for all pages. See
 
 You can modify the [title](/api/config/config-frontmatter#title) and [description](/api/config/config-frontmatter#description) fields in frontmatter to change the title and description of individual pages.
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: Custom Page Title
 description: Custom page description for meta description and Open Graph.
@@ -54,7 +54,7 @@ You can also use [frontmatter - head](/api/config/config-frontmatter#head) to cu
 
 For example, if you want to add `<meta property="og:description" content="This is description">` to the `<head>` tag, you can use frontmatter like this:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -68,7 +68,7 @@ head:
 
 You can use the same `head` frontmatter field to add a `<meta name="keywords">` tag:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -109,7 +109,7 @@ Compared with `Head`, `useHead` is usually more convenient when the final tags d
 
 Through `builderConfig.html.tags`, you can inject custom content into HTML, such as adding analytics code, scripts, or styles:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

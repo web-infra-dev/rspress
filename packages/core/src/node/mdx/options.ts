@@ -12,6 +12,7 @@ import type { PluggableList } from 'unified';
 import type { PluginDriver } from '../PluginDriver';
 import type { RouteService } from '../route/RouteService';
 import { remarkSplitMdx } from '../ssg-md/remarkSplitMdx';
+import { recmaCodeBlockIcon } from './recmaPlugins/codeBlockIcon';
 import { rehypeCodeMeta } from './rehypePlugins/codeMeta';
 import { rehypeHeaderAnchor } from './rehypePlugins/headerAnchor';
 import { createRehypeShikiOptions } from './rehypePlugins/shiki';
@@ -170,6 +171,7 @@ export async function createMDXOptions(options: {
             ...rehypePluginsFromConfig,
             ...rehypePluginsFromPlugins,
           ] as PluggableList,
+          recmaPlugins: [recmaCodeBlockIcon],
         }),
   };
 }

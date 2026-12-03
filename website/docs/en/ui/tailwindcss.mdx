@@ -6,7 +6,7 @@ description: 'Integrate Tailwind CSS v4 into Rspress using the Rsbuild plugin an
 
 [Tailwind CSS](https://tailwindcss.com/) is a utility-first CSS framework for rapidly building custom user interfaces. It can be used with MDX files in Rspress to help you style your documentation more efficiently, for example:
 
-```mdx title="docs/foo.mdx"
+```mdx filename="docs/foo.mdx"
 # Foo
 
 <div className="text-3xl font-bold underline">Hello world!</div>
@@ -38,7 +38,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 Create a `tailwind.css` file in the root of your project:
 
-```css title="tailwind.css"
+```css filename="tailwind.css"
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 ```
@@ -59,7 +59,7 @@ Rspress toggles dark mode by checking the `.dark` class on the `html` element, s
 
 In your `rspress.config.ts`, use the `globalStyles` option to import the Tailwind CSS file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import * as path from 'node:path';
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 import { defineConfig } from '@rspress/core';
@@ -79,7 +79,7 @@ If your project already has a PostCSS setup, you can also follow the Rsbuild gui
 
 Now you can use Tailwind utility classes in your MDX files:
 
-```mdx title="docs/foo.mdx"
+```mdx filename="docs/foo.mdx"
 # Foo
 
 <div className="text-3xl font-bold underline">Hello world!</div>

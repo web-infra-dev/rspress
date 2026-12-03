@@ -39,6 +39,49 @@ import { default as IconUnpkgHelper } from './assets/unpkg.svg';
 import { default as IconWrapHelper } from './assets/wrap.svg';
 import { default as IconWrappedHelper } from './assets/wrapped.svg';
 import { default as IconYarnHelper } from './assets/yarn.svg';
+// Code block file icons from Material Icon Theme (MIT License)
+// @see https://github.com/material-extensions/vscode-material-icon-theme
+import { default as IconCodeAstroHelper } from './assets/code-icons/astro.svg';
+import { default as IconCodeBiomeHelper } from './assets/code-icons/biome.svg';
+import { default as IconCodeCHelper } from './assets/code-icons/c.svg';
+import { default as IconCodeCppHelper } from './assets/code-icons/cpp.svg';
+import { default as IconCodeCssHelper } from './assets/code-icons/css.svg';
+import { default as IconCodeDockerHelper } from './assets/code-icons/docker.svg';
+import { default as IconCodeEnvHelper } from './assets/code-icons/env.svg';
+import { default as IconCodeEslintHelper } from './assets/code-icons/eslint.svg';
+import { default as IconCodeFileHelper } from './assets/code-icons/file.svg';
+import { default as IconCodeGitHelper } from './assets/code-icons/git.svg';
+import { default as IconCodeGoHelper } from './assets/code-icons/go.svg';
+import { default as IconCodeGraphqlHelper } from './assets/code-icons/graphql.svg';
+import { default as IconCodeHtmlHelper } from './assets/code-icons/html.svg';
+import { default as IconCodeJavaHelper } from './assets/code-icons/java.svg';
+import { default as IconCodeJavaScriptHelper } from './assets/code-icons/javascript.svg';
+import { default as IconCodeJsonHelper } from './assets/code-icons/json.svg';
+import { default as IconCodeLessHelper } from './assets/code-icons/less.svg';
+import { default as IconCodeMarkdownHelper } from './assets/code-icons/markdown.svg';
+import { default as IconCodeMdxHelper } from './assets/code-icons/mdx.svg';
+import { default as IconCodeNodeHelper } from './assets/code-icons/nodejs.svg';
+import { default as IconCodePrettierHelper } from './assets/code-icons/prettier.svg';
+import { default as IconCodePythonHelper } from './assets/code-icons/python.svg';
+import { default as IconCodeReactHelper } from './assets/code-icons/react.svg';
+import { default as IconCodeReactTsHelper } from './assets/code-icons/react-ts.svg';
+import { default as IconCodeRstackHelper } from './assets/code-icons/rstack.svg';
+import { default as IconCodeRustHelper } from './assets/code-icons/rust.svg';
+import { default as IconCodeSassHelper } from './assets/code-icons/sass.svg';
+import { default as IconCodeShellHelper } from './assets/code-icons/shell.svg';
+import { default as IconCodeSqlHelper } from './assets/code-icons/sql.svg';
+import { default as IconCodeSvelteHelper } from './assets/code-icons/svelte.svg';
+import { default as IconCodeSvgHelper } from './assets/code-icons/svg.svg';
+import { default as IconCodeTailwindHelper } from './assets/code-icons/tailwindcss.svg';
+import { default as IconCodeTomlHelper } from './assets/code-icons/toml.svg';
+import { default as IconCodeTsConfigHelper } from './assets/code-icons/tsconfig.svg';
+import { default as IconCodeTypeScriptHelper } from './assets/code-icons/typescript.svg';
+import { default as IconCodeTypeScriptDefHelper } from './assets/code-icons/typescript-def.svg';
+import { default as IconCodeViteHelper } from './assets/code-icons/vite.svg';
+import { default as IconCodeVueHelper } from './assets/code-icons/vue.svg';
+import { default as IconCodeWebpackHelper } from './assets/code-icons/webpack.svg';
+import { default as IconCodeXmlHelper } from './assets/code-icons/xml.svg';
+import { default as IconCodeYamlHelper } from './assets/code-icons/yaml.svg';
 
 export const IconDeprecated = IconDeprecatedHelper as Icon;
 export const IconExperimental = IconExperimentalHelper as Icon;
@@ -82,3 +125,58 @@ export const IconWrap = IconWrapHelper as Icon;
 export const IconWrapped = IconWrappedHelper as Icon;
 export const IconYarn = IconYarnHelper as Icon;
 export const IconLink = IconLinkHelper as Icon;
+
+// Code block file icons
+export const IconCodeAstro = IconCodeAstroHelper as Icon;
+export const IconCodeBiome = IconCodeBiomeHelper as Icon;
+export const IconCodeC = IconCodeCHelper as Icon;
+export const IconCodeCpp = IconCodeCppHelper as Icon;
+export const IconCodeCss = IconCodeCssHelper as Icon;
+export const IconCodeDocker = IconCodeDockerHelper as Icon;
+export const IconCodeEnv = IconCodeEnvHelper as Icon;
+export const IconCodeEslint = IconCodeEslintHelper as Icon;
+export const IconCodeFile = IconCodeFileHelper as Icon;
+export const IconCodeGit = IconCodeGitHelper as Icon;
+export const IconCodeGo = IconCodeGoHelper as Icon;
+export const IconCodeGraphql = IconCodeGraphqlHelper as Icon;
+export const IconCodeHtml = IconCodeHtmlHelper as Icon;
+export const IconCodeJava = IconCodeJavaHelper as Icon;
+export const IconCodeJavaScript = IconCodeJavaScriptHelper as Icon;
+export const IconCodeJson = IconCodeJsonHelper as Icon;
+export const IconCodeLess = IconCodeLessHelper as Icon;
+export const IconCodeMarkdown = IconCodeMarkdownHelper as Icon;
+export const IconCodeMdx = IconCodeMdxHelper as Icon;
+export const IconCodeNode = IconCodeNodeHelper as Icon;
+export const IconCodePrettier = IconCodePrettierHelper as Icon;
+export const IconCodePython = IconCodePythonHelper as Icon;
+export const IconCodeReact = IconCodeReactHelper as Icon;
+export const IconCodeReactTs = IconCodeReactTsHelper as Icon;
+export const IconCodeRstack = IconCodeRstackHelper as Icon;
+export const IconCodeRust = IconCodeRustHelper as Icon;
+export const IconCodeSass = IconCodeSassHelper as Icon;
+export const IconCodeShell = IconCodeShellHelper as Icon;
+export const IconCodeSql = IconCodeSqlHelper as Icon;
+export const IconCodeSvelte = IconCodeSvelteHelper as Icon;
+export const IconCodeSvg = IconCodeSvgHelper as Icon;
+export const IconCodeTailwind = IconCodeTailwindHelper as Icon;
+export const IconCodeToml = IconCodeTomlHelper as Icon;
+export const IconCodeTsConfig = IconCodeTsConfigHelper as Icon;
+export const IconCodeTypeScript = IconCodeTypeScriptHelper as Icon;
+export const IconCodeTypeScriptDef = IconCodeTypeScriptDefHelper as Icon;
+export const IconCodeVite = IconCodeViteHelper as Icon;
+export const IconCodeVue = IconCodeVueHelper as Icon;
+export const IconCodeWebpack = IconCodeWebpackHelper as Icon;
+export const IconCodeXml = IconCodeXmlHelper as Icon;
+export const IconCodeYaml = IconCodeYamlHelper as Icon;
+
+/**
+ * Custom filename / extension icon overrides for code blocks.
+ * Re-export this object from `theme/index.tsx` to add icons for new extensions
+ * or override specific filenames (e.g. `{ '.zig': IconZig, 'my.config.ts': IconMyConfig }`).
+ */
+export const codeBlockIcons: Record<
+  string,
+  | Icon
+  | React.ReactElement
+  | { light: Icon | React.ReactElement; dark: Icon | React.ReactElement }
+> = {};

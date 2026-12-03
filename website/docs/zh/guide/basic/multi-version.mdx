@@ -10,7 +10,7 @@ Rspress 的默认主题中支持多版本文档管理，接下来，我们将介
 
 通过 `multiVersion` 配置版本列表和默认版本，比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -51,7 +51,7 @@ docs
 
 多版本文档可以和[国际化](/guide/basic/i18n)一起使用。同时开启时，目录结构以**版本为顶层目录，语言为子目录**：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -127,7 +127,7 @@ export default () => {
 
 默认情况下，`search.versioned` 为 `true`，即搜索仅会查询当前所选版本对应的索引。如果你希望跨版本搜索，可以将其设置为 `false`：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

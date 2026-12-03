@@ -23,7 +23,7 @@ description: '了解 Rspress 自动注入的 Head 标签，以及如何为 SEO �
 
 默认情况下，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为页面描述（参见 [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription)）。如果提取结果不满足需求，可以在 [frontmatter](/api/config/config-frontmatter#description) 中指定 `description` 字段来覆盖：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 description: 自定义页面描述。
 ---
@@ -43,7 +43,7 @@ description: 自定义页面描述。
 
 你可以调整 frontmatter 中的 [title](/api/config/config-frontmatter#title) 和 [description](/api/config/config-frontmatter#description) 字段来修改单个页面的标题和描述。
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: 自定义页面标题
 description: 自定义页面描述，用于 meta description 和 Open Graph。
@@ -54,7 +54,7 @@ description: 自定义页面描述，用于 meta description 和 Open Graph。
 
 例如，如果你想在 `<head>` 标签中添加 `<meta property="og:description" content="This is description">`，你可以这样使用 frontmatter：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -68,7 +68,7 @@ head:
 
 你也可以使用相同的配置添加 `<meta name="keywords">` 标签：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -109,7 +109,7 @@ export function PageMeta() {
 
 通过 `builderConfig.html.tags`，你可以向 HTML 中注入自定义内容，比如添加统计代码、脚本或样式：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

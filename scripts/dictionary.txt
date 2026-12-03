@@ -18,6 +18,7 @@ bilibili
 Bluch
 brotli
 browserslistrc
+bunfig
 bundleless
 bunx
 Bytedance
@@ -121,6 +122,7 @@ pjpeg
 playlabel
 pluggable
 pmmmwh
+pnpmfile
 pogodin
 postcssrc
 preact
@@ -132,8 +134,10 @@ Println
 privatus
 Publint
 pxtorem
+pyproject
 Qrcode
 rebranded
+recma
 rehype
 renderable
 resizer

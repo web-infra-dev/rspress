@@ -26,7 +26,7 @@ For more container syntax details, see [Container](/guide/use-mdx/container).
 
 You can also use the Callout component directly in MDX files:
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import { Callout } from '@rspress/core/theme';
 
 <Callout type="tip">This is a tip callout</Callout>
@@ -54,7 +54,7 @@ npx rspress eject Callout
 
 This will copy the component to `theme/components/Callout`. After customization, re-export it in your `theme/index.tsx`:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 export { Callout } from './components/Callout';
 export * from '@rspress/core/theme-original';
 ```

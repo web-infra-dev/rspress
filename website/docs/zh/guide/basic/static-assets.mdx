@@ -20,7 +20,7 @@ description: 配置站点 logo、favicon 图标，在 MDX 文件中引用图片�
 
 下文提到的 `文档根目录` 指的是 `rspress.config.ts` 中的 `root` 字段指定的目录：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -60,7 +60,7 @@ docs
 
 上面两种用法都会被转化为：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import image from './demo.png';
 
 <img src={image}>
@@ -94,7 +94,7 @@ docs
 
 当你的站点配置了 `base` 路径并且使用 `img` 标签的方式来引入绝对路径，你需要使用 `@rspress/core/runtime` 提供的 `normalizeImagePath` 来手动为其 src 添加 `base` 路径。示例如下：
 
-```tsx title="guide.mdx"
+```tsx filename="guide.mdx"
 import { normalizeImagePath } from '@rspress/core/runtime';
 
 <img src={normalizeImagePath('/demo.png')} />;
@@ -104,7 +104,7 @@ import { normalizeImagePath } from '@rspress/core/runtime';
 
 在 Rspress 中，你可以通过 `logo` 字段来指定左上角的 logo 图片。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -122,7 +122,7 @@ logo 字段支持字符串和对象两种配置方式。
 
 如果你的网站需要适配暗黑模式，那么也可以使用 logo 的对象配置，如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -139,7 +139,7 @@ export default defineConfig({
 
 在 Rspress 中，你可以通过 `icon` 字段来指定站点的 favicon 图标。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -158,7 +158,7 @@ icon 字段支持字符串或 URL 配置，具体配置方式如下：
 
 在主页的 [frontmatter 配置](/api/config/config-frontmatter.html#hero)中，你可以通过 `hero.image.src` 字段来指定主页的 logo 图片。例如：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 pageType: home
 

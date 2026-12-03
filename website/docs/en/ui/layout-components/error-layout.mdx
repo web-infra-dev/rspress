@@ -15,7 +15,7 @@ Unmatched routes use `NotFoundLayout` to display a 404 page.
 
 Override `ErrorLayout` through a [custom theme](/guide/basic/custom-theme#reexport):
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import type { ErrorLayoutProps } from '@rspress/core/theme-original';
 
 export function ErrorLayout({ lang, homeHref }: ErrorLayoutProps) {

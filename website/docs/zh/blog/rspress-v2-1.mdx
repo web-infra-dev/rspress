@@ -147,7 +147,7 @@ Rspress 2.1 内置 sitemap 生成功能，生产构建默认生成 `sitemap.xml`
 
 通过 `siteOrigin` 设置部署域名，`base` 设置部署子路径，生成的 sitemap 将包含完整 URL：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -188,7 +188,7 @@ Rspress 现在使用 React Router Data 模式。点击默认主题链接或调�
 
 - [ ] 将 `@rspress/core` 和项目中使用的官方插件一并升级，例如：
 
-  ```json title="package.json"
+  ```json filename="package.json"
   {
     "devDependencies": {
       "@rspress/core": "~2.1.0",

@@ -164,7 +164,7 @@ Links to static resources in the documentation site are preserved as written:
 
 You need to exclude these links from [dead link checking](#dead-links-checking).
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -245,7 +245,7 @@ During the maintenance of documentation sites, broken links often occur. Rspress
 
 Configure through [markdown.link.checkDeadLinks](/api/config/config-markdown#markdownlinkcheckdeadlinks) to automatically check for invalid links.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -263,7 +263,7 @@ Rspress can also check whether internal link anchors exist in the target page. I
 
 Anchor checking is enabled by default. Set [markdown.link.checkAnchors](/api/config/config-markdown#markdownlinkcheckanchors) to `false` to disable it:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -281,7 +281,7 @@ Similar to dead link checking, Rspress can also check for broken image reference
 
 Configure through [markdown.image.checkDeadImages](/api/config/config-markdown#markdownimagecheckdeadimages) to automatically check for invalid images.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
