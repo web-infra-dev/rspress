@@ -269,4 +269,49 @@ describe('addDimensions', () => {
       fetch.mockRestore();
     }
   });
+
+  it('limits concurrent probes and releases slots after failures', async () => {
+    const origin = 'https://cdn.example.com';
+    const imageSizeLoader = createImageSizeLoader({
+      remote: { origins: [origin] },
+    })!;
+    const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+    const { promise: slotsFull, resolve: fillSlots } =
+      Promise.withResolvers<void>();
+    let active = 0;
+    let peak = 0;
+    const fetch = rs
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async url => {
+        active += 1;
+        peak = Math.max(peak, active);
+        if (active === 8) fillSlots();
+        try {
+          await gate;
+          if (String(url).endsWith('/0.png')) throw new Error('offline');
+          return new Response(pngHeader);
+        } finally {
+          active -= 1;
+        }
+      });
+
+    try {
+      const probes = Array.from({ length: 12 }, (_, index) =>
+        imageSizeLoader.get(`${origin}/${index}.png`, undefined),
+      );
+      await slotsFull;
+      expect(fetch).toHaveBeenCalledTimes(8);
+      release();
+      const results = await Promise.all(probes);
+      expect(results[0]).toBeNull();
+      expect(results.slice(1).map(result => result?.width)).toEqual(
+        Array(11).fill(2172),
+      );
+      expect(fetch).toHaveBeenCalledTimes(12);
+      expect(peak).toBe(8);
+    } finally {
+      release();
+      fetch.mockRestore();
+    }
+  });
 });

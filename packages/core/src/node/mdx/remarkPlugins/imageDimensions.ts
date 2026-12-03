@@ -1,5 +1,4 @@
 import type { MarkdownOptions } from '@rspress/shared';
-import pLimit from 'p-limit';
 
 type ImageDimensions = { width: number; height: number };
 type ImageOptions = NonNullable<MarkdownOptions['image']>;
@@ -60,7 +59,37 @@ export function createImageSizeLoader(options: ImageOptions['addDimensions']) {
   const origins = new Set(remoteOptions?.origins);
   const timeout = remoteOptions?.timeout ?? DEFAULT_REMOTE_TIMEOUT;
   const cache = new Map<string, Promise<ImageDimensions | null>>();
-  const limit = pLimit(PROBE_CONCURRENCY);
+  const queue = new Set<() => void>();
+  let active = 0;
+
+  async function acquireSlot() {
+    if (active < PROBE_CONCURRENCY) {
+      active += 1;
+    } else {
+      await new Promise<void>(resolve => queue.add(resolve));
+    }
+  }
+
+  async function probeImage(remote: URL | null, key: string) {
+    await acquireSlot();
+    try {
+      if (remote) {
+        return await probeRemoteImage(remote, timeout);
+      }
+      const { probe } = await import('@fumari/image-size');
+      return await probe(key);
+    } catch {
+      return null;
+    } finally {
+      const next = queue.values().next().value;
+      if (next) {
+        queue.delete(next);
+        next();
+      } else {
+        active -= 1;
+      }
+    }
+  }
 
   return {
     clear: () => cache.clear(),
@@ -94,13 +123,7 @@ export function createImageSizeLoader(options: ImageOptions['addDimensions']) {
       }
       let result = cache.get(key);
       if (!result) {
-        result = limit(async () => {
-          if (remote) {
-            return probeRemoteImage(remote, timeout);
-          }
-          const { probe } = await import('@fumari/image-size');
-          return probe(key);
-        }).catch(() => null);
+        result = probeImage(remote, key);
         cache.set(key, result);
       }
       return result;

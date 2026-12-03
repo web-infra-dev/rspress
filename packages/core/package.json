@@ -87,7 +87,6 @@
     "mdast-util-to-markdown": "^2.1.2",
     "medium-zoom": "1.1.2",
     "nprogress": "^0.2.0",
-    "p-limit": "^7.3.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-lazy-with-preload": "^2.2.1",

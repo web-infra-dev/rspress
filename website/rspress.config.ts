@@ -61,6 +61,11 @@ export default defineConfig({
     },
   ],
   markdown: {
+    image: {
+      addDimensions: {
+        remote: { origins: ['https://assets.rspack.rs'], timeout: 10_000 },
+      },
+    },
     shiki: {
       // "markdown" and "mdx" can contain any language, so it does not support lazy loading for now
       // @see https://github.com/shikijs/shiki/issues/853#issuecomment-2507237577

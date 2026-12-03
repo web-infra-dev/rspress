@@ -1,13 +1,14 @@
+import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { expect, test } from '@e2e/test';
 import { remarkImage } from '@rspress/core';
 import picocolors from 'picocolors';
 import { remark } from 'remark';
 import remarkStringify from 'remark-stringify';
 import { lintRule } from 'unified-lint-rule';
-import { runBuildCommand } from '../../utils/runCommands';
 
 import config from './rspress.config.mjs';
 
@@ -44,10 +45,7 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
     await Promise.all([
       fs.writeFile(
         path.join(appDir, 'package.json'),
-        JSON.stringify({
-          type: 'module',
-          scripts: { build: 'rspress build' },
-        }),
+        JSON.stringify({ type: 'module' }),
       ),
       fs.symlink(
         path.join(import.meta.dirname, 'node_modules'),
@@ -74,7 +72,13 @@ test('shares remote image probes across pages and writes dimensions to HTML', as
       ),
     ]);
 
-    await runBuildCommand(appDir);
+    const cli = path.resolve(
+      import.meta.dirname,
+      '../../../packages/core/bin/rspress.js',
+    );
+    await promisify(execFile)(process.execPath, [cli, 'build'], {
+      cwd: appDir,
+    });
 
     for (const [file, imageCount] of [
       ['index.html', 2],
