@@ -26,9 +26,14 @@ interface CustomMaps {
   [routePath: string]: Sitemap;
 }
 
+interface SitemapDiscoveryOptions {
+  linkTag?: boolean | { rel?: string; type?: string; href?: string };
+}
+
 export interface SitemapOptions {
   siteUrl?: string;
   customMaps?: CustomMaps;
   defaultPriority?: Priority;
   defaultChangeFreq?: ChangeFreq;
+  discovery?: SitemapDiscoveryOptions;
 }

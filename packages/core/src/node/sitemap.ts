@@ -84,9 +84,36 @@ export function rsbuildPluginSitemap({
 }): RsbuildPlugin {
   const options = typeof config.sitemap === 'object' ? config.sitemap : {};
   const cleanUrls = config.route?.cleanUrls ?? false;
+  const linkTag = options.discovery?.linkTag ?? true;
+
   return {
     name: 'rspress:sitemap',
     setup(api) {
+      if (linkTag) {
+        const attrs = typeof linkTag === 'object' ? linkTag : {};
+
+        api.modifyHTMLTags((tags, { environment }) => {
+          if (
+            environment.name !== 'web' ||
+            environment.config.mode !== 'production'
+          ) {
+            return tags;
+          }
+
+          tags.headTags.push({
+            tag: 'link',
+            attrs: {
+              rel: attrs.rel || 'sitemap',
+              type: attrs.type || 'application/xml',
+              href:
+                attrs.href ||
+                `${getSiteUrl(options.siteUrl, config)}sitemap.xml`,
+            },
+          });
+          return tags;
+        });
+      }
+
       api.modifyBundlerChain((_chain, { isProd, environment }) => {
         if (!isProd || environment.name !== 'web') return;
         const resolvedSiteUrl = getSiteUrl(options.siteUrl, config);

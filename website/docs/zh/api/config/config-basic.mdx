@@ -1,5 +1,5 @@
 ---
-description: 'Rspress 基础配置选项，包括站点元数据、多语言、路由和搜索等。'
+description: 'Rspress 基础配置选项，包括站点元数据、多语言、路由、站点地图和搜索等。'
 ---
 
 import { VersionBadge } from '../../../components/VersionBadge';
@@ -437,6 +437,8 @@ export default defineConfig({
 
 在生产构建时向输出目录生成 `sitemap.xml`。此功能已内置于 Rspress，无需安装插件，在 `ssg: false` 时也可使用。从 public 目录复制的已有 sitemap 文件会保留。生成的 URL 遵循 `route.cleanUrls`。
 
+Rspress 默认在每个页面的 HTML `<head>` 中添加 `<link rel="sitemap">` 标签，从 public 目录复制 sitemap 时也会添加。将 [`sitemap.discovery.linkTag`](#sitemapdiscoverylinktag) 设为 `false` 可关闭标签，而不影响 sitemap 生成。
+
 配置 [`siteOrigin`](#siteorigin) 可让 sitemap 包含绝对 URL。Rspress 会将 `siteOrigin`、[`base`](#base) 和每个页面的路由路径拼接起来：
 
 ```ts title="rspress.config.ts"
@@ -499,6 +501,9 @@ export interface SitemapOptions {
   customMaps?: CustomMaps;
   defaultPriority?: Priority;
   defaultChangeFreq?: ChangeFreq;
+  discovery?: {
+    linkTag?: boolean | { rel?: string; type?: string; href?: string };
+  };
 }
 ```
 
@@ -550,6 +555,13 @@ export default defineConfig({
 - **默认值**：`'0.5'`
 
 每个页面默认的 `priority` 值，可选值从 `'0.0'` 到 `'1.0'`，间隔为 `0.1`。根路由 `/` 使用 `'1.0'`。可通过 `customMaps` 为指定页面覆盖此值。
+
+### sitemap.discovery.linkTag
+
+- **类型**：`boolean | { rel?: string; type?: string; href?: string }`
+- **默认值**：`true`
+
+控制生产构建中的 sitemap 链接标签。可传入对象覆盖标签属性。`rel` 默认为 `'sitemap'`，`type` 默认为 `'application/xml'`，`href` 默认指向 [`sitemap.siteUrl`](#sitemapsiteurl) 下的 `sitemap.xml`；未配置 `sitemap.siteUrl` 时，根据 `siteOrigin` 和 `base` 生成链接。未配置域名时，链接使用带 `base` 前缀的路径，例如 `/docs/sitemap.xml`。
 
 ## mediumZoom
 
