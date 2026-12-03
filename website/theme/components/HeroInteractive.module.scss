@@ -344,44 +344,6 @@
   }
 }
 
-.glowLeft {
-  position: absolute;
-  top: 15%;
-  left: -10%;
-  width: 150px;
-  height: 150px;
-  background: var(--rp-c-brand);
-  border-radius: 50%;
-  filter: blur(80px);
-  z-index: -1;
-  animation: breathe 3s ease-in-out infinite;
-  pointer-events: none;
-
-  @media (max-width: 1000px) {
-    display: none;
-  }
-}
-
-.glowRight {
-  position: absolute;
-  bottom: 10%;
-  right: -10%;
-  width: 200px;
-  height: 200px;
-  background: var(
-    --rp-c-brand
-  ); // Fallback if tint not strong enough, or use brand
-  border-radius: 50%;
-  filter: blur(60px);
-  z-index: -1;
-  animation: breathe 3s ease-in-out infinite reverse;
-  pointer-events: none;
-
-  @media (max-width: 1000px) {
-    display: none;
-  }
-}
-
 :global(.rp-home-hero__badge)::before {
   animation: breathe 3s ease-in-out infinite reverse;
 }
@@ -392,8 +354,6 @@
   .sidebarHeader,
   .sidebarItem > div,
   .skeletonText,
-  .glowLeft,
-  .glowRight,
   :global(.rp-home-hero__badge)::before {
     animation: none;
   }
