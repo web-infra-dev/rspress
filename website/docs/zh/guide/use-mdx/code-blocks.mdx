@@ -48,36 +48,23 @@ const HelloCodeBlockTitle = props => {
 
 ## 文件名 \{#filename}
 
-使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时按需从 `@rspress/core/theme` 导入匹配的内置文件图标（优先匹配文件名与后缀，未命中时再按代码块语言兜底），未使用的图标会被 Tree-shaking 裁剪；均未命中时会在 UI 层自动使用 `IconCodeFile` 兜底。
+使用 `filename` 可以在代码块上方显示文件名或路径。
 
 ````mdx
-```ts filename="src/index.ts"
+```ts filename="index.ts"
 export const greeting = 'Hello';
 ```
 ````
 
-```ts filename="src/index.ts"
+它将被渲染为：
+
+```ts filename="index.ts"
 export const greeting = 'Hello';
 ```
 
-`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。
+与 `title` 不同，`filename` 还会显示文件图标。Rspress 优先根据文件名或后缀匹配图标，未匹配时再根据代码块语言选择。要引入文件中的代码，请使用 [`file`](#file-code-block)。
 
-你可以通过[自定义主题重导出](/ui/icons/)替换任意内置文件图标（包括兜底的 `IconCodeFile`），或通过 `codeBlockIcons` 为新的后缀/文件名新增图标：
-
-```tsx filename="theme/index.tsx"
-import IconMyTs from './assets/ts.svg';
-import IconZig from './assets/zig.svg';
-
-export * from '@rspress/core/theme-original';
-
-// 替换内置文件图标
-export const IconCodeTypeScript = IconMyTs;
-
-// 新增自定义后缀或文件名图标
-export const codeBlockIcons = {
-  '.zig': IconZig,
-};
-```
+通过[自定义图标](/ui/icons/)可替换内置的文件图标。
 
 ## 文件代码块 \{#file-code-block}
 
