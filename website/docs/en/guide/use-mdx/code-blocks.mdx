@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## Filename
 
-Use `filename="./path/to/file"` to show a file path and icon above a code block.
+Use `filename` to show a file name or path above a code block.
 
 ````mdx
 ```ts filename="index.ts"
@@ -62,7 +62,7 @@ It renders as:
 export const greeting = 'Hello';
 ```
 
-`filename` takes precedence over `title` and does not read the file. To load code from a file, use [`file`](#file-code-block).
+Unlike `title`, `filename` also adds a file icon. Rspress matches the file name or extension first, then falls back to the code block language. To load code from a file, use [`file`](#file-code-block).
 
 ## File code block \{#file-code-block}
 

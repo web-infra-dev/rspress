@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## 文件名 \{#filename}
 
-你可以使用 `filename="./path/to/file"` 在代码块上方显示文件路径和图标。
+使用 `filename` 可以在代码块上方显示文件名或路径。
 
 ````mdx
 ```ts filename="index.ts"
@@ -62,7 +62,7 @@ export const greeting = 'Hello';
 export const greeting = 'Hello';
 ```
 
-`filename` 优先于 `title`，不会读取文件。要引入文件中的代码，请使用 [`file`](#file-code-block)。
+与 `title` 不同，`filename` 还会显示文件图标。Rspress 优先根据文件名或后缀匹配图标，未匹配时再根据代码块语言选择。要引入文件中的代码，请使用 [`file`](#file-code-block)。
 
 ## 文件代码块 \{#file-code-block}
 
