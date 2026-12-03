@@ -17,6 +17,14 @@ describe('shared runtime utils', () => {
   test('withoutLang', () => {
     const langs = ['zh', 'en'];
     expect(withoutLang('/zh/guide/', langs)).toBe('/guide/');
+    expect(withoutLang('/zh', langs)).toBe('/');
+
+    // paths that only share a prefix with a lang are not localized
+    expect(withoutLang('/entry/', langs)).toBe('/entry/');
+    expect(withoutLang('/zhang/guide', langs)).toBe('/zhang/guide');
+
+    // a lang that is a prefix of another lang
+    expect(withoutLang('/zh-Hans/guide/', ['zh', 'zh-Hans'])).toBe('/guide/');
   });
 
   test('withBase', () => {

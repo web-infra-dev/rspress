@@ -264,7 +264,7 @@ export function normalizeHref(
 }
 
 export function withoutLang(path: string, langs: string[]) {
-  const langRegexp = new RegExp(`^\\/(${langs.join('|')})`);
+  const langRegexp = new RegExp(`^\\/(${langs.join('|')})(?=/|$)`);
   return addLeadingSlash(path.replace(langRegexp, ''));
 }
 
