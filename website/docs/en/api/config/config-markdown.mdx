@@ -33,6 +33,7 @@ export default defineConfig({
 ## markdown.rehypePlugins
 
 - **Type**: `Array`
+- **Default**: `[]`
 
 Configures rehype plugins. For example:
 
@@ -56,7 +57,6 @@ export default defineConfig({
 ## markdown.shiki
 
 - **Type**: `import('@shikijs/rehype').RehypeShikiOptions`
-
 - **Default**:
 
 ```ts
@@ -247,27 +247,31 @@ export default defineConfig({
 ## markdown.showLineNumbers
 
 - **Type**: `boolean`
+- **Default**: `false`
 
-Controls whether code blocks show line numbers. Defaults to `false`.
+Controls whether code blocks show line numbers.
 
 When enabled globally, you can use `lineNumbers=false` in the code block meta to disable line numbers for a specific block. Conversely, when disabled globally, you can use `lineNumbers` or `lineNumbers=true` to enable line numbers for a specific block. See [Show code line numbers](/guide/use-mdx/code-blocks#show-code-line-numbers) for details.
 
 ## markdown.defaultWrapCode
 
 - **Type**: `boolean`
+- **Default**: `false`
 
-Controls whether long code lines wrap by default. Defaults to `false`.
+Controls whether long lines in code blocks wrap.
 
 When enabled globally, you can use `wrapCode=false` in the code block meta to disable wrapping for a specific block. Conversely, when disabled globally, you can use `wrapCode` or `wrapCode=true` to enable wrapping for a specific block. See [Wrap code](/guide/use-mdx/code-blocks#wrap-code) for details.
 
 ## markdown.defaultCodeOverflow
 
 - **Type**: `{ height?: number; behavior?: 'fold' | 'scroll' }`
+- **Default**: `undefined`
 
 By default, Rspress code blocks are fully expanded with no overflow behavior. You can use meta attributes like ` ```tsx fold ` to control overflow for individual code blocks. This config sets the global default overflow behavior, which is automatically applied when code blocks exceed the specified height.
 
 - `height`: Height threshold in pixels. When not set, no overflow behavior is applied.
-- `behavior`: How to handle code blocks exceeding the height. Defaults to `'scroll'`.
+- `behavior`: How to handle code blocks exceeding the height.
+  - **Default**: `'scroll'`
   - `'scroll'`: Fixed height with vertical scrollbar.
   - `'fold'`: Collapsible with an expand/collapse button.
 
@@ -308,6 +312,7 @@ export default defineConfig({
 ## markdown.globalComponents
 
 - **Type**: `string[]`
+- **Default**: `[]`
 
 Registers components globally so they are available in every MDX file without import statements. For example:
 
@@ -342,11 +347,15 @@ The extracted description is used for `<meta name="description">` and Open Graph
 - **Type**: `boolean`
 - **Default**: `true`
 
-Whether to enable CJK-friendly emphasis and strikethrough parsing. When enabled, `**`, `*`, and `~~` will correctly parse as emphasis/strikethrough when CJK characters are adjacent to the outside of the markers, even if punctuation (CJK or ASCII) appears inside the markers.
+Allows bold, italic, and strikethrough markers to touch CJK characters even when there is punctuation just inside the markers.
 
-This addresses a [CommonMark spec limitation](https://github.com/commonmark/commonmark-spec/issues/650) where emphasis markers are not recognized correctly when CJK characters are adjacent. For example, `**该星号不会被识别，而是直接显示。**这是因为它没有被识别为强调符号。` would not render the first sentence as bold without this option, because CJK characters follow the closing `**`. For more details on this extension, see [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly).
+```md
+**注意！**请先保存文件。
+```
 
-Enabled by default. To disable:
+With this option enabled, “注意！” appears in bold. When disabled, the asterisks are displayed as text due to a [CommonMark limitation](https://github.com/commonmark/commonmark-spec/issues/650). See [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly) for details.
+
+To disable:
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
