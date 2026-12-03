@@ -29,6 +29,7 @@ const VOID_TAGS = new Set([
   'track',
   'wbr',
 ]);
+// cspell:ignore noembed
 const RAW_TEXT_TAGS = new Set([
   'script',
   'style',
@@ -90,7 +91,7 @@ export function routePathToHtmlPath(routePath: string): string {
  */
 export function extractHtmlContent(html: string): string | null {
   // Rspress SSG emits balanced HTML. Track its tags and slice the original
-  // source instead of reserializing article markup. Quoted > and comments
+  // source instead of serializing article markup again. Quoted > and comments
   // must not affect element boundaries.
   const tags =
     /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/?([a-z][\w:-]*)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
