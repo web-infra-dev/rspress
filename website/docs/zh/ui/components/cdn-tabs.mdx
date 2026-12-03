@@ -51,7 +51,7 @@ import { CdnTabs } from '@rspress/core/theme';
 使用 `additionalTabs` 在内置标签页之后添加自定义提供商：
 
 ```mdx preview filename="index.mdx"
-import { CdnTabs } from '@rspress/core/theme';
+import { CdnTabs, IconJsdelivr, SvgWrapper } from '@rspress/core/theme';
 
 <CdnTabs
   package="bootstrap@5"
@@ -62,6 +62,14 @@ import { CdnTabs } from '@rspress/core/theme';
       label: 'jsDelivr (Fastly)',
       getUrl: (packageName, file) =>
         `https://fastly.jsdelivr.net/npm/${packageName}/${file}`,
+      icon: (
+        <SvgWrapper
+          icon={IconJsdelivr}
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        />
+      ),
     },
   ]}
 />
