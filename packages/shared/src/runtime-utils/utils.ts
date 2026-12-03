@@ -264,7 +264,6 @@ export function normalizeHref(
 }
 
 export function withoutLang(path: string, langs: string[]) {
-  // Not a RegExp: a lang such as `c++` must not be interpreted as a pattern
   const lang = langs.find(
     item => path === `/${item}` || path.startsWith(`/${item}/`),
   );
@@ -305,7 +304,6 @@ export function withSiteOrigin(url: string, siteOrigin?: string): string {
 export function removeBase(url: string, base: string) {
   const normalizedUrl = addLeadingSlash(url);
   const normalizedBase = normalizeSlash(base);
-  // Not a RegExp: a base such as `/c++` must not be interpreted as a pattern
   const hasBase =
     normalizedUrl === normalizedBase ||
     normalizedUrl.startsWith(`${normalizedBase}/`);
