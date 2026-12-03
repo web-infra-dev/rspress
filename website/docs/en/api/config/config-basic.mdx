@@ -897,11 +897,25 @@ export default defineConfig({
 - **Type**: `'auto' | 'never' | 'only-default-lang'`
 - **Default**: `'auto'`
 
-Controls when Rspress redirects visitors to another language:
+Controls whether Rspress switches languages when a visitor opens a page:
 
-- `auto`: When visitors open a homepage or a documentation link, Rspress shows the same page in their saved language if a translation exists, even if the link specifies another language. Only switching languages in the language menu saves a preference in `localStorage` for this site. Without a saved preference, Rspress matches the browser's preferred languages on every visit. If no configured locale matches or the target translation is missing, Rspress keeps the requested page.
+- `auto`: Use the language the visitor chose on the site, or match the browser's language settings if there is no saved choice.
 - `never`: Disable automatic locale redirects.
-- `only-default-lang`: On the first visit only, redirect to the browser language if the visitor opens a page in the default locale.
+- `only-default-lang`: Only try to redirect on the first visit, and only if the visitor opens a page in the site's default language. This mode matches only the primary language code from `navigator.language`, such as `en` from `en-US`.
+
+In `auto` mode, Rspress saves a language in the browser's `localStorage` only when a visitor switches languages using the site's language menu. The saved choice takes priority as long as it is still in the site's [`locales`](#locales), even when the visitor opens a link in another language. Automatic redirects do not save a choice.
+
+If the visitor hasn't chosen a language or the site no longer offers their choice, Rspress checks the browser's language list (`navigator.languages`) in order each time a page opens. If the list is unavailable or its first entry differs from the browser's top preference (`navigator.language`), Rspress uses only that top preference.
+
+For each language in the browser's list, Rspress tries these matches in order. Matching ignores case and treats `_` and `-` the same:
+
+1. The full language tag, such as `zh-Hans-CN`.
+2. Shorter tags, dropping one part from the right at a time: `zh-Hans`, then `zh`.
+3. The first entry in `locales` with the same primary language. For example, `en-US` can match `en-GB`.
+
+If none of these match, Rspress tries the next language in the browser's list. For example, if the browser prefers `de-DE` and then `en-GB`, and the site offers only `zh` and `en`, Rspress skips `de-DE` and matches `en-GB` to `en`.
+
+Rspress redirects only if the same page is available in the chosen language. If no language matches or the chosen language has no translation for that page, the visitor stays on the requested page.
 
 :::tip Prefer server-side redirects
 
