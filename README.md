@@ -17,14 +17,14 @@ A fast Rsbuild-based static site generator.
 
 ## 🔥 Features
 
-- **[Fast builds](https://rspress.rs/guide/start/introduction)**: Built on Rsbuild and the Rust-powered Rspack bundler for fast dev server startup and production builds.
-- **[MDX support](https://rspress.rs/guide/use-mdx/components)**: Use React components in Markdown to add interactive examples and demos.
-- **[Built-in full-text search](https://rspress.rs/guide/advanced/custom-search)**: Rspress generates a search index at build time, with no external service required.
-- **[AI-friendly Markdown output](https://rspress.rs/guide/basic/ssg-md)**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
-- **[Static site generation](https://rspress.rs/guide/basic/ssg)**: Build your site into static HTML that you can deploy to any static host.
-- **[Automatic navigation](https://rspress.rs/guide/basic/auto-nav-sidebar)**: Generate the navbar and sidebar with `_nav.json` and `_meta.json` files alongside your docs.
-- **[Internationalization](https://rspress.rs/guide/basic/i18n) and [versioning](https://rspress.rs/guide/basic/multi-version)**: Publish docs in multiple languages and keep older versions available.
-- **[Flexible customization](https://rspress.rs/guide/basic/custom-theme)**: Customize the default theme and extend the build with plugins.
+- **⚡ Fast builds**: Built on Rsbuild and the Rust-powered Rspack bundler for fast dev server startup and production builds.
+- **🧩 MDX support**: Use React components in Markdown to add interactive examples and demos.
+- **🔍 Built-in full-text search**: Rspress generates a search index at build time, with no external service required.
+- **🤖 AI-friendly Markdown output**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
+- **📄 Static site generation**: Build your site into static HTML that you can deploy to any static host.
+- **🧭 Automatic navigation**: Generate the navbar and sidebar with `_nav.json` and `_meta.json` files alongside your docs.
+- **🌐 Internationalization and versioning**: Publish docs in multiple languages and keep older versions available.
+- **🎨 Flexible customization**: Customize the default theme and extend the build with plugins.
 
 ## 📚 Getting started
 
