@@ -25,9 +25,20 @@ import { SvgWrapper, IconGithub } from '@rspress/core/theme';
 
 当你想更换 Rspress 内置图标时，使用 [自定义主题 - 重导出](/guide/basic/custom-theme#reexport) 进行替换。
 
-```tsx title="theme/index.tsx"
-export { IconGithub } from './my-icons';
+```tsx filename="theme/index.tsx"
+export { IconGithub, IconCodeTypeScript } from './my-icons';
 export * from '@rspress/core/theme-original';
+```
+
+如需为代码块新增更多文件名或后缀对应的图标，可在 `theme/index.tsx` 中导出 `codeBlockIcons`：
+
+```tsx filename="theme/index.tsx"
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+export const codeBlockIcons = {
+  '.zig': IconZig,
+};
 ```
 
 所有 Rspress 使用到的图标如下：
@@ -75,6 +86,47 @@ import {
   IconTitle,
   IconWrap,
   IconWrapped,
+  IconCodeAstro,
+  IconCodeBiome,
+  IconCodeC,
+  IconCodeCpp,
+  IconCodeCss,
+  IconCodeDocker,
+  IconCodeEnv,
+  IconCodeEslint,
+  IconCodeFile,
+  IconCodeGit,
+  IconCodeGo,
+  IconCodeGraphql,
+  IconCodeHtml,
+  IconCodeJava,
+  IconCodeJavaScript,
+  IconCodeJson,
+  IconCodeLess,
+  IconCodeMarkdown,
+  IconCodeMdx,
+  IconCodeNode,
+  IconCodePrettier,
+  IconCodePython,
+  IconCodeReact,
+  IconCodeReactTs,
+  IconCodeRstack,
+  IconCodeRust,
+  IconCodeSass,
+  IconCodeShell,
+  IconCodeSql,
+  IconCodeSvelte,
+  IconCodeSvg,
+  IconCodeTailwind,
+  IconCodeToml,
+  IconCodeTsConfig,
+  IconCodeTypeScript,
+  IconCodeTypeScriptDef,
+  IconCodeVite,
+  IconCodeVue,
+  IconCodeWebpack,
+  IconCodeXml,
+  IconCodeYaml,
 } from '@rspress/core/theme';
 
 export default () => {
@@ -127,6 +179,52 @@ export default () => {
             IconTitle,
             IconWrap,
             IconWrapped,
+          ],
+        },
+        {
+          label: '代码块文件图标',
+          icons: [
+            IconCodeFile,
+            IconCodeTypeScript,
+            IconCodeTypeScriptDef,
+            IconCodeJavaScript,
+            IconCodeReact,
+            IconCodeReactTs,
+            IconCodeJson,
+            IconCodeNode,
+            IconCodeTsConfig,
+            IconCodeRstack,
+            IconCodeHtml,
+            IconCodeCss,
+            IconCodeSass,
+            IconCodeLess,
+            IconCodeMarkdown,
+            IconCodeMdx,
+            IconCodeVue,
+            IconCodeSvelte,
+            IconCodeAstro,
+            IconCodeVite,
+            IconCodeWebpack,
+            IconCodeTailwind,
+            IconCodeEslint,
+            IconCodeBiome,
+            IconCodePrettier,
+            IconCodeYaml,
+            IconCodeToml,
+            IconCodeShell,
+            IconCodeRust,
+            IconCodeGo,
+            IconCodePython,
+            IconCodeJava,
+            IconCodeC,
+            IconCodeCpp,
+            IconCodeDocker,
+            IconCodeGit,
+            IconCodeEnv,
+            IconCodeSvg,
+            IconCodeGraphql,
+            IconCodeSql,
+            IconCodeXml,
           ],
         },
       ].map(({ label, icons }) => (

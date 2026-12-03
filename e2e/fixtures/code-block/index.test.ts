@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@e2e/test';
 import {
   getPort,
@@ -71,6 +73,79 @@ test.describe('Shiki code blocks', async () => {
     });
     const shikiDoms = page.locator('.rp-codeblock__content');
     await expect(shikiDoms).toHaveCount(1);
+  });
+
+  test('shows full paths with filename-specific tree-shakeable icons', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}/filename`, {
+      waitUntil: 'networkidle',
+    });
+    const titles = page.locator('.rp-codeblock__title');
+    await expect(titles).toHaveText([
+      'formatPrice.js',
+      'src/index.ts',
+      'src/shared utils/index.ts',
+      'Cargo.toml',
+      'scripts/deploy',
+      'config/example.unknown',
+      'src/index.ts',
+    ]);
+
+    // First 6 code blocks have filename -> render SVG icons (filename match, bash lang fallback, and UI IconCodeFile fallback).
+    const iconSvgs = titles.locator('.rp-codeblock__title-icon svg');
+    await expect(iconSvgs).toHaveCount(6);
+    const svgHtmlList = await iconSvgs.evaluateAll(elements =>
+      elements.map(el => el.outerHTML),
+    );
+    // Repeated TypeScript filenames render identical icons; distinct filetypes differ.
+    expect(svgHtmlList[1]).toBe(svgHtmlList[2]);
+    expect(new Set(svgHtmlList).size).toBe(5);
+    // TOML icon uses currentColor so it adapts to both light and dark modes.
+    expect(svgHtmlList[3]).toContain('currentColor');
+    // Bash script without an extension falls back to shell icon instead of generic file icon.
+    expect(svgHtmlList[4]).not.toBe(svgHtmlList[5]);
+
+    // Plain title without filename renders no icon.
+    await expect(
+      titles.last().locator('.rp-codeblock__title-icon'),
+    ).toHaveCount(0);
+    await expect(page.locator('.rp-codeblock__content').nth(2)).toHaveClass(
+      /--line-numbers/,
+    );
+
+    // Verify tree-shaking: unused built-in code icons are not bundled into web JS output.
+    const buildDir = path.join(import.meta.dirname, 'doc_build');
+    const jsFiles: string[] = [];
+    const walkJs = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walkJs(full);
+        } else if (entry.name.endsWith('.js')) {
+          jsFiles.push(full);
+        }
+      }
+    };
+    walkJs(path.join(buildDir, 'static', 'js'));
+    const allJs = jsFiles.map(f => readFileSync(f, 'utf-8')).join('\n');
+
+    // Distinctive colors/paths from unused icons (vue, svelte, docker, graphql) must be tree-shaken out.
+    const unusedIconSnippets = [
+      '#41b883', // vue.svg
+      '#ff5722', // svelte.svg
+      '#7c4dff', // astro.svg
+      '#ec407a', // sass.svg / graphql.svg
+    ];
+    for (const snippet of unusedIconSnippets) {
+      expect(allJs).not.toContain(snippet);
+    }
+
+    const filenameHtml = readFileSync(
+      path.join(buildDir, 'filename.html'),
+      'utf-8',
+    );
+    expect(filenameHtml).not.toContain('data:image/svg+xml');
   });
 
   test('should support lineNumbers and wrapCode meta attributes', async ({

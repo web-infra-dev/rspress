@@ -1,5 +1,5 @@
 ---
-description: Use Shiki for syntax highlighting with support for line highlighting, code titles, line numbers, word highlighting, diff display, and code folding.
+description: Use Shiki for syntax highlighting with support for filenames and file icons, code titles, line numbers, diffs, and code folding.
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
@@ -43,6 +43,39 @@ It renders as:
 ```jsx title="src/components/HelloCodeBlockTitle.tsx"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
+};
+```
+
+## Filename
+
+Use `filename` to show a filename or path above the code block. Rspress displays the path as written and resolves a matching built-in icon from `@rspress/core/theme` at compile time (checking the filename/extension first, then falling back to the code block language) so unused icons are tree-shaken out of the build. Unrecognized filenames automatically fall back to `IconCodeFile` in the UI layer.
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+`filename` takes precedence over `title`. It is a label, not a file reference: to load code from disk, use `file` instead or combine the two attributes.
+
+You can replace any built-in file icon (including the fallback `IconCodeFile`) or add icons for custom extensions via [custom theme re-export](/ui/icons/):
+
+```tsx filename="theme/index.tsx"
+import IconMyTs from './assets/ts.svg';
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+
+// Replace a built-in file icon
+export const IconCodeTypeScript = IconMyTs;
+
+// Add icons for additional extensions or filenames
+export const codeBlockIcons = {
+  '.zig': IconZig,
 };
 ```
 
@@ -125,7 +158,7 @@ console.log('Highlighted');
 
 It renders as:
 
-```ts title="highlight.ts"
+```ts filename="highlight.ts"
 console.log('Highlighted'); // [!code highlight]
 console.log('Not highlighted');
 // [!code highlight:2]
@@ -203,7 +236,7 @@ function hello() {
 
 You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -242,7 +275,7 @@ const longLine = 'This is a very long line of code that will wrap when the wrapC
 
 You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -280,7 +313,7 @@ Use the `fold` attribute to enable expand/collapse functionality. You can also c
 
 It renders as:
 
-```jsx title="fold-demo.tsx" fold height="350"
+```jsx filename="fold-demo.tsx" fold height="350"
 import { useState } from 'react';
 
 export default () => {
@@ -330,7 +363,7 @@ Use the `height` attribute alone (without `fold`) to set a fixed height with a v
 
 It renders as:
 
-```tsx title="scroll-demo.tsx" height="200"
+```tsx filename="scroll-demo.tsx" height="200"
 const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
 
 export default function ScrollDemo() {
@@ -481,7 +514,7 @@ When you need to render code blocks dynamically at runtime, such as in interacti
 
 Here is an example:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 <CodeBlockRuntime

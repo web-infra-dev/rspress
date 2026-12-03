@@ -1,3 +1,7 @@
+export {
+  SHIKI_TRANSFORMER_ADD_FILENAME,
+  transformerAddFilename,
+} from './add-filename';
 export { SHIKI_TRANSFORMER_ADD_FOLD, transformerAddFold } from './add-fold';
 export { SHIKI_TRANSFORMER_ADD_LANG, transformerAddLang } from './add-lang';
 export {

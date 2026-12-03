@@ -1,5 +1,6 @@
 import {
   getShikiTransformers,
+  transformerAddFilename,
   transformerAddFold,
   transformerAddLang,
   transformerAddLineNumbers,
@@ -27,6 +28,7 @@ function createRehypeShikiOptions(
 
   const newTransformers = [
     transformerAddTitle(),
+    transformerAddFilename(),
     transformerAddLang(),
     transformerAddLineNumbers({ defaultShowLineNumbers: showLineNumbers }),
     transformerAddWrapCode({ defaultWrapCode }),

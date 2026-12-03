@@ -1,5 +1,5 @@
 ---
-description: 使用 Shiki 实现编译时代码高亮，支持行高亮、行号、代码换行、Diff、外部文件引用和 Twoslash 等丰富功能。
+description: 使用 Shiki 实现编译时代码高亮，支持文件名与文件图标、行高亮、行号、Diff、外部文件引用和 Twoslash。
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
@@ -43,6 +43,39 @@ const HelloCodeBlockTitle = props => {
 ```jsx title="src/components/HelloCodeBlockTitle.tsx"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
+};
+```
+
+## 文件名 \{#filename}
+
+使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时按需从 `@rspress/core/theme` 导入匹配的内置文件图标（优先匹配文件名与后缀，未命中时再按代码块语言兜底），未使用的图标会被 Tree-shaking 裁剪；均未命中时会在 UI 层自动使用 `IconCodeFile` 兜底。
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。
+
+你可以通过[自定义主题重导出](/ui/icons/)替换任意内置文件图标（包括兜底的 `IconCodeFile`），或通过 `codeBlockIcons` 为新的后缀/文件名新增图标：
+
+```tsx filename="theme/index.tsx"
+import IconMyTs from './assets/ts.svg';
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+
+// 替换内置文件图标
+export const IconCodeTypeScript = IconMyTs;
+
+// 新增自定义后缀或文件名图标
+export const codeBlockIcons = {
+  '.zig': IconZig,
 };
 ```
 
@@ -125,7 +158,7 @@ console.log('Highlighted');
 
 它将被渲染为：
 
-```ts title="highlight.ts"
+```ts filename="highlight.ts"
 console.log('Highlighted'); // [!code highlight]
 console.log('Not highlighted');
 // [!code highlight:2]
@@ -203,7 +236,7 @@ function hello() {
 
 你也可以通过在配置文件中设置 [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) 选项来全局启用行号：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -242,7 +275,7 @@ const longLine = '这是一行很长的代码，当存在 wrapCode meta 属性�
 
 你也可以通过在配置文件中设置 [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) 选项来全局启用代码换行：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -280,7 +313,7 @@ const longLine = '此代码块不会换行，即使全局启用了 defaultWrapCo
 
 它将被渲染为：
 
-```jsx title="fold-demo.tsx" fold height="350"
+```jsx filename="fold-demo.tsx" fold height="350"
 import { useState } from 'react';
 
 export default () => {
@@ -330,7 +363,7 @@ export default () => {
 
 它将被渲染为：
 
-```tsx title="scroll-demo.tsx" height="200"
+```tsx filename="scroll-demo.tsx" height="200"
 const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
 
 export default function ScrollDemo() {
@@ -481,7 +514,7 @@ const str: string = 1;
 
 以下是一个示例：
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 <CodeBlockRuntime

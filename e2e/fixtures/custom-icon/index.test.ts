@@ -27,5 +27,23 @@ test.describe('custom icon', async () => {
       'src',
       /data:image\/svg\+xml;base64/,
     );
+
+    const titles = page.locator('.rp-codeblock__title');
+    await expect(titles).toHaveText([
+      'src/index.ts',
+      'src/main.zig',
+      'foo.unknown',
+    ]);
+    // Both overridden IconCodeTypeScript and custom codeBlockIcons['.zig'] use IconSearch (img data url).
+    await expect(
+      titles.nth(0).locator('.rp-codeblock__title-icon img'),
+    ).toHaveAttribute('src', /data:image\/svg\+xml;base64/);
+    await expect(
+      titles.nth(1).locator('.rp-codeblock__title-icon img'),
+    ).toHaveAttribute('src', /data:image\/svg\+xml;base64/);
+    // Unmatched filename falls back to built-in IconCodeFile (inline SVG).
+    await expect(
+      titles.nth(2).locator('.rp-codeblock__title-icon svg'),
+    ).toHaveCount(1);
   });
 });

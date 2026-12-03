@@ -8,22 +8,9 @@ import picocolors from 'picocolors';
 import type { Plugin } from 'unified';
 import { visit } from 'unist-util-visit';
 import { createError } from '../../utils';
+import { getCodeBlockMetaValue } from '../codeBlockMeta';
 
 const ERROR_PREFIX = '[remarkFileCodeBlock]';
-
-function parseFileFromMeta(meta: string | undefined): string {
-  if (!meta) {
-    return '';
-  }
-  const kvList = meta.split(' ').filter(Boolean);
-  for (const item of kvList) {
-    const [k, v = ''] = item.split('=');
-    if (k === 'file' && v.length > 0) {
-      return v.replace(/["'`]/g, '');
-    }
-  }
-  return '';
-}
 
 export const remarkFileCodeBlock: Plugin<
   [
@@ -39,7 +26,7 @@ export const remarkFileCodeBlock: Plugin<
     const promiseList: Promise<void>[] = [];
     visit(tree, 'code', node => {
       const { meta, value, lang } = node;
-      const file = parseFileFromMeta(meta ?? '');
+      const file = getCodeBlockMetaValue(meta ?? undefined, 'file');
 
       if (!file) {
         return;
