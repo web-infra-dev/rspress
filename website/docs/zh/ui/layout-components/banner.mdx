@@ -1,5 +1,5 @@
 ---
-description: Banner 通知横幅组件，用于在页面顶部显示通知消息，支持链接跳转和关闭功能。
+description: 在页面顶部显示可关闭的通知横幅，支持链接跳转和自定义背景颜色。
 overviewHeaders: []
 ---
 
@@ -35,6 +35,10 @@ const Layout = () => {
 
 export { Layout };
 ```
+
+## 背景颜色 \{#background-colors}
+
+默认渐变的起止色都跟随 `--rp-c-brand`。可以设置 `--rp-banner-start-color` 或 `--rp-banner-end-color` 来覆盖其中一端，也可以设置 `--rp-banner-background` 来替换整个背景。这些变量既可以全局设置，也可以通过 Banner 的 `className` 属性只覆盖某个横幅。
 
 ## Props
 
