@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 describe('DocHeader', () => {
-  it('renders h1 separated from frontmatter tag and LLMS actions', () => {
+  it('renders h1 without extra wrapper DOM alongside frontmatter tag and LLMS actions', () => {
     frontmatter = { tag: 'new' };
     setEnv('ENABLE_LLMS_UI', true);
     setEnv('SSG_MD', false);
@@ -61,15 +61,8 @@ describe('DocHeader', () => {
       <DocHeader id="getting-started">Getting Started</DocHeader>,
     );
 
-    expect(markup).toContain('<header class="rp-doc-header">');
-    expect(markup).toContain(
-      '<h1 class="rp-toc-include rp-doc-header__title" id="getting-started">Getting Started</h1>',
-    );
-    expect(markup).toContain(
-      '<div class="rp-doc-header__tags rp-not-doc"><span data-tag="new">new</span></div>',
-    );
-    expect(markup).toContain(
-      '<div class="rp-doc-header__actions"><div class="rp-llms-container"><button type="button">Copy Markdown</button><button type="button">View options</button></div></div>',
+    expect(markup).toBe(
+      '<h1 class="rp-toc-include" id="getting-started">Getting Started <span data-tag="new">new</span></h1><div class="rp-llms-container"><button type="button">Copy Markdown</button><button type="button">View options</button></div>',
     );
   });
 
@@ -78,13 +71,13 @@ describe('DocHeader', () => {
     setEnv('SSG_MD', false);
 
     llmsUI = { placement: 'outline' };
-    expect(renderToStaticMarkup(<DocHeader>Title</DocHeader>)).not.toContain(
-      'rp-doc-header__actions',
+    expect(renderToStaticMarkup(<DocHeader>Title</DocHeader>)).toBe(
+      '<h1 class="rp-toc-include">Title</h1>',
     );
 
     llmsUI = { placement: 'none' };
-    expect(renderToStaticMarkup(<DocHeader>Title</DocHeader>)).not.toContain(
-      'rp-doc-header__actions',
+    expect(renderToStaticMarkup(<DocHeader>Title</DocHeader>)).toBe(
+      '<h1 class="rp-toc-include">Title</h1>',
     );
   });
 
@@ -104,14 +97,9 @@ describe('DocHeader', () => {
       </DocHeader>,
     );
 
-    expect(markup).toContain('<div class="custom-before">Internal Only</div>');
-    expect(markup).toContain('<div class="custom-after">Meta row</div>');
-    expect(markup).not.toContain('rp-doc-header__tags');
-    expect(markup).not.toContain('data-tag="new"');
-    expect(markup).toContain(
-      '<div class="rp-doc-header__actions"><button type="button">Custom Action</button></div>',
+    expect(markup).toBe(
+      '<div class="custom-before">Internal Only</div><h1 class="rp-toc-include">WebView</h1><button type="button">Custom Action</button><div class="custom-after">Meta row</div>',
     );
-    expect(markup).not.toContain('Copy Markdown');
   });
 
   it('hides actions when actions prop is null', () => {
@@ -122,8 +110,7 @@ describe('DocHeader', () => {
       <DocHeader actions={null}>Title</DocHeader>,
     );
 
-    expect(markup).not.toContain('rp-doc-header__actions');
-    expect(markup).not.toContain('Copy Markdown');
+    expect(markup).toBe('<h1 class="rp-toc-include">Title</h1>');
   });
 
   it('renders plain heading when SSG_MD is enabled', async () => {

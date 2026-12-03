@@ -5,7 +5,7 @@ overviewHeaders: []
 
 # DocHeader
 
-`DocHeader` 用于渲染文档页面 H1 标题的页头区域，将 `<h1>` 标题、frontmatter `tag` 以及内置的 LLMs 操作按钮（`LlmsCopyButton` 和 `LlmsViewOptions`）解耦为独立的区块。
+`DocHeader` 用于渲染文档页面 H1 标题的页头区域，整合了 `<h1>` 标题、frontmatter `tag` 以及内置的 LLMs 操作按钮（`LlmsCopyButton` 和 `LlmsViewOptions`），默认使用 Fragment 渲染，不在 `<h1>` 外层增加额外包装 DOM。
 
 ## 用法
 
@@ -52,8 +52,8 @@ npx rspress eject DocHeader
 
 `DocHeaderProps` 继承自 `React.ComponentProps<'h1'>`，并提供以下可选插槽：
 
-- `beforeTitle?: React.ReactNode` - 渲染在标题行上方的内容。
-- `afterTitle?: React.ReactNode` - 渲染在页头区域下方的内容。
+- `beforeTitle?: React.ReactNode` - 渲染在标题上方的内容。
+- `afterTitle?: React.ReactNode` - 渲染在标题与操作按钮下方的内容。
 - `tag?: React.ReactNode` - 自定义标签元素。默认渲染 `<Tag tag={frontmatter.tag} />`，传入 `null` 或 `false` 可隐藏。
 - `actions?: React.ReactNode` - 自定义操作区域。当启用 LLMs UI 且 `themeConfig.llmsUI.placement` 为 `'title'` 时，默认渲染包含 `LlmsCopyButton` 和 `LlmsViewOptions` 的 `<LlmsContainer>`，传入 `null` 或 `false` 可隐藏。
 
