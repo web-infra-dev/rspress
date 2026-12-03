@@ -47,7 +47,7 @@ function useDirection(props: PlaygroundProps): Direction {
   // inject by config
   try {
     return __PLAYGROUND_DIRECTION__;
-  } catch (_e) {
+  } catch {
     // ignore
   }
 
