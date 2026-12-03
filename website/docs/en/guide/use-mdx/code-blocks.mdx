@@ -201,7 +201,7 @@ function hello() {
 }
 ```
 
-You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-build#markdownshowlinenumbers) option in the config file:
+You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) option in the config file:
 
 ```ts title="rspress.config.ts"
 export default {
@@ -240,7 +240,7 @@ It renders as:
 const longLine = 'This is a very long line of code that will wrap when the wrapCode meta attribute is present';
 ```
 
-You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-build#markdowndefaultwrapcode) option in the config file:
+You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) option in the config file:
 
 ```ts title="rspress.config.ts"
 export default {
@@ -266,7 +266,7 @@ You can control the height behavior of code blocks using the `height` and `fold`
 
 - **`fold`**: Collapsible code block with an expand button. Height defaults to 300px.
 - **`height=X`**: Fixed height with vertical scrollbar. If combined with `fold`, the code block will be collapsible at the specified height instead.
-- **No meta**: Fully expanded by default. You can change this globally via [`markdown.defaultCodeOverflow`](/api/config/config-build#markdowndefaultcodeoverflow).
+- **No meta**: Fully expanded by default. You can change this globally via [`markdown.defaultCodeOverflow`](/api/config/config-markdown#markdowndefaultcodeoverflow).
 
 ### Fold
 
@@ -386,7 +386,7 @@ function test() {
 
 Rspress uses [Shiki](https://shiki.style) for compile-time code highlighting, providing flexible code block capabilities.
 
-Rspress includes several built-in transformers from [@shikijs/transformers](https://shiki.style/packages/transformers). You can also add custom transformers via [`markdown.shiki.transformers`](../../api/config/config-build.mdx#markdownshikitransformers).
+Rspress includes several built-in transformers from [@shikijs/transformers](https://shiki.style/packages/transformers). You can also add custom transformers via [`markdown.shiki.transformers`](../../api/config/config-markdown.mdx#markdownshikitransformers).
 
 ### transformerNotationWordHighlight
 
