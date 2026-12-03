@@ -358,9 +358,13 @@ The extracted description is used for `<meta name="description">` and Open Graph
 - **Type**: `boolean`
 - **Default**: `true`
 
-Whether to enable CJK-friendly emphasis and strikethrough parsing. When enabled, `**`, `*`, and `~~` will correctly parse as emphasis/strikethrough when CJK characters are adjacent to the outside of the markers, even if punctuation (CJK or ASCII) appears inside the markers.
+Allows bold, italic, and strikethrough markers to touch CJK characters even when there is punctuation just inside the markers.
 
-This addresses a [CommonMark spec limitation](https://github.com/commonmark/commonmark-spec/issues/650) where emphasis markers are not recognized correctly when CJK characters are adjacent. For example, `**该星号不会被识别，而是直接显示。**这是因为它没有被识别为强调符号。` would not render the first sentence as bold without this option, because CJK characters follow the closing `**`. For more details on this extension, see [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly).
+```md
+**注意！**请先保存文件。
+```
+
+With this option enabled, “注意！” appears in bold. When disabled, the asterisks are displayed as text due to a [CommonMark limitation](https://github.com/commonmark/commonmark-spec/issues/650). See [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly) for details.
 
 To disable:
 
