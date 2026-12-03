@@ -64,6 +64,7 @@
     "reset": "rimraf ./**/node_modules"
   },
   "dependencies": {
+    "@fumari/image-size": "^0.1.1",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@rsbuild/core": "^2.3.7",
@@ -86,6 +87,7 @@
     "mdast-util-to-markdown": "^2.1.2",
     "medium-zoom": "1.1.2",
     "nprogress": "^0.2.0",
+    "p-limit": "^7.3.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-lazy-with-preload": "^2.2.1",

@@ -43,6 +43,7 @@ import {
   hintThemeBreakingChange,
 } from './logger/hint';
 import { isLlmsHintEnabled, isLlmsUIEnabled } from './llms';
+import { createImageSizeLoader } from './mdx/remarkPlugins/imageDimensions';
 import type { PluginDriver } from './PluginDriver';
 import type { RouteService } from './route/RouteService';
 import { RouteChunkAssetsPlugin } from './route/routeChunkAssets';
@@ -126,6 +127,9 @@ async function createInternalBuildConfig(
     ? addTrailingSlash(config?.builderConfig?.output?.assetPrefix ?? base)
     : '/';
   const routeChunkAssets = new RouteChunkAssetsPlugin(routeService);
+  const imageSizeLoader = createImageSizeLoader(
+    config.markdown?.image?.addDimensions,
+  );
 
   const normalizeIcon = (icon: string | URL | undefined) => {
     if (!icon) {
@@ -168,6 +172,17 @@ async function createInternalBuildConfig(
   return {
     plugins: [
       ...(isPluginIncluded(config, PLUGIN_REACT_NAME) ? [] : [pluginReact()]),
+      ...(imageSizeLoader
+        ? [
+            {
+              name: 'rspress:image-dimensions',
+              setup(api) {
+                api.onBeforeBuild(imageSizeLoader.clear);
+                api.onBeforeDevCompile(imageSizeLoader.clear);
+              },
+            } satisfies RsbuildPlugin,
+          ]
+        : []),
       // --- Virtual module plugins: begin ---
       // i18n text and development cache invalidation.
       rsbuildPluginI18n({ pluginDriver }),
@@ -443,6 +458,7 @@ async function createInternalBuildConfig(
             routeService,
             pluginDriver,
             isSsgMd,
+            imageSizeLoader,
           })
           .end();
 

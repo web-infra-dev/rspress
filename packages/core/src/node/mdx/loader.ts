@@ -18,6 +18,7 @@ export default async function mdxLoader(
     routeService,
     pluginDriver,
     isSsgMd = false,
+    imageSizeLoader,
   } = options;
 
   const crossCompilerCache = config?.markdown?.crossCompilerCache ?? true;
@@ -37,6 +38,7 @@ export default async function mdxLoader(
         pluginDriver,
         routeService,
         addDependency: this.addDependency,
+        imageSizeLoader,
       });
       callback(null, compileResult);
     } else {
@@ -49,6 +51,7 @@ export default async function mdxLoader(
         routeService,
         addDependency: this.addDependency,
         isSsgMd,
+        imageSizeLoader,
       });
       callback(null, compileResult);
     }

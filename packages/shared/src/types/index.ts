@@ -707,6 +707,24 @@ export type RemarkLinkOptions = {
 
 export type RemarkImageOptions = {
   /**
+   * Add intrinsic width and height to images with a static source.
+   * Remote images are only probed from the specified origins.
+   * @default false
+   */
+  addDimensions?:
+    | boolean
+    | {
+        remote: {
+          /** Trusted origins (scheme, hostname, and optional port). */
+          origins: string[];
+          /**
+           * Per-request timeout in milliseconds.
+           * @default 3000
+           */
+          timeout?: number;
+        };
+      };
+  /**
    * Whether to enable check dead images
    * @default true
    */

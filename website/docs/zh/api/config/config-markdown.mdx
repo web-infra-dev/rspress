@@ -1,5 +1,5 @@
 ---
-description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 语法，配置 Shiki 代码高亮、链接校验及全局 MDX 组件。
+description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 语法，配置 Shiki 代码高亮、链接校验、图片尺寸及全局 MDX 组件。
 ---
 
 # Markdown 配置
@@ -212,6 +212,7 @@ export default defineConfig({
 
 ```ts
 export type RemarkImageOptions = {
+  addDimensions?: boolean | { remote: { origins: string[]; timeout?: number } };
   checkDeadImages?:
     boolean | { excludes: string[] | ((url: string) => boolean) };
 };
@@ -219,7 +220,33 @@ export type RemarkImageOptions = {
 
 - **默认值**: `{ checkDeadImages: true }`
 
-配置图片相关选项。
+配置图片校验和尺寸。
+
+### markdown.image.addDimensions
+
+- **类型**: `boolean | { remote: { origins: string[]; timeout?: number } }`
+- **默认值**: `false`
+
+设置 `addDimensions: true`，Rspress 会为本地 Markdown 图片和 `src` 为字面量的 MDX `<img>` 标签添加原始 `width` 和 `height`，让浏览器在图片加载前预留空间。已指定 `width`、`height` 或使用展开属性的 MDX 标签保持不变。
+
+要处理远程图片，请在 `remote.origins` 中配置受信任的来源（协议、主机名和可选端口）。可以用 `remote.timeout` 调整单次请求的超时，默认是 `3000` 毫秒：
+
+```ts title="rspress.config.ts"
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress 在编译时只读取识别尺寸所需的图片数据，同一次编译中重复引用会复用结果。远程请求不跟随重定向。无法读取尺寸时，图片保持原样，不影响 `checkDeadImages` 校验。
 
 ### markdown.image.checkDeadImages
 

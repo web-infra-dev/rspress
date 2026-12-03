@@ -1,5 +1,5 @@
 ---
-description: Customize Markdown and MDX syntax in Rspress with remark and rehype plugins, Shiki highlighting, link validation, and global MDX components.
+description: Customize Markdown and MDX in Rspress with remark and rehype plugins, Shiki highlighting, link validation, image dimensions, and global MDX components.
 ---
 
 # Markdown config
@@ -210,6 +210,7 @@ If a user writes a link `[](/guide/getting-started)` in `docs/zh/guide/index.md`
 
 ```ts
 export type RemarkImageOptions = {
+  addDimensions?: boolean | { remote: { origins: string[]; timeout?: number } };
   checkDeadImages?:
     boolean | { excludes: string[] | ((url: string) => boolean) };
 };
@@ -217,7 +218,33 @@ export type RemarkImageOptions = {
 
 - **Default**: `{ checkDeadImages: true }`
 
-Configure image-related options.
+Configure image validation and sizing.
+
+### markdown.image.addDimensions
+
+- **Type**: `boolean | { remote: { origins: string[]; timeout?: number } }`
+- **Default**: `false`
+
+Set `addDimensions: true` to add intrinsic `width` and `height` to local Markdown images and MDX `<img>` tags with a literal `src`. The browser can then reserve space before the image loads. Rspress leaves MDX tags with an explicit `width`, `height`, or spread props unchanged.
+
+To include remote images, set `remote.origins` to a list of trusted origins (scheme, hostname, and optional port). Set `remote.timeout` to override the per-request timeout, which defaults to `3000` milliseconds:
+
+```ts title="rspress.config.ts"
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress reads only as much of each supported image as needed during compilation and reuses the result for repeated references in the same compilation. Remote requests do not follow redirects. If the size cannot be read, Rspress leaves the image as-is. This does not disable `checkDeadImages`.
 
 ### markdown.image.checkDeadImages
 

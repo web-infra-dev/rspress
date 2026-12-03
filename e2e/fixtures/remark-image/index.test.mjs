@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import { expect, test } from '@e2e/test';
 import { remarkImage } from '@rspress/core';
@@ -6,6 +7,7 @@ import picocolors from 'picocolors';
 import { remark } from 'remark';
 import remarkStringify from 'remark-stringify';
 import { lintRule } from 'unified-lint-rule';
+import { runBuildCommand } from '../../utils/runCommands';
 
 import config from './rspress.config.mjs';
 
@@ -15,6 +17,83 @@ const checkDeadImages = lintRule('check-dead-images', (tree, file) => {
     remarkImageOptions: config.markdown.image,
     lint: true,
   })(tree, file);
+});
+
+test('shares remote image probes across pages and writes dimensions to HTML', async () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1ioAAAAASUVORK5CYII=',
+    'base64',
+  );
+  let requests = 0;
+  const server = createServer((request, response) => {
+    requests += 1;
+    response.writeHead(200, { 'Content-Type': 'image/png' });
+    response.write(png.subarray(0, 24));
+    const timer = setTimeout(() => response.end(png.subarray(24)), 30_000);
+    response.on('close', () => clearTimeout(timer));
+  });
+  const appDir = await fs.mkdtemp(
+    path.join(import.meta.dirname, '.image-size-'),
+  );
+
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    const origin = `http://127.0.0.1:${address.port}`;
+    await fs.mkdir(path.join(appDir, 'docs/public'), { recursive: true });
+    await Promise.all([
+      fs.writeFile(
+        path.join(appDir, 'package.json'),
+        JSON.stringify({
+          type: 'module',
+          scripts: { build: 'rspress build' },
+        }),
+      ),
+      fs.symlink(
+        path.join(import.meta.dirname, 'node_modules'),
+        path.join(appDir, 'node_modules'),
+        'junction',
+      ),
+      fs.writeFile(
+        path.join(appDir, 'rspress.config.mjs'),
+        `export default ${JSON.stringify({
+          markdown: {
+            image: { addDimensions: { remote: { origins: [origin] } } },
+          },
+          route: { cleanUrls: true },
+        })}`,
+      ),
+      fs.writeFile(path.join(appDir, 'docs/public/local.png'), png),
+      fs.writeFile(
+        path.join(appDir, 'docs/index.md'),
+        `# Home\n\n![Public](/local.png)\n\n![Remote](${origin}/image.png)`,
+      ),
+      fs.writeFile(
+        path.join(appDir, 'docs/other.mdx'),
+        `# Other\n\n<img src="${origin}/image.png" alt="Remote" />`,
+      ),
+    ]);
+
+    await runBuildCommand(appDir);
+
+    for (const [file, imageCount] of [
+      ['index.html', 2],
+      ['other.html', 1],
+    ]) {
+      const html = await fs.readFile(
+        path.join(appDir, 'doc_build', file),
+        'utf8',
+      );
+      expect(html.match(/<img [^>]*width="1" height="1"[^>]*>/g)).toHaveLength(
+        imageCount,
+      );
+    }
+    expect(requests).toBe(1);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    await fs.rm(appDir, { recursive: true, force: true });
+  }
 });
 
 test.describe('check dead images', async () => {

@@ -13,6 +13,7 @@ import {
   slash,
 } from '../utils';
 import { createMDXOptions } from './options';
+import type { ImageSizeLoader } from './remarkPlugins/imageDimensions';
 import type { TocItem } from './remarkPlugins/toc';
 import type { PageMeta } from './types';
 
@@ -26,7 +27,8 @@ interface CompileOptions {
   routeService: RouteService | null;
   pluginDriver: PluginDriver | null;
 
-  addDependency?: Rspack.LoaderContext['addDependency']; // remarkFileCodeBlock hmr
+  addDependency?: Rspack.LoaderContext['addDependency'];
+  imageSizeLoader?: ImageSizeLoader;
 
   /**
    * @default false
@@ -43,6 +45,7 @@ async function compile(options: CompileOptions): Promise<string> {
     routeService,
     pluginDriver,
     addDependency,
+    imageSizeLoader,
     isSsgMd = false,
   } = options;
 
@@ -53,6 +56,7 @@ async function compile(options: CompileOptions): Promise<string> {
     pluginDriver,
     routeService,
     addDependency,
+    imageSizeLoader,
     isSsgMd,
   });
   // Separate frontmatter and content in MDX source
@@ -123,7 +127,10 @@ MDXContent.__RSPRESS_PAGE_META["${encodeURIComponent(
   }
 }
 
-const cache = new Map<string, Promise<string>>();
+const cache = new Map<
+  string,
+  { promise: Promise<string>; dependencies: Set<string> }
+>();
 
 async function compileWithCrossCompilerCache(
   options: CompileOptions,
@@ -134,11 +141,22 @@ async function compileWithCrossCompilerCache(
     // only for web and node, one write and one read
     // free the memory after one read
     cache.delete(filepath);
-    return task;
+    const result = await task.promise;
+    for (const dependency of task.dependencies) {
+      options.addDependency?.(dependency);
+    }
+    return result;
   }
 
-  const promise = compile(options);
-  cache.set(filepath, promise);
+  const dependencies = new Set<string>();
+  const promise = compile({
+    ...options,
+    addDependency: dependency => {
+      dependencies.add(dependency);
+      options.addDependency?.(dependency);
+    },
+  });
+  cache.set(filepath, { promise, dependencies });
   return promise;
 }
 

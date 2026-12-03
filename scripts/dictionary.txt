@@ -58,6 +58,7 @@ Français
 frontmatter
 fullhash
 fumadocs
+fumari
 Geass
 giscus
 Graphviz
