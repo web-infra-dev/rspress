@@ -7,6 +7,7 @@ export { Callout, type CalloutProps } from './components/Callout/index';
 export {
   CdnTabs,
   type CdnName,
+  type CdnProvider,
   type CdnTabsProps,
 } from './components/CdnTabs/index';
 export {

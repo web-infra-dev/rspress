@@ -8,3 +8,17 @@ import { CdnTabs } from '@rspress/core/theme';
 />
 
 <CdnTabs package="@scope/package@1" files={['dist/bundle.js']} />
+
+export const cdns = [
+  'jsdelivr',
+  {
+    name: 'mirror',
+    label: 'CDN mirror',
+    getUrl: (packageName, file) =>
+      `https://cdn.example.com/${packageName}/files/${file}`,
+  },
+];
+
+<CdnTabs package="@scope/package@1" files={['dist/bundle.js']} cdns={cdns} />
+
+<CdnTabs package="bootstrap@5" files={['dist/bootstrap.css']} cdns={cdns} />
