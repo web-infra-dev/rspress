@@ -33,31 +33,37 @@ test.describe('package manager tabs', async () => {
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'npm',
       'yarn',
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'npm',
       'yarn',
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'npm',
       'yarn',
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'npm',
       'yarn',
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'npm',
       'yarn',
       'pnpm',
       'bun',
       'deno',
+      'vlt',
     ]);
 
     const clickTabs = tabs;
@@ -118,6 +124,22 @@ test.describe('package manager tabs', async () => {
       'deno run -A npm:example-cli-tool --yes',
       'deno init --npm rspress@latest',
     ]);
+
+    await clickTabs.nth(5).click();
+    expect(await getCommands()).toEqual([
+      'vlt create rspress@latest',
+      'vlt install -D @rspress/core',
+      'vlx -- example-cli-tool --yes',
+      'vlx -- skills add rstackjs/agent-skills --skill migrate-to-rstest',
+      'vlx -- example-cli-tool --yes',
+      'vlt create rspress@latest',
+    ]);
+
+    const partialCommands = page
+      .getByTestId('additional-object-commands')
+      .locator('.rp-codeblock__content code')
+      .filter({ visible: true });
+    await expect(partialCommands).toHaveText('npm install -D @rspress/core');
   });
 
   test('additional tabs display custom commands and preserve generated commands', async ({
@@ -139,6 +161,7 @@ test.describe('package manager tabs', async () => {
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'custom',
       'legacy',
     ]);
@@ -199,6 +222,7 @@ test.describe('package manager tabs', async () => {
       'pnpm',
       'bun',
       'deno',
+      'vlt',
       'custom',
     ]);
 

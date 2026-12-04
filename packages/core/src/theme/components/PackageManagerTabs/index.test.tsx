@@ -11,6 +11,7 @@ rs.mock('@rspress/core/theme', () => ({
   IconDeno: 'deno',
   IconNpm: 'npm',
   IconPnpm: 'pnpm',
+  IconVlt: 'vlt',
   IconYarn: 'yarn',
   SvgWrapper: () => null,
   Tab: ({ children }: { children: ReactNode }) => children,
@@ -103,6 +104,26 @@ describe('PackageManagerTabs', () => {
 
     expect(markdown).toContain('```sh [yarn]\nyarn install --immutable\n```');
     expect(markdown).not.toContain('yarn add');
+  });
+
+  it('renders vlt commands as npm does and passes vlx flags after --', async () => {
+    setSsgMd(true);
+
+    expect(
+      await renderToMarkdownString(
+        <PackageManagerTabs command="install -D @rspress/core" />,
+      ),
+    ).toContain('```sh [vlt]\nvlt install -D @rspress/core\n```');
+    expect(
+      await renderToMarkdownString(
+        <PackageManagerTabs command="rspress --help" dlx />,
+      ),
+    ).toContain('```sh [vlx]\nvlx -- rspress --help\n```');
+    expect(
+      await renderToMarkdownString(
+        <PackageManagerTabs command="rspress build" exec />,
+      ),
+    ).toContain('```sh [vlx]\nvlx rspress build\n```');
   });
 
   it('renders install commands as markdown code fences when SSG_MD is enabled', async () => {

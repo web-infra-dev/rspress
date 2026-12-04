@@ -149,7 +149,13 @@ export const Tabs = forwardRef(
       );
     }
 
-    const currentIndex: number = groupId ? Number(storageIndex) : activeIndex;
+    const selectedIndex = groupId ? Number(storageIndex) : activeIndex;
+    const fallbackIndex = tabValues[initialActiveIndex]
+      ? initialActiveIndex
+      : 0;
+    const currentIndex = tabValues[selectedIndex]
+      ? selectedIndex
+      : fallbackIndex;
 
     return (
       <div className={clsx('rp-tabs', className)} ref={ref}>
