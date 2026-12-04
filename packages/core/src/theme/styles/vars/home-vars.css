@@ -10,16 +10,11 @@
   );
 
   /* HomeBackground */
-  --rp-home-background-strength: 52%;
   --rp-home-background-bg:
     linear-gradient(to bottom, transparent 22%, var(--rp-c-bg) 82%),
     linear-gradient(
       112deg,
-      color-mix(
-        in srgb,
-        #f4be9a var(--rp-home-background-strength),
-        var(--rp-c-bg)
-      ),
+      color-mix(in srgb, #f4be9a 52%, var(--rp-c-bg)),
       color-mix(
           in srgb,
           var(--rp-home-hero-secondary-color) 12%,
@@ -28,15 +23,11 @@
         35%,
       color-mix(
           in srgb,
-          var(--rp-home-hero-secondary-color) var(--rp-home-background-strength),
+          var(--rp-home-hero-secondary-color) 52%,
           var(--rp-c-bg)
         )
         65%,
-      color-mix(
-        in srgb,
-        #7eafff var(--rp-home-background-strength),
-        var(--rp-c-bg)
-      )
+      color-mix(in srgb, #7eafff 52%, var(--rp-c-bg))
     );
 
   /* HomeFeature */
@@ -50,7 +41,25 @@
   --rp-home-hero-button-bg: linear-gradient(90deg, #315fba, #1778a3);
 
   /* HomeBackground */
-  --rp-home-background-strength: 30%;
+  --rp-home-background-bg:
+    linear-gradient(to bottom, transparent 22%, var(--rp-c-bg) 82%),
+    linear-gradient(
+      112deg,
+      color-mix(in srgb, #f4be9a 30%, var(--rp-c-bg)),
+      color-mix(
+          in srgb,
+          var(--rp-home-hero-secondary-color) 12%,
+          var(--rp-c-bg)
+        )
+        35%,
+      color-mix(
+          in srgb,
+          var(--rp-home-hero-secondary-color) 30%,
+          var(--rp-c-bg)
+        )
+        65%,
+      color-mix(in srgb, #7eafff 30%, var(--rp-c-bg))
+    );
 
   /* HomeFeature */
   --rp-home-feature-bg: linear-gradient(135deg, #ffffff00, #ffffff08);
