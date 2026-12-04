@@ -314,6 +314,7 @@ Controls whether to generate `llms-full.txt`. When set to `false`, `llms-full.tx
 ### include
 
 - **Type**: `(context: { page: PageIndexInfo }) => boolean`
+- **Default**: `undefined` (no include filter)
 
 Controls which pages are included during generation. This is usually used to simplify `llms.txt`.
 
@@ -338,6 +339,7 @@ pluginLlms({
 ### exclude
 
 - **Type**: `(context: { page: PageIndexInfo }) => boolean`
+- **Default**: `undefined` (no exclude filter)
 
 Controls which pages are excluded. This runs after `include`.
 

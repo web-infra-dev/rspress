@@ -8,7 +8,7 @@ The previous section introduced the basic plugin structure. This page explains t
 
 ### globalStyles
 
-- **Type**：`string`
+- **Type**: `string`
 
 Adds a global style file. Pass the absolute path of the style file:
 
@@ -41,7 +41,7 @@ For example, if you want to modify the theme color, you can do so by adding a gl
 
 ### globalUIComponents
 
-- **Type**：`(string | [string, object])[]`
+- **Type**: `(string | [string, object])[]`
 
 Adds global components. Pass an array where each item is the absolute path of a component:
 
@@ -90,7 +90,7 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 ### builderConfig
 
-- **Type**：`RsbuildConfig`
+- **Type**: `RsbuildConfig`
 
 Rspress uses [Rsbuild](https://github.com/web-infra-dev/rsbuild) as its build tool. Configure Rsbuild through `builderConfig`. For specific configuration options, see [Rsbuild](https://rsbuild.rs/config/).
 
@@ -123,7 +123,7 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 ### config
 
-- **Type**：`(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
+- **Type**: `(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
 
 The type of `ConfigUtils` is as follows:
 
@@ -180,7 +180,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### beforeBuild/afterBuild
 
-- **Type**：`(config: DocConfig, isProd: boolean) => void | Promise<void>`
+- **Type**: `(config: DocConfig, isProd: boolean) => void | Promise<void>`
 
 Runs operations before or after the docs are built. The first parameter is the resolved docs config, and the second parameter indicates whether the current build is production:
 
@@ -208,7 +208,7 @@ When `beforeBuild` runs, all plugins' `config` hooks have already been processed
 
 ### markdown
 
-- **Type**：`{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
+- **Type**: `{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
 
 Extends Markdown/MDX compilation. Use `markdown` to add custom remark/rehype plugins or MDX `globalComponents`:
 
@@ -309,7 +309,7 @@ export function docPluginDemo(): RspressPlugin {
 
 ### routeGenerated
 
-- **Type**：`(routeMeta: RouteMeta[]) => void | Promise<void>`
+- **Type**: `(routeMeta: RouteMeta[]) => void | Promise<void>`
 
 This hook receives all route metadata. Each route metadata item has the following structure:
 

@@ -8,8 +8,8 @@ description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 
 
 ## markdown.remarkPlugins
 
-- **类型**: `Array`
-- **默认值**: `[]`
+- **类型**：`Array`
+- **默认值**：`[]`
 
 用于增加一些自定义 remark 插件。比如：
 
@@ -33,8 +33,8 @@ export default defineConfig({
 
 ## markdown.rehypePlugins
 
-- **类型**: `Array`
-- **默认值**: `[]`
+- **类型**：`Array`
+- **默认值**：`[]`
 
 用于增加一些自定义的 rehype 插件。比如：
 
@@ -58,8 +58,8 @@ export default defineConfig({
 
 ## markdown.shiki
 
-- **类型**: `import('@shikijs/rehype').RehypeShikiOptions`
-- **默认值**:
+- **类型**：`import('@shikijs/rehype').RehypeShikiOptions`
+- **默认值**：
 
 ```ts
 const cssVariablesTheme = createCssVariablesTheme({
@@ -81,8 +81,8 @@ const shikiOptions = {
 
 ### markdown.shiki.transformers
 
-- **类型**: `import('shiki').ShikiTransformer[]`
-- **默认值**:
+- **类型**：`import('shiki').ShikiTransformer[]`
+- **默认值**：
 
 ```ts
 import {
@@ -134,7 +134,7 @@ console.log(message);
 
 ## markdown.link
 
-- **类型**:
+- **类型**：
 
 ```ts
 export type RemarkLinkOptions = {
@@ -145,14 +145,14 @@ export type RemarkLinkOptions = {
 };
 ```
 
-- **默认值**: `{ checkDeadLinks: true, checkAnchors: true, autoPrefix: true }`
+- **默认值**：`{ checkDeadLinks: true, checkAnchors: true, autoPrefix: true }`
 
 配置链接相关的配置。
 
 ### markdown.link.checkDeadLinks
 
-- **类型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
-- **默认值**: `true`
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`
 
 开启这个配置后，会基于约定式路由对文档中的链接进行检查，若出现无法访问的链接，构建会抛出错误并退出。
 
@@ -174,8 +174,8 @@ export default defineConfig({
 
 ### markdown.link.checkAnchors
 
-- **类型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
-- **默认值**: `true`（在 v2.1.0 之前是 `false`）
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`（在 v2.1.0 之前是 `false`）
 
 开启这个配置后，Rspress 会检查站内链接中的锚点是否存在于目标 Markdown 或 MDX 页面中。它会检查当前页面锚点、相对路径链接和绝对路径链接，但会跳过外部 URL 中的锚点。
 
@@ -199,8 +199,8 @@ export default defineConfig({
 
 ### markdown.link.autoPrefix
 
-- **类型**: `boolean`
-- **默认值**: `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 开启这个配置后，会基于约定式路由对文档中的链接自动增加关于 [国际化](/guide/basic/i18n) 和 [多版本](/guide/basic/multi-version) 前缀。
 
@@ -208,7 +208,7 @@ export default defineConfig({
 
 ## markdown.image
 
-- **类型**:
+- **类型**：
 
 ```ts
 export type RemarkImageOptions = {
@@ -223,14 +223,14 @@ export type RemarkImageOptions = {
 };
 ```
 
-- **默认值**: `{ checkDeadImages: true }`
+- **默认值**：`{ checkDeadImages: true }`
 
 配置图片校验和尺寸。
 
 ### markdown.image.addDimensions
 
-- **类型**: `boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
-- **默认值**: `false`
+- **类型**：`boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
+- **默认值**：`false`
 
 设置 `addDimensions: true`，Rspress 会为本地 Markdown 图片和 `src` 为字面量的 MDX `<img>` 标签添加原始 `width` 和 `height`，让浏览器在图片加载前预留空间。已指定 `width`、`height` 或使用展开属性的 MDX 标签保持不变。
 
@@ -261,8 +261,8 @@ Rspress 在编译时只读取识别尺寸所需的图片数据，同一次编译
 
 ### markdown.image.checkDeadImages
 
-- **类型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
-- **默认值**: `true`
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`
 
 开启该配置后，Rspress 会检查文档中的本地图片。如果图片引用了不存在的文件，构建会抛出错误并退出。
 
@@ -286,8 +286,8 @@ export default defineConfig({
 
 ## markdown.showLineNumbers
 
-- **类型**: `boolean`
-- **默认值**: `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 是否显示代码块的行号。
 
@@ -295,8 +295,8 @@ export default defineConfig({
 
 ## markdown.defaultWrapCode
 
-- **类型**: `boolean`
-- **默认值**: `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 是否对代码块中的长行启用换行。
 
@@ -304,14 +304,14 @@ export default defineConfig({
 
 ## markdown.defaultCodeOverflow
 
-- **类型**: `{ height?: number; behavior?: 'fold' | 'scroll' }`
-- **默认值**: `undefined`
+- **类型**：`{ height?: number; behavior?: 'fold' | 'scroll' }`
+- **默认值**：`undefined`
 
 默认情况下，Rspress 的代码块会完全展开显示，没有 overflow 行为。你可以通过 ` ```tsx fold ` 等 meta 属性控制单个代码块的 overflow 行为。此配置项可以为所有代码块设置全局默认的 overflow 行为，超过指定高度时自动应用。
 
 - `height`：高度阈值，单位为像素。未设置时不应用任何 overflow 行为。
 - `behavior`：超出高度时的处理方式。
-  - **默认值**: `'scroll'`
+  - **默认值**：`'scroll'`
   - `'scroll'`：固定高度，显示垂直滚动条。
   - `'fold'`：可折叠，显示展开/收起按钮。
 
@@ -332,8 +332,8 @@ export default defineConfig({
 
 ## markdown.crossCompilerCache
 
-- **类型**: `boolean`
-- **默认值**: `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 是否在 `rspress build` 时启用跨编译器缓存。启用后，Rspress 会在多个编译器（web 和 node）之间缓存 MDX 解析结果，从而加速生产环境构建，构建时间可减少约 10%。
 
@@ -351,8 +351,8 @@ export default defineConfig({
 
 ## markdown.globalComponents
 
-- **类型**: `string[]`
-- **默认值**: `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 注册全局组件，无需 import 语句，就可以在每个 MDX 文件中使用。比如：
 
@@ -375,8 +375,8 @@ export default defineConfig({
 
 ## markdown.extractDescription
 
-- **类型**: `boolean`
-- **默认值**: `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 是否自动从 Markdown 内容中提取描述。启用后，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为页面描述。如果在 [frontmatter](/api/config/config-frontmatter#description) 中指定了 `description`，则优先使用，跳过自动提取。
 
@@ -384,8 +384,8 @@ export default defineConfig({
 
 ## markdown.cjkFriendlyEmphasis
 
-- **类型**: `boolean`
-- **默认值**: `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 让粗体、斜体和删除线标记可以紧挨中日韩（CJK）字符，即使标记内侧有标点。
 

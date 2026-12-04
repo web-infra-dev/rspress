@@ -8,8 +8,8 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 ## root
 
-- **类型**： `string`
-- **默认值**： `docs`
+- **类型**：`string`
+- **默认值**：`docs`
 
 指定文档根目录。比如：
 
@@ -32,8 +32,8 @@ rspress build docs
 
 ## base
 
-- **类型**： `string`
-- **默认值**： `/`
+- **类型**：`string`
+- **默认值**：`/`
 
 部署基础路径。比如，如果你计划将你的站点部署到 `https://foo.github.io/bar/`，那么你应该将 `base` 设置为 `"/bar/"`：
 
@@ -49,8 +49,8 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点的可选部署 origin，例如 `https://foo.github.io`。
 
@@ -71,8 +71,8 @@ export default defineConfig({
 
 ## title
 
-- **类型**： `string`
-- **默认值**： `"Rspress"`
+- **类型**：`string`
+- **默认值**：`"Rspress"`
 
 站点标题。这个参数将被用作 HTML 页面的标题。例如：
 
@@ -86,8 +86,8 @@ export default defineConfig({
 
 ## description
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点描述。这将用作 HTML 页面的描述。例如：
 
@@ -101,8 +101,8 @@ export default defineConfig({
 
 ## icon
 
-- **类型**： `string | URL`
-- **默认值**： `""`
+- **类型**：`string | URL`
+- **默认值**：`""`
 
 站点图标。这个路径将用作 HTML 页面的图标路径。例如：
 
@@ -118,8 +118,8 @@ export default defineConfig({
 
 ## lang
 
-- **类型**： `string`
-- **默认值**： `"en"`
+- **类型**：`string`
+- **默认值**：`"en"`
 
 站点默认使用的语言。查看 [国际化](/guide/basic/i18n) 了解更多。
 
@@ -143,8 +143,8 @@ export default defineConfig({
 
 ## locales
 
-- **类型**： `Locale[]`
-- **默认值**： `undefined`
+- **类型**：`Locale[]`
+- **默认值**：`undefined`
 
 配置站点支持的语言，以及各语言的站点信息。
 
@@ -194,8 +194,8 @@ export default defineConfig({
 
 ## i18nSourcePath
 
-- **类型**： `string`
-- **默认值**： `path.join(cwd, 'i18n.json')`
+- **类型**：`string`
+- **默认值**：`path.join(cwd, 'i18n.json')`
 
 指定国际化文案数据源文件的路径。默认情况下，Rspress 从当前工作目录下的 `i18n.json` 读取。例如：
 
@@ -216,8 +216,8 @@ export default defineConfig({
 
 ## i18nSource
 
-- **类型**： `Record<string, Record<string, string>> | ((value: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>)`
-- **默认值**： `{}`
+- **类型**：`Record<string, Record<string, string>> | ((value: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>)`
+- **默认值**：`{}`
 
 你可以通过这个配置项来修改 Rspress 内置的国际化文案或扩展自定义组件的文案。当扩展文案时，通常配合 [useI18n](/ui/hooks/use-i18n.html) 一起使用。
 
@@ -280,8 +280,8 @@ export default defineConfig({
 
 ## logo \{#logo-1}
 
-- **类型**： `string | { dark: string; light: string; width?: number; height?: number }`
-- **默认值**： `""`
+- **类型**：`string | { dark: string; light: string; width?: number; height?: number }`
+- **默认值**：`""`
 
 站点 logo。这个路径将用作导航栏左上角的 logo。对象形式可选提供 `width` 和 `height`（单位为像素）作为两张图片的固有尺寸；请填写源图片的实际尺寸，以预留宽高比并减少布局偏移。例如：
 
@@ -312,8 +312,8 @@ export default defineConfig({
 
 ## logoHref
 
-- **类型**： `string`
-- **默认值**： `/${lang}/`
+- **类型**：`string`
+- **默认值**：`/${lang}/`
 
 自定义 logo 的链接。默认情况下点击 logo 会跳转到当前语言的首页。例如：
 
@@ -328,8 +328,8 @@ export default defineConfig({
 
 ## logoText
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点 logo 文字。这个文字将用作导航栏左上角的 logo 文字。例如：
 
@@ -343,8 +343,8 @@ export default defineConfig({
 
 ## outDir
 
-- **类型**： `string`
-- **默认值**： `doc_build`
+- **类型**：`string`
+- **默认值**：`doc_build`
 
 自定义构建站点的输出目录。比如:
 
@@ -358,8 +358,8 @@ export default defineConfig({
 
 ## themeDir
 
-- **类型**： `string`
-- **默认值**： `theme`
+- **类型**：`string`
+- **默认值**：`theme`
 
 指定自定义主题目录。默认情况下，Rspress 使用当前工作目录下的 `theme` 目录作为自定义主题目录。你可以通过 `themeDir` 来自定义它。例如：
 
@@ -378,10 +378,19 @@ export default defineConfig({
 
 ## head
 
-- **类型**： `string` | `[string, Record<string, string>]` | `(route) => string | [string, Record<string, string>] | undefined`
-- 也可以通过 [frontmatter](./config-frontmatter.mdx#head) 针对每个页面设置
+- **类型**：
 
-用于设置生产模式下页面 HTML 的 `<head>` 标签中呈现的附加元素。
+```ts
+(
+  | string
+  | [string, Record<string, string>]
+  | ((route: RouteMeta) => string | [string, Record<string, string>] | undefined)
+)[]
+```
+
+- **默认值**：`undefined`（不添加额外标签）
+
+用于设置生产模式下页面 HTML 的 `<head>` 标签中呈现的附加元素。也可以通过 [frontmatter](./config-frontmatter.mdx#head) 为单个页面追加标签。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -408,8 +417,8 @@ export default defineConfig({
 
 ## globalStyles
 
-- **类型**： `string`
-- **默认值**： `undefined`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 用于添加全局样式，配置为样式文件的路径。例如：
 
@@ -565,8 +574,8 @@ export default defineConfig({
 
 ## mediumZoom
 
-- **类型**： `boolean` | `{ selector?: string }`
-- **默认值**： `true`
+- **类型**：`boolean` | `{ selector?: string }`
+- **默认值**：`true`
 
 是否开启图片放大功能。默认开启，你可以通过设置 `mediumZoom` 为 `false` 来关闭。
 
@@ -592,12 +601,17 @@ export default defineConfig({
 - **类型**：
 
 ```ts
-type SearchOptions = {
-  searchHooks?: string;
-  versioned?: boolean;
-  codeBlocks?: boolean;
-};
+type SearchOptions =
+  | false
+  | {
+      mode?: 'local';
+      searchHooks?: string;
+      versioned?: boolean;
+      codeBlocks?: boolean;
+    };
 ```
+
+- **默认值**：`undefined`（使用内置搜索的默认设置）
 
 :::tip
 如果需要从搜索索引中排除某个页面，可以在该页面的 front matter 中设置 [`search: false`](/zh/api/config/config-frontmatter#search)。
@@ -605,8 +619,8 @@ type SearchOptions = {
 
 ### searchHooks
 
-- **类型**： `string`
-- **默认值**： `undefined`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 你可以通过 `searchHooks` 参数来增加搜索运行时钩子逻辑，比如：
 
@@ -625,8 +639,8 @@ export default defineConfig({
 
 ### versioned
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 配置 [`multiVersion`](/zh/guide/basic/multi-version) 后，默认会为每个版本创建独立的搜索索引，使搜索结果仅包含用户当前所选版本的页面。将 `versioned` 设为 `false` 可以关闭该行为，搜索结果将包含所有版本的文档。
 
@@ -642,8 +656,8 @@ export default defineConfig({
 
 ### codeBlocks
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 是否在搜索的索引中包含代码块的内容，这可以让用户搜索代码块。
 
@@ -659,8 +673,8 @@ export default defineConfig({
 
 ## globalUIComponents
 
-- **类型**： `(string | object)[]`
-- **默认值**： `[]`
+- **类型**：`(string | object)[]`
+- **默认值**：`[]`
 
 你可以通过 `globalUIComponents` 参数来增加全局 UI 组件，比如：
 
@@ -696,7 +710,8 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 ## multiVersion
 
-- **类型**： `{ default: string; versions: string[] }`
+- **类型**：`{ default?: string; versions: string[] }`
+- **默认值**：`undefined`（不开启多版本）
 
 你可以通过 `multiVersion` 参数来增加多版本文档支持，比如：
 
@@ -715,14 +730,15 @@ export default defineConfig({
 
 ## route
 
-- **类型**： `Object`
+- **类型**：`RouteOptions`
+- **默认值**：`undefined`（使用下文列出的路由默认设置）
 
 自定义路由配置。
 
 ### route.include
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 在路由中添加一些额外的文件。默认情况下，只有文档根目录中的文件才会包含在路由中。如果你想在路由中添加一些额外的文件，你可以使用这个选项。例如：
 
@@ -746,8 +762,8 @@ export default defineConfig({
 
 ### route.exclude
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 从路由中排除一些文件。例如：
 
@@ -765,8 +781,8 @@ export default defineConfig({
 
 ### route.excludeConvention
 
-- **类型**： `string[]`
-- **默认值**： `['**/_[^_]*']`
+- **类型**：`string[]`
+- **默认值**：`['**/_[^_]*']`
 
 为方便用户在 [docs 目录](/api/config/config-basic#root) 中使用组件，而设置的 [路由约定](../../guide/use-mdx/components.mdx)，默认排除以 `_` 开头的文件。
 
@@ -784,8 +800,8 @@ export default defineConfig({
 
 ### route.extensions
 
-- **类型**： `string[]`
-- **默认值**： `['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']`
+- **类型**：`string[]`
+- **默认值**：`['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']`
 
 将包含在路由中的文件的扩展名。默认情况下，Rspress 会在路由中包含所有 `'js'、'jsx'、'ts'、'tsx'、'md'、'mdx' 文件。如果你想自定义扩展名，你可以使用这个选项。例如：
 
@@ -801,8 +817,8 @@ export default defineConfig({
 
 ### route.cleanUrls
 
-- **类型**： `boolean`
-- **默认值**： `true`（在 v2.1.0 之前是 `false`）
+- **类型**：`boolean`
+- **默认值**：`true`（在 v2.1.0 之前是 `false`）
 
 开启后可以生成无 `.html` 后缀的链接，URL 可以更加简洁。设置为 `false` 可以保留 `.html` 后缀。
 
@@ -824,8 +840,8 @@ export default defineConfig({
 
 ### route.cleanUrlsRedirect
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 开启后，Rspress 会在客户端启动阶段以实际匹配到的路由为准，规范化浏览器地址栏中的
 非规范 URL。目标格式遵循 [`route.cleanUrls`](#routecleanurls)。
@@ -933,8 +949,8 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 启用针对 Rspress 默认 `Link` 组件的并发优化路由。它覆盖 Markdown 和 MDX 内容中的链接，也覆盖侧边栏项等默认主题导航链接。
 
@@ -954,8 +970,8 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 默认情况下，Rspress 的 `Link` 组件会在用户 hover 链接时，预请求对应内部路由的资源；在 touch 设备上也会触发同样的行为。这是一个性能优化手段。将该配置设置为 `false` 可禁用这一行为。
 
@@ -979,8 +995,8 @@ export default defineConfig({
 
 ## ssg
 
-- **类型**： `boolean | { experimentalWorker?: boolean; experimentalLoose?: boolean; }`
-- **默认值**： `true`
+- **类型**：`boolean | { experimentalWorker?: boolean; experimentalLoose?: boolean; }`
+- **默认值**：`true`
 
 是否在构建时将页面内容预渲染为 HTML。Rspress 默认开启 SSG。
 
@@ -1015,15 +1031,15 @@ export default defineConfig({
 
 ### experimentalWorker
 
-- **类型**： `boolean`
-- **默认值**： `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 开启后可以使用 Worker 来加速 SSG 过程并降低内存占用，适合大型文档站点，底层基于 [tinypool](https://github.com/tinylibs/tinypool)。
 
 ### experimentalExcludeRoutePaths
 
-- **类型**： `(string | RegExp)[]`
-- **默认值**： `[]`
+- **类型**：`(string | RegExp)[]`
+- **默认值**：`[]`
 
 开启后一部分页面将不进行 SSG 渲染，直接使用 CSR 下的 html，适合用于大型文档站点绕过一小部分页面的 SSG 错误，不建议主动开启。
 
@@ -1031,8 +1047,8 @@ export default defineConfig({
 
 ## replaceRules
 
-- **类型**： `{ search: string | RegExp; replace: string; }[]`
-- **默认值**： `[]`
+- **类型**：`{ search: string | RegExp; replace: string; }[]`
+- **默认值**：`[]`
 
 你可以通过 `replaceRules` 来对整个站点设置文本替换规则，规则会作用于包括 `_meta.json` 文件、frontmatter 配置以及文档内容和标题等所有内容。
 
@@ -1049,14 +1065,15 @@ export default {
 
 ## languageParity
 
-- **类型**： `Object`
+- **类型**：`{ enabled?: boolean; include?: string[]; exclude?: string[] }`
+- **默认值**：`undefined`（不开启语言一致性检查）
 
 对文档根目录的 md 和 mdx 文件进行扫描，检测是否存在某些语言版本缺失的情况，保证语言一致性。
 
 ### languageParity.enabled
 
-- **类型**： `boolean`
-- **默认值**： `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 是否启用语言一致性检查。
 
@@ -1072,8 +1089,8 @@ export default defineConfig({
 
 ### languageParity.include
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 需要检查的文件夹，默认为文档根目录下所有文件。填写路径时，相对于文档各语言目录。例如：
 
@@ -1090,8 +1107,8 @@ export default defineConfig({
 
 ### languageParity.exclude
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 从文档目录排除一些文件夹和文件，不进行检查。
 

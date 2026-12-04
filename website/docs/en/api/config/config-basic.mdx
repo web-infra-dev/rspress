@@ -378,10 +378,19 @@ For more details on custom themes, see [Custom Theme](/guide/basic/custom-theme)
 
 ## head
 
-- **Type**: `string` | `[string, Record<string, string>]` | `(route) => string | [string, Record<string, string>] | undefined`
-- Can be appended per page via [frontmatter](./config-frontmatter.mdx#head)
+- **Type**:
 
-Adds extra elements to the page's HTML `<head>` in production builds.
+```ts
+(
+  | string
+  | [string, Record<string, string>]
+  | ((route: RouteMeta) => string | [string, Record<string, string>] | undefined)
+)[]
+```
+
+- **Default**: `undefined` (no extra tags)
+
+Adds extra elements to the page's HTML `<head>` in production builds. Use [frontmatter](./config-frontmatter.mdx#head) to append tags for an individual page.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -408,8 +417,8 @@ export default defineConfig({
 
 ## globalStyles
 
-- **Type:** `string`
-- **Default:** `undefined`
+- **Type**: `string`
+- **Default**: `undefined`
 
 Adds global styles from a style file path. For example:
 
@@ -592,12 +601,17 @@ export default defineConfig({
 - **Type**:
 
 ```ts
-type SearchOptions = {
-  searchHooks?: string;
-  versioned?: boolean;
-  codeBlocks?: boolean;
-};
+type SearchOptions =
+  | false
+  | {
+      mode?: 'local';
+      searchHooks?: string;
+      versioned?: boolean;
+      codeBlocks?: boolean;
+    };
 ```
+
+- **Default**: `undefined` (uses the built-in search settings)
 
 :::tip
 To exclude an individual page from the search index, set [`search: false`](/api/config/config-frontmatter#search) in its frontmatter.
@@ -696,7 +710,8 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 ## multiVersion
 
-- **Type**: `{ default: string; versions: string[] }`
+- **Type**: `{ default?: string; versions: string[] }`
+- **Default**: `undefined` (no versioning)
 
 Enable multi-version support with `multiVersion`. For example:
 
@@ -715,7 +730,8 @@ The `default` parameter is the default version, and the `versions` parameter is 
 
 ## route
 
-- **Type**: `Object`
+- **Type**: `RouteOptions`
+- **Default**: `undefined` (uses the route defaults listed below)
 
 Custom route config.
 
@@ -1055,7 +1071,8 @@ export default {
 
 ## languageParity
 
-- **Type**: `Object`
+- **Type**: `{ enabled?: boolean; include?: string[]; exclude?: string[] }`
+- **Default**: `undefined` (language parity checks are disabled)
 
 Scans `md` and `mdx` files in the docs root to detect missing language versions and protect language parity.
 

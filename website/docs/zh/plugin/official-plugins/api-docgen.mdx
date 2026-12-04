@@ -66,8 +66,11 @@ export default defineConfig({
 这个插件接受一个对象参数，类型如下:
 
 ```ts
+type Entries = Record<string, string>;
+type ToolEntries = Record<'react-docgen-typescript' | 'documentation', Entries>;
+
 interface Options {
-  entries?: Record<string, string>;
+  entries?: Entries | ToolEntries;
   apiParseTool?: 'react-docgen-typescript' | 'documentation';
   appDir?: string;
   parseToolOptions?: ParseToolOptions;
@@ -76,18 +79,27 @@ interface Options {
 
 ### appDir
 
-`appDir`用来配置插件解析文件的基准目录，默认为 `process.cwd()`
+- **类型**：`string`
+- **默认值**：`process.cwd()`
+
+设置解析文件时使用的基准目录。
 
 ### entries
 
-`entries` 用来配置解析文件的基本信息：
+- **类型**：`Entries | ToolEntries`
+- **默认值**：`{}`
+
+配置要解析的文件。可以直接传入 `Entries` 映射，也可以通过 `ToolEntries` 为每种解析器分别提供映射。
 
 - key 为标识符，作为 API 组件的 `moduleName`属性
 - value 为解析文件的相对路径
 
 ### apiParseTool
 
-`apiParseTool` 用来选择解析工具，默认为`react-docgen-typescript`：
+- **类型**：`'react-docgen-typescript' | 'documentation'`
+- **默认值**：`'react-docgen-typescript'`
+
+选择解析工具：
 
 - `react-docgen-typescript`针对于组件库场景，仅会解析 props 生成表格。
 
@@ -186,7 +198,7 @@ Returns **[string][1]** The greeting message.
 
 ### parseToolOptions
 
-`parseToolOptions` 用来传入对应解析器的参数，其类型如下：
+- **类型**：
 
 ```ts
 type ParseToolOptions = {
@@ -197,6 +209,10 @@ type ParseToolOptions = {
   documentation?: DocumentationArgs;
 };
 ```
+
+- **默认值**：`{}`
+
+向所选解析器传递配置。
 
 请参考 [ParserOptions](https://github.com/styleguidist/react-docgen-typescript/blob/b7ea0a235efb7c78a1158ca12d864de2bc2ee30e/src/parser.ts#L84-L95) 和 [DocumentationArgs](https://github.com/documentationjs/documentation/blob/master/docs/NODE_API.md#parameters-1) 了解可用选项。
 

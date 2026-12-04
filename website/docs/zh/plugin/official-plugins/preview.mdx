@@ -239,7 +239,7 @@ interface PreviewOptions {
 interface IframeOptions {
   devPort?: number;
   builderConfig?: RsbuildConfig;
-  customEntry?: (meta: CustomEntry) => string;;
+  customEntry?: (meta: CustomEntry) => string;
 }
 ```
 
@@ -272,6 +272,9 @@ interface IframeOptions {
 
 ### iframeOptions
 
+- **类型**：`IframeOptions`
+- **默认值**：`{}`
+
 该插件会启动一个独立的 Rsbuild 实例用于 iframe 模式的开发服务器和构建，编译流程与 Rspress 文档完全隔离。
 
 #### iframeOptions.devPort
@@ -282,6 +285,9 @@ interface IframeOptions {
 配置 iframe 预览的开发服务器端口。如果指定端口已被占用，插件会自动尝试下一个端口，最多尝试 20 次。
 
 #### iframeOptions.builderConfig
+
+- **类型**：`RsbuildConfig`
+- **默认值**：`{}`
 
 配置 iframe 的 Rsbuild 构建选项，例如添加全局样式或脚本。
 
@@ -308,6 +314,9 @@ export default defineConfig({
 ```
 
 #### iframeOptions.customEntry
+
+- **类型**：`(meta: CustomEntry) => string`
+- **默认值**：`undefined`（使用内置入口）
 
 配置自定义入口以支持其他框架（如 Vue）。
 

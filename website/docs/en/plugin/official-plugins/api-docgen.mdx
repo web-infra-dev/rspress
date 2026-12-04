@@ -66,8 +66,11 @@ You can override these texts with the [user configuration `i18nSource`](../../ap
 The plugin accepts an object with the following type:
 
 ```ts
+type Entries = Record<string, string>;
+type ToolEntries = Record<'react-docgen-typescript' | 'documentation', Entries>;
+
 interface Options {
-  entries?: Record<string, string>;
+  entries?: Entries | ToolEntries;
   apiParseTool?: 'react-docgen-typescript' | 'documentation';
   appDir?: string;
   parseToolOptions?: ParseToolOptions;
@@ -76,18 +79,27 @@ interface Options {
 
 ### appDir
 
-`appDir` configures the base directory for parsing. The default is `process.cwd()`.
+- **Type**: `string`
+- **Default**: `process.cwd()`
+
+Sets the base directory for parsing.
 
 ### entries
 
-`entries` configures the files to parse.
+- **Type**: `Entries | ToolEntries`
+- **Default**: `{}`
+
+Lists the files to parse. Pass an `Entries` map directly, or use `ToolEntries` to provide a separate map for each parser.
 
 - The key is an identifier used as the `moduleName` attribute of the `API` component.
 - The value is the relative path to the file being parsed.
 
 ### apiParseTool
 
-`apiParseTool` selects the parser. The default is `react-docgen-typescript`:
+- **Type**: `'react-docgen-typescript' | 'documentation'`
+- **Default**: `'react-docgen-typescript'`
+
+Selects the parser:
 
 - `react-docgen-typescript` is used for component library scenarios. It parses props to generate tables.
 
@@ -186,7 +198,7 @@ Returns **[string][1]** The greeting message.
 
 ### parseToolOptions
 
-`parseToolOptions` passes options to the selected parser. Its type is:
+- **Type**:
 
 ```ts
 type ParseToolOptions = {
@@ -197,6 +209,10 @@ type ParseToolOptions = {
   documentation?: DocumentationArgs;
 };
 ```
+
+- **Default**: `{}`
+
+Passes options to the selected parser.
 
 See [ParserOptions](https://github.com/styleguidist/react-docgen-typescript/blob/b7ea0a235efb7c78a1158ca12d864de2bc2ee30e/src/parser.ts#L84-L95) and [DocumentationArgs](https://github.com/documentationjs/documentation/blob/master/docs/NODE_API.md#parameters-1) for available options.
 

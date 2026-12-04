@@ -8,7 +8,8 @@ Rspress 使用 [Rsbuild](https://rsbuild.rs/zh/) 构建文档站点。你可以�
 
 ## builderConfig
 
-- **类型**: `RsbuildConfig`
+- **类型**：`RsbuildConfig`
+- **默认值**：`undefined`（使用 Rspress 内置的 Rsbuild 配置）
 
 用于自定义 Rsbuild 的配置项，完整配置项请查看 [Rsbuild - 配置](https://rsbuild.rs/zh/config/)。
 
@@ -50,7 +51,8 @@ export default defineConfig({
 
 ## builderConfig.plugins
 
-- **类型**: `RsbuildPlugin[]`
+- **类型**：`RsbuildPlugin[]`
+- **默认值**：`undefined`（不添加额外插件）
 
 用于注册 [Rsbuild 插件](https://rsbuild.rs/zh/plugins/list/)。
 

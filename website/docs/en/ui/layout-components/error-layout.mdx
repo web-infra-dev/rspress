@@ -47,21 +47,21 @@ Rspress passes the following props to `ErrorLayout`:
 
 ### error
 
-- **Type:** `unknown`
+- **Type**: `unknown`
 - **Required:** Yes
 
 The error caught while loading or rendering the page. Narrow its type before accessing properties such as `message` or `stack`.
 
 ### lang
 
-- **Type:** `string`
+- **Type**: `string`
 - **Required:** Yes
 
 The current language code, resolved from the URL and site configuration. Use it to render localized error messages.
 
 ### homeHref
 
-- **Type:** `string`
+- **Type**: `string`
 - **Required:** Yes
 
 The homepage URL, including the site's base path and the current language and version prefixes when applicable. Use this value for the home link instead of hardcoding `/`.
