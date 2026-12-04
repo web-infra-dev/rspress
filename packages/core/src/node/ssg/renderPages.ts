@@ -13,11 +13,9 @@ import {
   createAlternateLinksByRoute,
   type AlternateLinksByRoute,
 } from './alternateLinks';
+import type { LlmsDiscoveryOptions } from './headTags';
 import { routePath2HtmlFileName } from './htmlFile';
-import {
-  type LlmsDiscoveryOptions,
-  renderHtmlTemplate,
-} from './renderHtmlTemplate';
+import { renderHtmlTemplate } from './renderHtmlTemplate';
 import { renderPage } from './renderPage';
 import {
   getNumberOfThreads,

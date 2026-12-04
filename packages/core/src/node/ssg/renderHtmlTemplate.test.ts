@@ -1,6 +1,11 @@
 import type { RouteMeta } from '@rspress/shared';
 import { describe, expect, it } from '@rstest/core';
-import { APP_HTML_MARKER, HEAD_MARKER, META_GENERATOR } from '../constants';
+import {
+  APP_HTML_MARKER,
+  HEAD_MARKER,
+  META_GENERATOR,
+  RSPRESS_VERSION,
+} from '../constants';
 import { renderHtmlTemplate } from './renderHtmlTemplate';
 
 const route: RouteMeta = {
@@ -14,6 +19,41 @@ const route: RouteMeta = {
 };
 
 describe('renderHtmlTemplate', () => {
+  it('preserves the insertion order of built-in and configured head tags', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${META_GENERATOR}${HEAD_MARKER}</head>`,
+      [
+        currentRoute => [
+          'meta',
+          { name: 'test', content: currentRoute.routePath },
+        ],
+      ],
+      route,
+      '',
+      [{ href: '/zh/guide/', hrefLang: 'zh' }],
+      {
+        assetPrefix: '/',
+        isModule: true,
+        crossOriginLoading: false,
+        assets: { '/guide/': ['static/guide.js'] },
+      },
+      { defaultLang: '', defaultVersion: '' },
+    );
+
+    expect(html).toBe(
+      [
+        '<head>',
+        `<meta name="generator" content="Rspress v${RSPRESS_VERSION}">`,
+        '<link rel="modulepreload" href="/static/guide.js">',
+        '<meta name="test" content="/guide/">',
+        '<link rel="alternate" hreflang="zh" href="/zh/guide/">',
+        '<link rel="alternate" type="text/markdown" href="/guide/index.md" data-rspress-llms>',
+        '<link rel="describedby" href="/llms.txt" data-rspress-llms>',
+        '</head>',
+      ].join(''),
+    );
+  });
+
   it('links to the generated Markdown and locale-specific index', async () => {
     const html = await renderHtmlTemplate(
       `<head>${HEAD_MARKER}</head>`,

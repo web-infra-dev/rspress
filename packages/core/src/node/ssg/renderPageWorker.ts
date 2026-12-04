@@ -6,8 +6,8 @@ import pMap from 'p-map';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
 import { createError } from '../utils';
 import type { AlternateLinksByRoute } from './alternateLinks';
+import type { LlmsDiscoveryOptions } from './headTags';
 import { resolveHtmlFilePath } from './htmlFile';
-import type { LlmsDiscoveryOptions } from './renderHtmlTemplate';
 import { renderPage } from './renderPage';
 
 interface WorkerDataParams {

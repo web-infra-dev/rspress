@@ -11,10 +11,8 @@ import picocolors from 'picocolors';
 import { hintSSGFailed } from '../logger/hint';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
 import type { AlternateLink } from './alternateLinks';
-import {
-  type LlmsDiscoveryOptions,
-  renderHtmlTemplate,
-} from './renderHtmlTemplate';
+import type { LlmsDiscoveryOptions } from './headTags';
+import { renderHtmlTemplate } from './renderHtmlTemplate';
 
 interface SSRBundleExports {
   render: (pagePath: string, head: Unhead) => Promise<{ appHtml: string }>;
