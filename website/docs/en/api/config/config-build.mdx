@@ -9,6 +9,7 @@ Rspress uses [Rsbuild](https://rsbuild.rs/) to build your documentation site. Us
 ## builderConfig
 
 - **Type**: `RsbuildConfig`
+- **Default**: `undefined` (uses Rspress's built-in Rsbuild config)
 
 Customizes the Rsbuild configuration. For details, see [Rsbuild - Config](https://rsbuild.rs/config/).
 
@@ -51,6 +52,7 @@ To modify the output directory, use [outDir](/api/config/config-basic#outdir).
 ## builderConfig.plugins
 
 - **Type**: `RsbuildPlugin[]`
+- **Default**: `undefined` (no additional plugins)
 
 To register [Rsbuild plugins](https://rsbuild.rs/plugins/list/).
 

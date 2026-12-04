@@ -239,14 +239,14 @@ interface PreviewOptions {
 interface IframeOptions {
   devPort?: number;
   builderConfig?: RsbuildConfig;
-  customEntry?: (meta: CustomEntry) => string;;
+  customEntry?: (meta: CustomEntry) => string;
 }
 ```
 
 ### defaultRenderMode
 
-- **Type:** `'pure' | 'preview'`
-- **Default:** `'pure'`
+- **Type**: `'pure' | 'preview'`
+- **Default**: `'pure'`
 
 Configures the default rendering behavior for code blocks that don't explicitly declare `pure` or `preview`.
 
@@ -260,8 +260,8 @@ It is not recommended to modify the default value, as it may affect the combined
 
 ### defaultPreviewMode
 
-- **Type:** `'internal' | 'iframe-follow' | 'iframe-fixed'`
-- **Default:** `'internal'`
+- **Type**: `'internal' | 'iframe-follow' | 'iframe-fixed'`
+- **Default**: `'internal'`
 
 Configures the default [preview mode](#preview-mode) for ` ```tsx preview`.
 
@@ -272,16 +272,22 @@ Configures the default [preview mode](#preview-mode) for ` ```tsx preview`.
 
 ### iframeOptions
 
+- **Type**: `IframeOptions`
+- **Default**: `{}`
+
 This plugin starts a separate Rsbuild instance for the iframe mode's dev server and build process, completely isolated from the Rspress documentation compilation.
 
 #### iframeOptions.devPort
 
-- **Type:** `number`
-- **Default:** `7890`
+- **Type**: `number`
+- **Default**: `7890`
 
 Configures the dev server port for iframe preview. If the specified port is already occupied, the plugin will automatically try the next port, up to 20 attempts.
 
 #### iframeOptions.builderConfig
+
+- **Type**: `RsbuildConfig`
+- **Default**: `{}`
 
 Configures Rsbuild build options for the iframe, such as adding global styles or scripts.
 
@@ -308,6 +314,9 @@ export default defineConfig({
 ```
 
 #### iframeOptions.customEntry
+
+- **Type**: `(meta: CustomEntry) => string`
+- **Default**: `undefined` (uses the built-in entry)
 
 Configures a custom entry to support other frameworks like Vue.
 
@@ -348,15 +357,15 @@ export default defineConfig({
 
 ### previewLanguages
 
-- **Type:** `string[]`
-- **Default:** `['jsx', 'tsx']`
+- **Type**: `string[]`
+- **Default**: `['jsx', 'tsx']`
 
 Configures the code languages that support preview. To support other formats like JSON or YAML, use this in conjunction with `previewCodeTransform`.
 
 ### previewCodeTransform
 
-- **Type:** `(codeInfo: { language: string; code: string }) => string`
-- **Default:** `({ code }) => code`
+- **Type**: `(codeInfo: { language: string; code: string }) => string`
+- **Default**: `({ code }) => code`
 
 Performs custom transformation on code before preview.
 

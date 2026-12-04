@@ -218,6 +218,9 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 
 ### monacoLoader
 
+- **类型**：`Parameters<typeof loader.config>[0]`
+- **默认值**：`{}`
+
 配置 monaco-loader 相关行为。默认从 [cdnjs.com](https://cdnjs.com/libraries/monaco-editor) 加载。
 
 你可以修改为其他 CDN 提供的 URL，例如 unpkg、jsdelivr 等。
@@ -226,7 +229,8 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 
 ### monacoOptions
 
-- **类型**：[IStandaloneEditorConstructionOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **类型**：[`IStandaloneEditorConstructionOptions`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **默认值**：`{}`
 
 配置 Monaco Editor 的选项。
 
@@ -237,6 +241,7 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 ### include
 
 - **类型**：`Array<string | [string, string]>`
+- **默认值**：`undefined`
 
 默认情况下，该插件会自动扫描所有 demo 中的 import 语句；demo 中没有使用到的依赖，在 Playground 中也无法使用。如果希望将其他依赖加入到 Playground 中，可以使用 `include` 参数：
 
@@ -254,6 +259,7 @@ pluginPlayground({
 ### render
 
 - **类型**：`string`
+- **默认值**：`''`（使用内置渲染器）
 
 你可以自定义 render 文件，用于渲染 Playground。请注意，文件名必须为 `Playground.(jsx?|tsx?)`。
 

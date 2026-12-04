@@ -182,8 +182,8 @@ interface PlaygroundOptions {
 
 ### defaultRenderMode
 
-- **Type:** `'pure' | 'playground'`
-- **Default:** `'pure'`
+- **Type**: `'pure' | 'playground'`
+- **Default**: `'pure'`
 
 Configures the default rendering behavior for code blocks that don't explicitly declare `pure` or `playground`.
 
@@ -197,26 +197,29 @@ It is not recommended to modify the default value, as it may affect the combined
 
 ### defaultDirection
 
-- **Type:** `'horizontal' | 'vertical'`
-- **Default:** `'horizontal'`
+- **Type**: `'horizontal' | 'vertical'`
+- **Default**: `'horizontal'`
 
 Configures the default [layout direction](#direction) of the editor and preview area.
 
 ### editorPosition
 
-- **Type:** `'left' | 'right'`
-- **Default:** `'left'`
+- **Type**: `'left' | 'right'`
+- **Default**: `'left'`
 
 Configures the position of the editor in horizontal layout (left/right).
 
 ### babelUrl
 
-- **Type:** `string`
-- **Default:** `'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js'`
+- **Type**: `string`
+- **Default**: `'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js'`
 
 Playground uses `@babel/standalone` to compile demo code. You can modify it to a URL provided by other CDNs, such as unpkg, jsdelivr, etc.
 
 ### monacoLoader
+
+- **Type**: `Parameters<typeof loader.config>[0]`
+- **Default**: `{}`
 
 Configures monaco-loader behaviors. Loaded from [cdnjs.com](https://cdnjs.com/libraries/monaco-editor) by default.
 
@@ -226,7 +229,8 @@ The full documentation can be found at [suren-atoyan/monaco-loader](https://gith
 
 ### monacoOptions
 
-- **Type:** [IStandaloneEditorConstructionOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **Type**: [`IStandaloneEditorConstructionOptions`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **Default**: `{}`
 
 Configures Monaco Editor options.
 
@@ -236,7 +240,8 @@ Configures Monaco Editor options.
 
 ### include
 
-- **Type:** `Array<string | [string, string]>`
+- **Type**: `Array<string | [string, string]>`
+- **Default**: `undefined`
 
 By default, this plugin will automatically scan all import statements in demos; packages not used in demos cannot be used in the Playground. If you want to add other packages to the Playground, you can use the `include` parameter:
 
@@ -253,7 +258,8 @@ pluginPlayground({
 
 ### render
 
-- **Type:** `string`
+- **Type**: `string`
+- **Default**: `''` (uses the built-in renderer)
 
 You can customize the render file for rendering Playground. Please note that the file name must be `Playground.(jsx?|tsx?)`.
 
