@@ -235,7 +235,7 @@ export default () => {
 
 ## 新增更多文件名或后缀对应的图标 \{#add-icons-for-more-filenames-or-extensions}
 
-如果 Rspress 没有为某个文件名或后缀提供专用图标，可以在 `theme/index.tsx` 中导出 `codeBlockIcons` 来添加。例如，`justfile` 匹配使用 `filename="justfile"` 的代码块，`.zig` 则匹配文件名以 `.zig` 结尾的代码块，如 `main.zig`。
+使用 [`filename`](/zh/guide/use-mdx/code-blocks#filename) 时，如果 Rspress 没有为某个文件名或后缀提供专用图标，可以在 `theme/index.tsx` 中导出 `codeBlockIcons` 来添加。例如，`justfile` 匹配使用 `filename="justfile"` 的代码块，`.zig` 则匹配文件名以 `.zig` 结尾的代码块，如 `main.zig`。
 
 ```tsx filename="theme/index.tsx"
 import IconJust from './assets/just.svg';

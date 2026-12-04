@@ -235,7 +235,7 @@ export default () => {
 
 ## Add icons for more filenames or extensions
 
-If Rspress does not have a dedicated icon for a filename or extension, export `codeBlockIcons` from `theme/index.tsx` to add one. For example, `justfile` matches a code block with `filename="justfile"`, while `.zig` matches any filename ending in `.zig`, such as `main.zig`.
+When using [`filename`](/guide/use-mdx/code-blocks#filename), you can add icons for filenames or extensions that do not have a dedicated icon by exporting `codeBlockIcons` from `theme/index.tsx`. For example, `justfile` matches a code block with `filename="justfile"`, while `.zig` matches any filename ending in `.zig`, such as `main.zig`.
 
 ```tsx filename="theme/index.tsx"
 import IconJust from './assets/just.svg';
