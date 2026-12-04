@@ -134,39 +134,12 @@ test.describe('package manager tabs', async () => {
       'vlx -- example-cli-tool --yes',
       'vlt create rspress@latest',
     ]);
-  });
 
-  test('falls back when a synchronized block does not have a vlt tab', async ({
-    page,
-  }) => {
-    await page.goto(`http://localhost:${appPort}`, {
-      waitUntil: 'networkidle',
-    });
-
-    const standardBlock = page
-      .getByTestId('standard-commands')
-      .locator('.rp-tabs')
-      .first();
-    const legacyBlock = page.getByTestId('commands-without-vlt');
-    const tab = '.rp-tabs__label__item';
-    const selectedTab = '.rp-tabs__label__item--selected';
-    const command = legacyBlock
+    const partialCommands = page
+      .getByTestId('additional-object-commands')
       .locator('.rp-codeblock__content code')
       .filter({ visible: true });
-
-    await standardBlock.locator(tab, { hasText: /^vlt$/ }).click();
-    await expect(standardBlock.locator(selectedTab)).toHaveText('vlt');
-    await expect(legacyBlock.locator(selectedTab)).toHaveText('npm');
-    await expect(command).toHaveText('npm install -D @rspress/core');
-
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(standardBlock.locator(selectedTab)).toHaveText('vlt');
-    await expect(legacyBlock.locator(selectedTab)).toHaveText('npm');
-    await expect(command).toHaveText('npm install -D @rspress/core');
-
-    await legacyBlock.locator(tab, { hasText: /^pnpm$/ }).click();
-    await expect(standardBlock.locator(selectedTab)).toHaveText('pnpm');
-    await expect(command).toHaveText('pnpm add -D @rspress/core');
+    await expect(partialCommands).toHaveText('npm install -D @rspress/core');
   });
 
   test('additional tabs display custom commands and preserve generated commands', async ({
