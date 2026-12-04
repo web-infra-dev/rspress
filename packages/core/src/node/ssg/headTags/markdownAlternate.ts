@@ -1,10 +1,10 @@
 import { getSsgMdAssetUrl, routePathToMdFilename } from '../../../ssgMdPaths';
+import type { HtmlRenderContext } from '../htmlRenderContext';
 import { escapeHtmlAttribute } from './attributes';
 
 export function renderMarkdownAlternateLink(
   routePath: string,
-  base?: string,
-  siteOrigin?: string,
+  { base, siteOrigin }: HtmlRenderContext,
 ): string {
   const href = getSsgMdAssetUrl(
     routePathToMdFilename(routePath),

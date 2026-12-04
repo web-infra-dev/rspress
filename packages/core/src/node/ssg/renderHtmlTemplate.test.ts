@@ -37,7 +37,7 @@ describe('renderHtmlTemplate', () => {
         crossOriginLoading: false,
         assets: { '/guide/': ['static/guide.js'] },
       },
-      { defaultLang: '', defaultVersion: '' },
+      { defaultLang: '', defaultVersion: '', enableSsgMd: true },
     );
 
     expect(html).toBe(
@@ -67,11 +67,34 @@ describe('renderHtmlTemplate', () => {
         siteOrigin: 'https://example.com',
         defaultLang: 'en',
         defaultVersion: 'v2',
+        enableSsgMd: true,
       },
     );
 
     expect(html).toBe(
       '<head><link rel="alternate" type="text/markdown" href="https://example.com/v1/v1/zh/%E6%96%87%E6%A1%A3%20%26%20FAQ/index.md"><link rel="describedby" href="https://example.com/v1/v1/zh/llms.txt"></head>',
+    );
+  });
+
+  it('does not emit SSG-MD links just because site context is available', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${HEAD_MARKER}</head>`,
+      [],
+      route,
+      '',
+      [{ href: '/zh/guide/', hrefLang: 'zh' }],
+      undefined,
+      {
+        base: '/docs/',
+        siteOrigin: 'https://example.com',
+        defaultLang: 'en',
+        defaultVersion: '',
+        enableSsgMd: false,
+      },
+    );
+
+    expect(html).toBe(
+      '<head><link rel="alternate" hreflang="zh" href="/zh/guide/"></head>',
     );
   });
 

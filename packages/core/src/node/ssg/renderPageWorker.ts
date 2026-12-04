@@ -6,8 +6,8 @@ import pMap from 'p-map';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
 import { createError } from '../utils';
 import type { AlternateLinksByRoute } from './alternateLinks';
-import type { LlmsDiscoveryOptions } from './headTags';
 import { resolveHtmlFilePath } from './htmlFile';
+import type { HtmlRenderContext } from './htmlRenderContext';
 import { renderPage } from './renderPage';
 
 interface WorkerDataParams {
@@ -17,7 +17,7 @@ interface WorkerDataParams {
   alternateLinksByRoute: AlternateLinksByRoute;
   distPath?: string;
   routeChunkAssets?: RouteChunkAssetsManifest;
-  llmsDiscovery?: LlmsDiscoveryOptions;
+  context: HtmlRenderContext;
 }
 
 interface WorkerTask {
@@ -36,7 +36,7 @@ const {
   alternateLinksByRoute,
   distPath,
   routeChunkAssets,
-  llmsDiscovery,
+  context,
 } = params;
 
 async function writeHtmlFile(routePath: string, html: string) {
@@ -63,7 +63,7 @@ const exportWorkerGlueFn = async ({
           ssrBundlePath,
           alternateLinksByRoute[route.routePath] ?? [],
           routeChunkAssets,
-          llmsDiscovery,
+          context,
         );
         await writeHtmlFile(route.routePath, html);
       },
@@ -82,7 +82,7 @@ const exportWorkerGlueFn = async ({
         ssrBundlePath,
         alternateLinksByRoute[route.routePath] ?? [],
         routeChunkAssets,
-        llmsDiscovery,
+        context,
       );
       return html;
     },

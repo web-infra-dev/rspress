@@ -3,11 +3,8 @@ import { APP_HTML_MARKER, HEAD_MARKER, META_GENERATOR } from '../constants';
 import { renderLocalePage } from '../localeRedirect';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
 import type { AlternateLink } from './alternateLinks';
-import {
-  type LlmsDiscoveryOptions,
-  renderGeneratorMeta,
-  renderHeadTags,
-} from './headTags';
+import { renderGeneratorMeta, renderHeadTags } from './headTags';
+import type { HtmlRenderContext } from './htmlRenderContext';
 
 export async function renderHtmlTemplate(
   htmlTemplate: string,
@@ -16,14 +13,14 @@ export async function renderHtmlTemplate(
   appHtml: string = '',
   alternateLinks: AlternateLink[] = [],
   routeChunkAssets?: RouteChunkAssetsManifest,
-  llmsDiscovery?: LlmsDiscoveryOptions,
+  context?: HtmlRenderContext,
 ) {
   const headHtml = renderHeadTags({
     head,
     route,
     alternateLinks,
     routeChunkAssets,
-    llmsDiscovery,
+    context,
   });
 
   return (
