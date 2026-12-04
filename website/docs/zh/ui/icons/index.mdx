@@ -30,17 +30,6 @@ export { IconGithub, IconCodeTypeScript } from './my-icons';
 export * from '@rspress/core/theme-original';
 ```
 
-如需为代码块新增更多文件名或后缀对应的图标，可在 `theme/index.tsx` 中导出 `codeBlockIcons`：
-
-```tsx filename="theme/index.tsx"
-import IconZig from './assets/zig.svg';
-
-export * from '@rspress/core/theme-original';
-export const codeBlockIcons = {
-  '.zig': IconZig,
-};
-```
-
 所有 Rspress 使用到的图标如下：
 
 <SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/core/src/theme/icons.ts" />
@@ -241,5 +230,18 @@ export default () => {
       ))}
     </div>
   );
+};
+```
+
+## 自定义代码块文件图标 \{#customize-code-block-file-icons}
+
+与重导出单个图标不同，`codeBlockIcons` 为使用 `filename` 的代码块提供文件名或后缀到图标的映射。在 `theme/index.tsx` 中导出它即可新增或覆盖映射，未匹配的文件名仍使用内置图标。
+
+```tsx filename="theme/index.tsx"
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+export const codeBlockIcons = {
+  '.zig': IconZig,
 };
 ```

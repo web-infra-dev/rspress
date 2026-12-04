@@ -30,17 +30,6 @@ export { IconGithub, IconCodeTypeScript } from './my-icons';
 export * from '@rspress/core/theme-original';
 ```
 
-To add icons for additional code block filenames or extensions, export `codeBlockIcons` from `theme/index.tsx`:
-
-```tsx filename="theme/index.tsx"
-import IconZig from './assets/zig.svg';
-
-export * from '@rspress/core/theme-original';
-export const codeBlockIcons = {
-  '.zig': IconZig,
-};
-```
-
 All icons used by Rspress are as follows:
 
 <SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/core/src/theme/icons.ts" />
@@ -241,5 +230,18 @@ export default () => {
       ))}
     </div>
   );
+};
+```
+
+## Customize code block file icons
+
+Unlike re-exporting an individual icon, `codeBlockIcons` maps filenames or extensions to icons for code blocks that use `filename`. Export it from `theme/index.tsx` to add new mappings or override built-in ones. Unmatched filenames still use the built-in icons.
+
+```tsx filename="theme/index.tsx"
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+export const codeBlockIcons = {
+  '.zig': IconZig,
 };
 ```
