@@ -620,7 +620,7 @@ export default defineConfig({
 
 此选项用于控制是否在生成的页面中注入面向 LLM 的 directive hint。同一个 `LlmsHint` 组件有两种输出形态：
 
-- 在 SSG HTML 输出中，它会在页面顶部附近渲染一个 visually hidden 的纯文本 DOM 元素。该元素不使用 `display: none`、`hidden` 属性、`aria-hidden` 或嵌套链接，这样 agent 在进行 HTML 到 Markdown 转换时可以将该 directive 保留为文本。
+- 在 SSG HTML 输出中，它会在页面顶部附近渲染一个 visually hidden 的纯文本 DOM 元素。它不会使用 `display: none`、`hidden` 属性、`aria-hidden` 或嵌套链接，这样 agent 在进行 HTML 到 Markdown 转换时可以将该 directive 保留为文本。
 - 在 SSG-MD Markdown 输出中，它会在 Markdown 页面顶部附近渲染为 blockquote 字符串。
 
 假设 [`siteOrigin`](/api/config/config-basic#siteorigin) 是 `https://example.com`，会在 `/guide/` 页面中注入以下 HTML directive：
@@ -638,7 +638,7 @@ export default defineConfig({
 
 其中的 URL 会自动包含配置的 `siteOrigin`、[`base`](/api/config/config-basic#base)、语言和版本前缀。未配置 `siteOrigin` 时，则保留带 `base` 前缀的路径。
 
-将 `injectLlmsHint` 设置为 `false` 可以关闭文本提示，但不会移除 HTML `<head>` 中的 [SSG-MD 发现链接](/api/config/config-agent#llms)。
+将 `injectLlmsHint` 设置为 `false`，可以禁用这一行为：
 
 ```ts title="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
