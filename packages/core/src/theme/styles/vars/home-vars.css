@@ -1,4 +1,6 @@
-:where(:root) {
+/* This is some variables used in HomeLayout. */
+/* Light Mode */
+:where(html:not(.rp-dark)) {
   --rp-home-hero-secondary-color: #7cc4ff;
 
   /* HomeHero */
@@ -36,7 +38,10 @@
 
 /* Dark Mode */
 :where(html.rp-dark) {
+  --rp-home-hero-secondary-color: #7cc4ff;
+
   /* HomeHero */
+  --rp-home-hero-title-color: transparent;
   --rp-home-hero-title-bg: linear-gradient(90deg, #578df4, #8bdcff);
   --rp-home-hero-button-bg: linear-gradient(90deg, #315fba, #1778a3);
 
