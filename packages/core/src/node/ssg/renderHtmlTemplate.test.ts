@@ -37,7 +37,7 @@ describe('renderHtmlTemplate', () => {
         crossOriginLoading: false,
         assets: { '/guide/': ['static/guide.js'] },
       },
-      { defaultLang: '', defaultVersion: '', enableSsgMd: true },
+      { defaultLang: '', defaultVersion: '', ssg: true, enableSsgMd: true },
     );
 
     expect(html).toBe(
@@ -67,6 +67,7 @@ describe('renderHtmlTemplate', () => {
         siteOrigin: 'https://example.com',
         defaultLang: 'en',
         defaultVersion: 'v2',
+        ssg: false,
         enableSsgMd: true,
       },
     );
@@ -89,6 +90,7 @@ describe('renderHtmlTemplate', () => {
         siteOrigin: 'https://example.com',
         defaultLang: 'en',
         defaultVersion: '',
+        ssg: true,
         enableSsgMd: false,
       },
     );

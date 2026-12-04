@@ -33,6 +33,7 @@ function createHtmlRenderContext(
     siteOrigin: config.siteOrigin,
     defaultLang: routeService.getDefaultLang(),
     defaultVersion: routeService.getDefaultVersion(),
+    ssg: config.ssg ?? true,
     enableSsgMd: Boolean(config.llms),
   };
 }
@@ -47,8 +48,8 @@ export async function renderPages(
   routeChunkAssets?: RouteChunkAssetsManifest,
 ) {
   const startTime = Date.now();
-  const ssg = config.ssg ?? true;
   const context = createHtmlRenderContext(routeService, config);
+  const { ssg } = context;
 
   try {
     const routes = routeService.getRoutes();
