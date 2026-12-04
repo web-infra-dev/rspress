@@ -33,6 +33,7 @@ export async function getAvailableComponents(): Promise<string[]> {
     'Badge',
     'Callout',
     'DocFooter',
+    'DocHeader',
     'FallbackHeading',
     'HomeFeature',
     'HomeHero',
