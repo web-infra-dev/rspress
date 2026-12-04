@@ -35,16 +35,11 @@ rs.mock('virtual-global-components', () => ({
   default: [() => 'Global component'],
 }));
 
-rs.mock('./LlmsDiscoveryLinks', () => ({
-  LlmsDiscoveryLinks: () => 'LLMS discovery links',
-}));
-
 const originalSsgMd = import.meta.env.SSG_MD;
 const originalEnableLlmsHint = import.meta.env.ENABLE_LLMS_HINT;
-const originalEnableSsgMd = import.meta.env.ENABLE_SSG_MD;
 
 const setImportMetaEnv = (
-  key: 'ENABLE_LLMS_HINT' | 'ENABLE_SSG_MD' | 'SSG_MD',
+  key: 'ENABLE_LLMS_HINT' | 'SSG_MD',
   value: boolean | undefined,
 ) => {
   if (value === undefined) {
@@ -58,7 +53,6 @@ const setImportMetaEnv = (
 afterEach(() => {
   setImportMetaEnv('SSG_MD', originalSsgMd);
   setImportMetaEnv('ENABLE_LLMS_HINT', originalEnableLlmsHint);
-  setImportMetaEnv('ENABLE_SSG_MD', originalEnableSsgMd);
 });
 
 describe('App', () => {
@@ -77,15 +71,6 @@ describe('App', () => {
     setImportMetaEnv('ENABLE_LLMS_HINT', undefined);
 
     expect(renderToStaticMarkup(<App />)).not.toContain('LLMS hint');
-  });
-
-  it('renders the discovery component independently of the hint', () => {
-    setImportMetaEnv('ENABLE_LLMS_HINT', undefined);
-    setImportMetaEnv('ENABLE_SSG_MD', true);
-
-    const html = renderToStaticMarkup(<App />);
-    expect(html).toContain('LLMS discovery links');
-    expect(html).not.toContain('LLMS hint');
   });
 
   it('omits global UI components when SSG_MD is enabled', async () => {

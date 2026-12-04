@@ -18,5 +18,5 @@ export function renderLlmsTxtLink(
     defaultVersion,
   );
   const href = getSsgMdAssetUrl(`${prefix}llms.txt`, base, siteOrigin);
-  return `<link rel="describedby" href="${escapeHtmlAttribute(href)}" data-rspress-llms>`;
+  return `<link rel="describedby" href="${escapeHtmlAttribute(href)}">`;
 }

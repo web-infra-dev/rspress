@@ -11,5 +11,5 @@ export function renderMarkdownAlternateLink(
     base,
     siteOrigin,
   );
-  return `<link rel="alternate" type="text/markdown" href="${escapeHtmlAttribute(href)}" data-rspress-llms>`;
+  return `<link rel="alternate" type="text/markdown" href="${escapeHtmlAttribute(href)}">`;
 }

@@ -253,9 +253,27 @@ for (const { ssg, llms, config } of [
     );
     expect(html.includes('<div id="__rspress_root"></div>')).toBe(!ssg);
     expect(html.includes('Rspress uses')).toBe(ssg);
-    const head = html.split('</head>')[0];
-    expect(head.includes('rel="alternate" type="text/markdown"')).toBe(llms);
-    expect(head.includes('rel="describedby"')).toBe(llms);
+    const componentsHtml = await fs.readFile(
+      path.join(docBuildDir, 'components.html'),
+      'utf-8',
+    );
+    for (const [pageHtml, markdownFilename] of [
+      [html, 'index.md'],
+      [componentsHtml, 'components.md'],
+    ]) {
+      const head = pageHtml.split('</head>')[0];
+      if (llms) {
+        expect(head).toContain(
+          `<link rel="alternate" type="text/markdown" href="https://example.com/docs/${markdownFilename}">`,
+        );
+        expect(head).toContain(
+          '<link rel="describedby" href="https://example.com/docs/llms.txt">',
+        );
+      } else {
+        expect(head).not.toContain('rel="alternate" type="text/markdown"');
+        expect(head).not.toContain('rel="describedby"');
+      }
+    }
 
     const files = await fs.readdir(docBuildDir);
     for (const file of ['index.md', 'llms.txt', 'llms-full.txt']) {
@@ -300,23 +318,6 @@ for (const { ssg, llms, config } of [
           exact: true,
         }),
       ).toBeVisible();
-      const markdownLink = page.locator(
-        'head link[rel="alternate"][type="text/markdown"]',
-      );
-      const indexLink = page.locator('head link[rel="describedby"]');
-      if (llms) {
-        await expect(markdownLink).toHaveAttribute(
-          'href',
-          'https://example.com/docs/components.md',
-        );
-        await expect(indexLink).toHaveAttribute(
-          'href',
-          'https://example.com/docs/llms.txt',
-        );
-      } else {
-        await expect(markdownLink).toHaveCount(0);
-        await expect(indexLink).toHaveCount(0);
-      }
       expect(errors).toEqual([]);
     } finally {
       await killProcess(app);

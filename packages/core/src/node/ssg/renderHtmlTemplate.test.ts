@@ -47,8 +47,8 @@ describe('renderHtmlTemplate', () => {
         '<link rel="modulepreload" href="/static/guide.js">',
         '<meta name="test" content="/guide/">',
         '<link rel="alternate" hreflang="zh" href="/zh/guide/">',
-        '<link rel="alternate" type="text/markdown" href="/guide/index.md" data-rspress-llms>',
-        '<link rel="describedby" href="/llms.txt" data-rspress-llms>',
+        '<link rel="alternate" type="text/markdown" href="/guide/index.md">',
+        '<link rel="describedby" href="/llms.txt">',
         '</head>',
       ].join(''),
     );
@@ -71,7 +71,7 @@ describe('renderHtmlTemplate', () => {
     );
 
     expect(html).toBe(
-      '<head><link rel="alternate" type="text/markdown" href="https://example.com/v1/v1/zh/%E6%96%87%E6%A1%A3%20%26%20FAQ/index.md" data-rspress-llms><link rel="describedby" href="https://example.com/v1/v1/zh/llms.txt" data-rspress-llms></head>',
+      '<head><link rel="alternate" type="text/markdown" href="https://example.com/v1/v1/zh/%E6%96%87%E6%A1%A3%20%26%20FAQ/index.md"><link rel="describedby" href="https://example.com/v1/v1/zh/llms.txt"></head>',
     );
   });
 
