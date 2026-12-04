@@ -233,15 +233,17 @@ export default () => {
 };
 ```
 
-## 自定义代码块文件图标 \{#customize-code-block-file-icons}
+## 新增更多文件名或后缀对应的图标 \{#add-icons-for-more-filenames-or-extensions}
 
-与重导出单个图标不同，`codeBlockIcons` 为使用 `filename` 的代码块提供文件名或后缀到图标的映射。在 `theme/index.tsx` 中导出它即可新增或覆盖映射，未匹配的文件名仍使用内置图标。
+如果 Rspress 没有为某个文件名或后缀提供专用图标，可以在 `theme/index.tsx` 中导出 `codeBlockIcons` 来添加。例如，`justfile` 匹配使用 `filename="justfile"` 的代码块，`.zig` 则匹配文件名以 `.zig` 结尾的代码块，如 `main.zig`。
 
 ```tsx filename="theme/index.tsx"
+import IconJust from './assets/just.svg';
 import IconZig from './assets/zig.svg';
 
 export * from '@rspress/core/theme-original';
 export const codeBlockIcons = {
+  justfile: IconJust,
   '.zig': IconZig,
 };
 ```
