@@ -12,6 +12,8 @@ import {
 import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToMarkdownString } from 'react-render-to-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
 import { remarkSplitMdx, type RemarkSplitMdxOptions } from './remarkSplitMdx';
 
 const sdkComponents = `export const sdkVersion = '4.2.0';
@@ -47,14 +49,58 @@ describe('SDK content and paragraph exports', () => {
     const output = await renderSdk(
       '<Container>Hello {sdkVersion} world</Container>',
     );
-    expect(output).toBe('Hello \n\n4.2.0\n world');
+    expect(output).toBe('Hello 4.2.0 world');
   });
 
   it('preserves whitespace-only text between expressions inside a flow component', async () => {
     const output = await renderSdk(
       '<Container>{sdkVersion} {sdkVersion}</Container>',
     );
-    expect(output).toBe('4.2.0\n \n\n4.2.0');
+    expect(output).toBe('4.2.0 4.2.0');
+  });
+
+  it.each(['# title', '> quote', '- item', '1. item', '---'])(
+    'keeps %s as text after an inline expression',
+    async text => {
+      const literal = text.replace(
+        /[#>.-]/g,
+        char => `&#${char.charCodeAt(0)};`,
+      );
+      const output = await renderSdk(
+        `<Container>{sdkVersion} ${literal}</Container>`,
+      );
+      expect(output).not.toContain('\n');
+      expect(unified().use(remarkParse).parse(output).children).toMatchObject([
+        {
+          type: 'paragraph',
+          children: [{ type: 'text', value: `4.2.0 ${text}` }],
+        },
+      ]);
+    },
+  );
+
+  it('preserves spaces in phrasing-only component children without encoding them', async () => {
+    const Box = ({ children }: { children?: ReactNode }) => {
+      expect(children).toBe(' Hello ');
+      return children;
+    };
+    expect(await render('<Box> Hello </Box>', { Box })).toBe('Hello');
+  });
+
+  it('keeps a literal space entity in a code example', async () => {
+    expect(await renderSdk('<Container>`&#x20;`</Container>')).toBe('`&#x20;`');
+  });
+
+  it('keeps padding in a native table cell out of the Markdown content', async () => {
+    const input = `<table>
+  <tbody>
+    <tr>
+      <td> Hello </td>
+    </tr>
+  </tbody>
+</table>`;
+
+    expect(await render(input)).toBe('| Hello |');
   });
 
   it('keeps whitespace encoding at real Markdown line boundaries', async () => {
