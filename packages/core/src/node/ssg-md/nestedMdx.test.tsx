@@ -43,6 +43,24 @@ function renderSdk(input: string) {
 }
 
 describe('SDK content and paragraph exports', () => {
+  it('preserves spaces next to an expression inside a flow component', async () => {
+    const output = await renderSdk(
+      '<Container>Hello {sdkVersion} world</Container>',
+    );
+    expect(output).toBe('Hello \n\n4.2.0\n world');
+  });
+
+  it('preserves whitespace-only text between expressions inside a flow component', async () => {
+    const output = await renderSdk(
+      '<Container>{sdkVersion} {sdkVersion}</Container>',
+    );
+    expect(output).toBe('4.2.0\n \n\n4.2.0');
+  });
+
+  it('keeps whitespace encoding at real Markdown line boundaries', async () => {
+    expect(await renderSdk('Hello&#x20;')).toBe('Hello&#x20;');
+  });
+
   it('resolves the SDK inside a flow container', async () => {
     const input = `<Container>
 

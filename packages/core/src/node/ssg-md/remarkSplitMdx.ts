@@ -1,5 +1,6 @@
 import { gfmToMarkdown } from 'mdast-util-gfm';
 import {
+  defaultHandlers,
   toMarkdown,
   type Options as StringifyOptions,
 } from 'mdast-util-to-markdown';
@@ -186,25 +187,31 @@ class MarkdownWriter {
       return;
     }
     let markdown: RootContent[] = [];
-    let afterMdx = false;
-    const flush = (beforeMdx = false) => {
+    let previousMdx: MdxNode | undefined;
+    const flush = (nextMdx?: MdxNode) => {
       if (!markdown.length) return;
       if (markdown.every(node => !this.context.mixedNodes.has(node))) {
-        this.write(stringifyMarkdown(markdown));
+        this.write(
+          stringifyMarkdown(
+            markdown,
+            isInlineMdxNode(previousMdx),
+            isInlineMdxNode(nextMdx),
+          ),
+        );
       } else {
         this.blocks(markdown);
         this.write('\n');
       }
-      if (beforeMdx) this.write('\n');
+      if (nextMdx) this.write('\n');
       markdown = [];
     };
     for (const node of children) {
       if (node.type === 'mdxjsEsm') continue;
-      if (afterMdx) this.write('\n');
-      afterMdx = isMdxNode(node);
-      if (afterMdx) {
-        flush(true);
+      if (previousMdx && !markdown.length) this.write('\n');
+      if (isMdxNode(node)) {
+        flush(node);
         this.node(node);
+        previousMdx = node;
       } else markdown.push(node);
     }
     flush();
@@ -264,11 +271,7 @@ class MarkdownWriter {
       const processed = isJsxNode(node) ? this.jsx(node) : node;
       if (!processed) return;
       this.emit(
-        inline ||
-          node.type === 'mdxJsxTextElement' ||
-          node.type === 'mdxTextExpression'
-          ? inlineNode(processed)
-          : processed,
+        inline || isInlineMdxNode(node) ? inlineNode(processed) : processed,
       );
       return;
     }
@@ -489,8 +492,32 @@ const markdownOptions: StringifyOptions = {
   handlers: { mdxjsEsm: () => '' },
 };
 
-function stringifyMarkdown(children: RootContent[]): string {
-  return toMarkdown({ type: 'root', children }, markdownOptions);
+function stringifyMarkdown(
+  children: RootContent[],
+  afterInlineMdx = false,
+  beforeInlineMdx = false,
+): string {
+  const root: Root = { type: 'root', children };
+  const first = afterInlineMdx ? children[0] : undefined;
+  const last = beforeInlineMdx ? children.at(-1) : undefined;
+  if (first?.type !== 'text' && last?.type !== 'text') {
+    return toMarkdown(root, markdownOptions);
+  }
+
+  return toMarkdown(root, {
+    ...markdownOptions,
+    handlers: {
+      ...markdownOptions.handlers,
+      text(node, parent, state, info) {
+        const value = node.type === 'text' ? node.value : '';
+        return defaultHandlers.text(node, parent, state, {
+          ...info,
+          before: node === first && /^[ \t]/.test(value) ? ' ' : info.before,
+          after: node === last && /[ \t]$/.test(value) ? ' ' : info.after,
+        });
+      },
+    },
+  });
 }
 
 // Collect imports and mixed subtrees once.
@@ -525,6 +552,12 @@ function prepareTree(tree: Root): Omit<TransformContext, 'options'> {
 
 function isJsxNode(node: Root | RootContent): node is JsxNode {
   return node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
+}
+
+function isInlineMdxNode(node: MdxNode | undefined): boolean {
+  return (
+    node?.type === 'mdxJsxTextElement' || node?.type === 'mdxTextExpression'
+  );
 }
 
 function isMdxNode(node: Root | RootContent): node is MdxNode {

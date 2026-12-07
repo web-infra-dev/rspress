@@ -328,7 +328,7 @@ export function Thing() {
       /*@jsxImportSource react*/
       import Foo from '@components';
       function _createMdxContent(props) {
-        return <><><Foo>{"Hello&#x20;\\n\\n"}<span>{window.bar}</span></Foo></></>;
+        return <><><Foo>{"Hello \\n\\n"}<span>{window.bar}</span></Foo></></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
