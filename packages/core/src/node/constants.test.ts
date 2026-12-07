@@ -242,6 +242,120 @@ describe('getInlineLocaleRedirectScript', () => {
         },
       ).redirectedTo,
     ).toBe('/zh_CN/guide');
+
+    const chineseRegionConfig = {
+      lang: 'en',
+      locales: [
+        { lang: 'en', label: 'English' },
+        { lang: 'zh-CN', label: '简体中文' },
+        { lang: 'zh-TW', label: '繁體中文' },
+      ],
+    };
+
+    // Scripted tag matches language-region before primary-language fallback.
+    expect(
+      runLocaleRedirectScript(chineseRegionConfig, {
+        language: 'zh-Hant-TW',
+        languages: ['zh-Hant-TW', 'en-US'],
+        pathname: '/guide',
+        current: 'en',
+        links: { 'zh-CN': '/zh-CN/guide', 'zh-TW': '/zh-TW/guide' },
+      }).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Scripted tag matches zh-TW before falling back to bare zh.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'en',
+          locales: [
+            { lang: 'en', label: 'English' },
+            { lang: 'zh', label: '简体中文' },
+            { lang: 'zh-TW', label: '繁體中文' },
+          ],
+        },
+        {
+          language: 'zh-Hant-TW',
+          languages: ['zh-Hant-TW', 'en-US'],
+          pathname: '/guide',
+          current: 'en',
+          links: { zh: '/zh/guide', 'zh-TW': '/zh-TW/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Same-primary exact match later in navigator.languages beats bare zh fallback.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'en',
+          locales: [
+            { lang: 'en', label: 'English' },
+            { lang: 'zh', label: '简体中文' },
+            { lang: 'zh-TW', label: '繁體中文' },
+          ],
+        },
+        {
+          language: 'zh-Hant-HK',
+          languages: ['zh-Hant-HK', 'zh-TW', 'en-US'],
+          pathname: '/guide',
+          current: 'en',
+          links: { zh: '/zh/guide', 'zh-TW': '/zh-TW/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Primary fallback prefers bare primary locale over an earlier regional variant.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'en',
+          locales: [
+            { lang: 'en', label: 'English' },
+            { lang: 'zh-TW', label: '繁體中文' },
+            { lang: 'zh', label: '简体中文' },
+          ],
+        },
+        {
+          language: 'zh-Hans-CN',
+          languages: ['zh-Hans-CN', 'en-US'],
+          pathname: '/guide',
+          current: 'en',
+          links: { zh: '/zh/guide', 'zh-TW': '/zh-TW/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/zh/guide');
+
+    // Same-primary exact match later in navigator.languages beats primary fallback.
+    expect(
+      runLocaleRedirectScript(chineseRegionConfig, {
+        language: 'zh-Hant-HK',
+        languages: ['zh-hant-hk', 'zh-TW', 'en-US'],
+        pathname: '/guide',
+        current: 'en',
+        links: { 'zh-CN': '/zh-CN/guide', 'zh-TW': '/zh-TW/guide' },
+      }).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Primary language preference still wins over a different secondary language.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'fr-FR',
+          locales: [
+            { lang: 'fr-FR', label: 'Français' },
+            { lang: 'en-US', label: 'English' },
+          ],
+        },
+        {
+          language: 'en-GB',
+          languages: ['en-GB', 'fr-FR'],
+          pathname: '/guide',
+          current: 'fr-FR',
+          links: { 'en-US': '/en-US/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/en-US/guide');
   });
 
   test('normalizes unnormalized base and handles case-insensitive and malformed dev paths', () => {
@@ -401,6 +515,16 @@ describe('getInlineLocaleRedirectScript', () => {
     expect(autoScript).not.toContain('window.location.replace(');
     expect(autoScript).toContain("window.location['replace'](");
     expect(autoScript).not.toContain('rspress-visited');
+    expect(autoScript).not.toContain('spec');
+    expect(
+      getInlineLocaleRedirectScript({
+        lang: 'en',
+        locales: [
+          { lang: 'en', label: 'English' },
+          { lang: 'zh-TW', label: '繁體中文' },
+        ],
+      }),
+    ).toContain('spec');
     expect(onlyDefaultLangScript).toMatchInlineSnapshot(
       `"{;var defaultLang = "zh", langs = ["zh","en","fr"];if (!/bot|spider|crawl|lighthouse/i.test(window.navigator.userAgent)) {;var firstVisitKey = 'rspress-visited', visited = localStorage.getItem(firstVisitKey);if (!visited) {;localStorage.setItem(firstVisitKey, '1');var targetLang = window.navigator.language.split('-')[0], { pathname, search } = window.location, pathSegments = pathname.split('/').filter(Boolean), currentLang = langs.includes(pathSegments[0]) ? pathSegments[0] : defaultLang;if (currentLang === defaultLang && langs.includes(targetLang) && targetLang !== defaultLang) {;var newPathSegments = pathSegments.slice();newPathSegments.splice(0, 0, targetLang);;var newPathname = '/' + newPathSegments.join('/'), trailingSlash = newPathname !== '/' && pathname.endsWith('/') ? '/' : '';window.location['replace'](newPathname + trailingSlash + search);};};};}"`,
     );

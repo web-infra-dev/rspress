@@ -64,6 +64,23 @@ export function getAutoLocaleScript(
     );
     page = `(() => { try { return (${serialize(pages)})[decodeURI(pathname).replace(/\\.html$/i, '').replace(/\\/index$/i, '/').replace(/\\/$/, '').toLowerCase()]; } catch {} })()`;
   }
+  const hasRegionalLocale = langs.some(lang => /[-_]/.test(lang));
+  const matchBrowserScript = hasRegionalLocale
+    ? `const B = (n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language]).map(N).filter(Boolean);
+      const spec = t => {
+        const s = t.split('-'), c = [t];
+        if (s.length > 2) c.push(s[0] + '-' + s[2]);
+        for (let i = s.length - 1; i > 1; i--) c.push(s.slice(0, i).join('-'));
+        for (const k of c) { const h = L.find(x => N(x) === k); if (h) return h; }
+      };
+      for (let i = 0; i < B.length && !g; i++) {
+        const b = B[i].split('-')[0];
+        g = spec(B[i]);
+        for (let j = i + 1; j < B.length && !g; j++) if (B[j].split('-')[0] === b) g = spec(B[j]);
+        if (!g) g = L.find(x => N(x) === b) || L.find(x => N(x).split('-')[0] === b);
+      }`
+    : `const B = n.languages && N(n.languages[0]) === N(n.language) ? n.languages : [n.language];
+      for (const r of B) if ((g = L.find(x => N(x) === N(r).split('-')[0]))) break;`;
   return `(() => {
     const n = window.navigator;
     if (/bot|spider|crawl|lighthouse/i.test(n.userAgent)) return;
@@ -74,13 +91,7 @@ export function getAutoLocaleScript(
     try { g = localStorage.getItem(${serialize(getLocaleStorageKey(config.base))}); } catch {}
     if (!L.includes(g)) {
       g = undefined;
-      const B = n.languages && n.languages[0] === n.language ? n.languages : [n.language];
-      for (const r of B) {
-        const t = N(r);
-        for (let c = t; c && !g; c = c.slice(0, Math.max(0, c.lastIndexOf('-')))) g = L.find(x => N(x) === c);
-        if (!g && t) { const b = t.split('-')[0]; g = L.find(x => N(x).split('-')[0] === b); }
-        if (g) break;
-      }
+      ${matchBrowserScript}
     }
     if (g && g !== p[0]) {
       const u = p[1] && p[1][g.replaceAll('_', '-')];
