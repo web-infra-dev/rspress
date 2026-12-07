@@ -2521,8 +2521,8 @@ importers:
         specifier: workspace:^2.1.0-beta.2
         version: link:../core
       '@swc-next/parser':
-        specifier: ^0.6.0
-        version: 0.6.1
+        specifier: ^0.9.1
+        version: 0.9.1
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1(supports-color@9.4.0)
