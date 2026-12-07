@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.60.2",
-    "@rsbuild/core": "^2.3.7",
+    "@rsbuild/core": "^2.3.8",
     "@rsbuild/plugin-react": "~2.1.1",
     "@rspress/config": "workspace:*",
     "@types/hast": "^3.0.5",
