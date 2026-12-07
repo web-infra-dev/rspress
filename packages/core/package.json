@@ -84,7 +84,7 @@
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-mdx": "^3.0.0",
     "mdast-util-mdxjs-esm": "^2.0.1",
-    "mdast-util-to-markdown": "^2.1.2",
+    "mdast-util-to-markdown": "^2.2.6",
     "medium-zoom": "1.1.2",
     "nprogress": "^0.2.0",
     "react": "^19.3.1",
