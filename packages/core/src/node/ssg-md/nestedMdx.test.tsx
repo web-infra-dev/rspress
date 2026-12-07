@@ -192,6 +192,44 @@ Hello {/* inline comment */} world`;
     );
   });
 
+  it('keeps block JSX elements attached to list item and blockquote prefixes', async () => {
+    const Figure = ({ src, alt }: { src: string; alt: string }) => (
+      <figure>
+        <img src={src} alt={alt} />
+      </figure>
+    );
+
+    const listInput = `- <div className="inline-content">
+    <span>Click **Clear Console**</span>
+    <img src="https://example.com/clear.png" alt="Clear" />
+    <span>.</span>
+  </div>
+
+1. Open **Search**.
+
+   <Figure src="https://example.com/search.png" alt="Search" />
+
+> <Container>Quoted text</Container>`;
+
+    const output = await render(listInput, {
+      Figure,
+      Container: ({ children }: { children?: ReactNode }) => (
+        <div>{children}</div>
+      ),
+    });
+    expect(output).toBe(`- Click **Clear Console**
+
+![Clear](https://example.com/clear.png)
+
+.
+
+1. Open **Search**.
+
+   ![Search](https://example.com/search.png)
+
+> Quoted text`);
+  });
+
   it('keeps phrasing inline in block HTML, fragments, and excluded components without &#x20;', async () => {
     expect(await render('<div><code>a</code> to <code>b</code></div>')).toBe(
       '`a` to `b`',

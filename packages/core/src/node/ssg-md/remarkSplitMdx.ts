@@ -77,6 +77,13 @@ const inlinePhrasingTypes = new Set<RootContent['type']>([
   'text',
 ]);
 
+const inlineSlotConstructs = new Set([
+  'phrasing',
+  'listItem',
+  'blockquote',
+  'footnoteDefinition',
+]);
+
 // Unicode General Category P (punctuation): never escaped by safe() and never
 // encoded by containerPhrasing's encodeInfo() around emphasis/strong markers.
 const SENTINEL_START_CHAR = '\u2E2A';
@@ -191,7 +198,9 @@ function serializeContainer(
     }
 
     const isInline =
-      state.stack.includes('phrasing') ||
+      state.stack.some((construct: string) =>
+        inlineSlotConstructs.has(construct),
+      ) ||
       node.type === 'mdxJsxTextElement' ||
       node.type === 'mdxTextExpression';
     const id = slots.length;
