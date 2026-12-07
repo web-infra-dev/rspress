@@ -19,8 +19,11 @@ const APPEARANCE_KEY = 'rspress-theme-appearance';
 export const isProduction = () => process.env.NODE_ENV === 'production';
 
 // Keep the quotation marks consistent before and after.
+// The binding must start and end on a non-space character so the whitespace around it
+// cannot be split between `\s+` and `.*?` in more than one way (that backtracked
+// quadratically on long runs of spaces).
 export const importStatementRegex =
-  /import\s+(.*?)\s+from\s+(['"])(.*?)(?:"|');?/gm;
+  /import\s+(\S(?:.*?\S)?)\s+from\s+(['"])(.*?)(?:"|');?/gm;
 
 // In the first render, the theme will be resolved before hydration.
 // - Should be injected into both development and production modes

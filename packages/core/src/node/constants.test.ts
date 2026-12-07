@@ -4,6 +4,7 @@ import { describe, expect, test } from '@rstest/core';
 import {
   getInlineLocaleRedirectScript,
   getInlineThemeScript,
+  importStatementRegex,
 } from './constants';
 import { renderLocalePage } from './localeRedirect';
 
@@ -422,5 +423,19 @@ describe('getInlineLocaleRedirectScript', () => {
         locales: [{ lang: 'zh', label: '中文' }],
       }),
     ).toBe('');
+  });
+});
+
+describe('importStatementRegex', () => {
+  test('matches import statements', () => {
+    const content = `import A from "./a.mdx";\nimport { b } from './b';\nimport * as c from "c"`;
+    expect(content.replace(importStatementRegex, '')).toBe('\n\n');
+  });
+
+  test('scans a long run of spaces after "import" in linear time', () => {
+    const content = `import ${' '.repeat(4000)}x`;
+    const start = performance.now();
+    expect(content.replace(importStatementRegex, '')).toBe(content);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 });
