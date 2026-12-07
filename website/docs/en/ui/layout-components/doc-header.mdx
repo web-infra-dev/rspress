@@ -15,7 +15,7 @@ This component is automatically rendered by the default MDX `h1` component and u
 
 Wrap `DocHeader` from `@rspress/core/theme-original` in your custom theme to add content before or after the title, or override/hide the built-in `tag` and `actions` areas:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import {
   DocHeader as BasicDocHeader,
   type DocHeaderProps,
@@ -44,18 +44,41 @@ npx rspress eject DocHeader
 
 Then re-export it from `theme/index.tsx` and edit `theme/components/DocHeader/index.tsx`:
 
-```tsx title="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
+```tsx filename="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
 
 ```
 
 ## Props
 
-`DocHeaderProps` extends `React.ComponentProps<'h1'>` with the following optional slots:
+`DocHeaderProps` extends `React.ComponentProps<'h1'>` with the following optional props:
 
-- `beforeTitle?: React.ReactNode` - Content rendered before the heading.
-- `afterTitle?: React.ReactNode` - Content rendered after the heading and actions.
-- `tag?: React.ReactNode` - Custom tag element. Defaults to `<Tag tag={frontmatter.tag} />`. Pass `null` or `false` to hide it.
-- `actions?: React.ReactNode` - Custom actions area. Defaults to `<LlmsContainer>` with `LlmsCopyButton` and `LlmsViewOptions` when enabled with `themeConfig.llmsUI.placement: 'title'`. Pass `null` or `false` to hide it.
+### beforeTitle
+
+- **Type**: `React.ReactNode`
+- **Default**: `undefined`
+
+Optional content rendered before the heading.
+
+### afterTitle
+
+- **Type**: `React.ReactNode`
+- **Default**: `undefined`
+
+Optional content rendered after the heading and actions.
+
+### tag
+
+- **Type**: `React.ReactNode`
+- **Default**: `<Tag tag={frontmatter.tag} />`
+
+Custom tag element rendered inside the heading. Pass `null` or `false` to hide the default tag.
+
+### actions
+
+- **Type**: `React.ReactNode`
+- **Default**: `<LlmsContainer>` with `LlmsCopyButton` and `LlmsViewOptions` when enabled with `themeConfig.llmsUI.placement: 'title'`
+
+Custom actions area. Pass `null` or `false` to hide the default actions.
 
 ## Included components
 

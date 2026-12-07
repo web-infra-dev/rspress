@@ -15,7 +15,7 @@ overviewHeaders: []
 
 在自定义主题中从 `@rspress/core/theme-original` 包装 `DocHeader`，即可在标题前后插入内容，或覆盖、隐藏默认的 `tag` 和 `actions` 区域：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import {
   DocHeader as BasicDocHeader,
   type DocHeaderProps,
@@ -44,18 +44,41 @@ npx rspress eject DocHeader
 
 然后在 `theme/index.tsx` 中重新导出，并按需修改 `theme/components/DocHeader/index.tsx`：
 
-```tsx title="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
+```tsx filename="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
 
 ```
 
 ## Props
 
-`DocHeaderProps` 继承自 `React.ComponentProps<'h1'>`，并提供以下可选插槽：
+`DocHeaderProps` 继承自 `React.ComponentProps<'h1'>`，并提供以下可选属性：
 
-- `beforeTitle?: React.ReactNode` - 渲染在标题上方的内容。
-- `afterTitle?: React.ReactNode` - 渲染在标题与操作按钮下方的内容。
-- `tag?: React.ReactNode` - 自定义标签元素。默认渲染 `<Tag tag={frontmatter.tag} />`，传入 `null` 或 `false` 可隐藏。
-- `actions?: React.ReactNode` - 自定义操作区域。当启用 LLMs UI 且 `themeConfig.llmsUI.placement` 为 `'title'` 时，默认渲染包含 `LlmsCopyButton` 和 `LlmsViewOptions` 的 `<LlmsContainer>`，传入 `null` 或 `false` 可隐藏。
+### beforeTitle
+
+- **类型**：`React.ReactNode`
+- **默认值**：`undefined`
+
+渲染在标题上方的内容。
+
+### afterTitle
+
+- **类型**：`React.ReactNode`
+- **默认值**：`undefined`
+
+渲染在标题与操作按钮下方的内容。
+
+### tag
+
+- **类型**：`React.ReactNode`
+- **默认值**：`<Tag tag={frontmatter.tag} />`
+
+自定义标签元素。传入 `null` 或 `false` 可隐藏默认标签。
+
+### actions
+
+- **类型**：`React.ReactNode`
+- **默认值**：当启用 LLMs UI 且 `themeConfig.llmsUI.placement` 为 `'title'` 时渲染包含 `LlmsCopyButton` 和 `LlmsViewOptions` 的 `<LlmsContainer>`
+
+自定义操作区域。传入 `null` 或 `false` 可隐藏默认操作按钮。
 
 ## 包含的组件
 
