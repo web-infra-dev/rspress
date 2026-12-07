@@ -79,6 +79,184 @@ describe('SDK content and paragraph exports', () => {
     },
   );
 
+  it.each(['# title', '> quote', '- item', '1. item', '--', '---', '==='])(
+    'escapes %s at inline line starts inside a flow component',
+    async text => {
+      const literal = text.replace(
+        /[#>.=-]/g,
+        char => `&#${char.charCodeAt(0)};`,
+      );
+      const output = await renderSdk(
+        `<Container>Intro\n${literal}</Container>`,
+      );
+      expect(unified().use(remarkParse).parse(output).children).toMatchObject([
+        {
+          type: 'paragraph',
+          children: [{ type: 'text', value: `Intro\n${text}` }],
+        },
+      ]);
+      const startOutput = await renderSdk(`<Container>${literal}</Container>`);
+      expect(
+        unified().use(remarkParse).parse(startOutput).children,
+      ).toMatchObject([
+        {
+          type: 'paragraph',
+          children: [{ type: 'text', value: text }],
+        },
+      ]);
+    },
+  );
+
+  it('does not over-escape block-start markers mid-line after inline MDX', async () => {
+    const input = `<ReleaseLink /> - description
+
+{sdkVersion} + {sdkVersion} = {sdkVersion}
+
+<ReleaseLink /> 1. item
+
+<ReleaseLink /> # tag
+
+**<ReleaseLink /> - bold**
+
+Hello <Inline> - inline</Inline>
+
+| Name | Detail |
+| --- | --- |
+| <ReleaseLink /> - cell | {sdkVersion} = 1 |`;
+
+    const output = await renderSdk(input);
+    expect(output).toBe(
+      `[release notes](https://example.com/sdk/releases/4.2.0) - description
+
+4.2.0 + 4.2.0 = 4.2.0
+
+[release notes](https://example.com/sdk/releases/4.2.0) 1. item
+
+[release notes](https://example.com/sdk/releases/4.2.0) # tag
+
+**[release notes](https://example.com/sdk/releases/4.2.0) - bold**
+
+Hello  - inline
+
+| Name | Detail |
+| - | - |
+| [release notes](https://example.com/sdk/releases/4.2.0) - cell | 4.2.0 = 1 |`,
+    );
+  });
+
+  it('does not escape mid-line inline JSX text starting with block markers', async () => {
+    expect(await render('Hello <span># tag</span>')).toBe('Hello # tag');
+  });
+
+  it('preserves sentinel-like Unicode characters beside executable MDX', async () => {
+    const input = `Literal \u2E2A0\u2E2B and \`\u2E2A0\u2E2B\` beside <X />.
+
+<Drop title="\u2E2A0\u2E2B">before <X /> after</Drop>`;
+    const output = await render(
+      input,
+      { X: () => 'X' },
+      { excludes: [[['Drop'], '@components']] },
+    );
+    expect(output).toBe(
+      `Literal \u2E2A0\u2E2B and \`\u2E2A0\u2E2B\` beside X.
+
+<Drop title="\u2E2A0\u2E2B">before X after</Drop>`,
+    );
+  });
+
+  it('preserves spread and quoted attributes on excluded JSX elements', async () => {
+    const input = `export const props = { id: 'a' };
+
+<Drop title='a "b" c' {...props}>before <Keep /> after</Drop>`;
+    const output = await render(
+      input,
+      { Keep: () => 'kept' },
+      { excludes: [[['Drop'], '@components']] },
+    );
+    expect(output).toBe(
+      '<Drop title="a &#x22;b&#x22; c" {...props}>before kept after</Drop>',
+    );
+  });
+
+  it('keeps phrasing inline in block HTML, fragments, and excluded components without &#x20;', async () => {
+    expect(await render('<div><code>a</code> to <code>b</code></div>')).toBe(
+      '`a` to `b`',
+    );
+    expect(await render('<p><code>a</code> to <code>b</code></p>')).toBe(
+      '`a` to `b`',
+    );
+    expect(await renderSdk('<>Hello {sdkVersion} world</>')).toBe(
+      'Hello 4.2.0 world',
+    );
+    expect(
+      await render(
+        `${sdkComponents}\n\n<Drop>Hello {sdkVersion} world</Drop>`,
+        {},
+        { excludes: [[['Drop'], '@components']] },
+      ),
+    ).toBe('<Drop>Hello 4.2.0 world</Drop>');
+  });
+
+  it('serializes bare phrasing runs mixed into a flow container without &#x20;', async () => {
+    const injectMixedPhrasing = () => (tree: any) => {
+      const container = tree.children.find(
+        (node: any) =>
+          node.type === 'mdxJsxFlowElement' && node.name === 'Container',
+      );
+      const expr = { ...container.children[1], type: 'mdxTextExpression' };
+      container.children = [
+        container.children[0],
+        { type: 'text', value: 'Hello ' },
+        expr,
+        { type: 'text', value: ' world' },
+        container.children[2],
+      ];
+    };
+
+    const { default: Content } = await evaluate(
+      `${sdkComponents}
+
+<Container>
+
+First paragraph.
+
+{sdkVersion}
+
+Last paragraph.
+
+</Container>`,
+      {
+        ...jsxRuntime,
+        remarkPlugins: [remarkGfm, injectMixedPhrasing, remarkSplitMdx],
+      },
+    );
+    const output = (
+      await renderToMarkdownString(createElement(Content))
+    ).trim();
+    expect(output).not.toContain('&#x20;');
+    expect(output).toBe(
+      'First paragraph.\n\nHello 4.2.0 world\n\nLast paragraph.',
+    );
+  });
+
+  it('keeps adjacent block html nodes separated in flow containers', async () => {
+    const injectBlockHtml = () => (tree: any) => {
+      tree.children = [
+        { type: 'html', value: '<div>first</div>' },
+        { type: 'html', value: '<div>second</div>' },
+      ];
+    };
+
+    const { default: Content } = await evaluate('placeholder', {
+      ...jsxRuntime,
+      remarkPlugins: [remarkGfm, injectBlockHtml, remarkSplitMdx],
+    });
+    const output = (
+      await renderToMarkdownString(createElement(Content))
+    ).trim();
+    expect(output).toBe('<div>first</div>\n\n<div>second</div>');
+  });
+
   it('preserves spaces in phrasing-only component children without encoding them', async () => {
     const Box = ({ children }: { children?: ReactNode }) => {
       expect(children).toBe(' Hello ');
@@ -210,6 +388,7 @@ After.
       Second paragraph.
 
 
+
       After."
     `);
   });
@@ -240,7 +419,7 @@ Download <Drop />.`;
     const output = await render(input, components, options);
     expect(output).toMatchInlineSnapshot(`
       "| Content | Note |
-      | --- | --- |
+      | - | - |
       | <Drop /> | Literal tag |
       | <Drop>before kept after</Drop> | Retained child |
 
@@ -339,8 +518,8 @@ Second paragraph.
 
     const output = await render(input);
     expect(output).toMatchInlineSnapshot(`
-      "| App   | Size |
-      | ----- | ---- |
+      "| App | Size |
+      | - | - |
       | App A | 1 MB |
 
       Sizes are per-page totals."
@@ -522,6 +701,7 @@ After.
       Before.
 
       4.2.0
+
       After.
 
       ## Install"
@@ -569,9 +749,11 @@ Next paragraph.
       "# SDK
 
       new
+
       Next paragraph.
 
       new
+
       ## Install"
     `);
   });
@@ -581,8 +763,15 @@ Next paragraph.
 
     const output = await render(input, { X: () => 'X' });
     expect(output).toMatchInlineSnapshot(
-      `"Literal \\*stars\\* and \\[brackets\\] beside X."`,
+      `"Literal \\*stars\\* and \\[brackets] beside X."`,
     );
+  });
+
+  it('escapes closing brackets inside mixed link labels', async () => {
+    const input = '[Read \\[v2\\] <X/>](https://example.com)';
+
+    const output = await render(input, { X: () => 'X' });
+    expect(output).toBe('[Read \\[v2\\] X](https://example.com)');
   });
 
   it('escapes static table pipes beside an executable cell', async () => {
@@ -593,7 +782,7 @@ Next paragraph.
     const output = await render(input, { X: () => 'X' });
     expect(output).toMatchInlineSnapshot(`
       "| Example | Result |
-      | :--- | ---: |
+      | :- | -: |
       | a \\| b and \`x \\| y\` | X |"
     `);
   });
