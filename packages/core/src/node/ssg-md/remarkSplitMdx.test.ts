@@ -57,7 +57,7 @@ import Button from '@components/Button'
       /*@jsxImportSource react*/
       import Button from '@components/Button';
       function _createMdxContent(props) {
-        return <><>{"# Hello World\\n\\n"}<Button type="primary" disabled={true}>{"Click me\\n"}</Button></></>;
+        return <><>{"# Hello World\\n\\n"}<Button type="primary" disabled={true}>{"Click me"}</Button></></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -153,7 +153,7 @@ console.log('Hello, world!');
       /*@jsxImportSource react*/
       import Card from '@components';
       function _createMdxContent(props) {
-        return <><>{"# title\\n\\n"}<Card>{"Content inside\\n"}</Card>{"\\nContent outside\\n\\n"}<Card>{"\`\`\`tsx\\nconsole.log('Hello, world!');\\n\`\`\`\\n"}</Card>{"\\n\`\`\`tsx\\nconsole.log('Hello, world!');\\n\`\`\`\\n"}</></>;
+        return <><>{"# title\\n\\n"}<Card>{"Content inside"}</Card>{"\\nContent outside\\n\\n"}<Card>{"\`\`\`tsx\\nconsole.log('Hello, world!');\\n\`\`\`\\n"}</Card>{"\\n\`\`\`tsx\\nconsole.log('Hello, world!');\\n\`\`\`\\n"}</></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -328,7 +328,7 @@ export function Thing() {
       /*@jsxImportSource react*/
       import Foo from '@components';
       function _createMdxContent(props) {
-        return <><><Foo>{"Hello \\n\\n"}<span>{window.bar}</span></Foo></></>;
+        return <><><Foo>{"Hello "}<span>{window.bar}</span></Foo></></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -366,7 +366,7 @@ import Button from 'react';
       import {Table} from '@lynx';
       import Button from 'react';
       function _createMdxContent(props) {
-        return <><><Table />{"\\n<Button>Click\\n</Button>"}</></>;
+        return <><><Table />{"\\n<Button>Click</Button>"}</></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -406,7 +406,7 @@ import Button from 'react';
       import {Table, Card} from '@lynx';
       import Button from 'react';
       function _createMdxContent(props) {
-        return <><><Table />{"\\n<Card />\\n"}<Button>{"Click\\n"}</Button></></>;
+        return <><><Table />{"\\n<Card />\\n"}<Button>{"Click"}</Button></></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -442,7 +442,7 @@ import Button from 'react';
       import {Table} from '@lynx';
       import Button from 'react';
       function _createMdxContent(props) {
-        return <><><Table />{"\\n<Button>Click\\n</Button>"}</></>;
+        return <><><Table />{"\\n<Button>Click</Button>"}</></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});
@@ -549,7 +549,7 @@ import Button from 'react';
       import {Table, Card} from '@lynx';
       import Button from 'react';
       function _createMdxContent(props) {
-        return <><><Table />{"\\n<Card />\\n<Button>Click\\n</Button>"}</></>;
+        return <><><Table />{"\\n<Card />\\n<Button>Click</Button>"}</></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});

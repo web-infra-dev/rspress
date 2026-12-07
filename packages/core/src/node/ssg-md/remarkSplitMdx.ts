@@ -52,32 +52,6 @@ export interface RemarkSplitMdxOptions {
 type JsxNode = MdxJsxFlowElement | MdxJsxTextElement;
 type MdxNode = JsxNode | MdxFlowExpression | MdxTextExpression;
 
-const nativeInlineTags = new Set([
-  'a',
-  'abbr',
-  'b',
-  'bdi',
-  'bdo',
-  'cite',
-  'del',
-  'dfn',
-  'em',
-  'i',
-  'ins',
-  'kbd',
-  'mark',
-  'q',
-  's',
-  'samp',
-  'small',
-  'span',
-  'strong',
-  'sub',
-  'sup',
-  'u',
-  'var',
-]);
-
 const phrasingTypes = new Set<RootContent['type']>([
   'break',
   'delete',
@@ -96,12 +70,18 @@ const phrasingTypes = new Set<RootContent['type']>([
 ]);
 
 function hasInlineChildren(node: JsxNode): boolean {
-  return (
-    node.type === 'mdxJsxTextElement' ||
-    (node.name !== null &&
-      nativeInlineTags.has(node.name) &&
-      node.children.every(child => phrasingTypes.has(child.type)))
-  );
+  return node.children.every(child => phrasingTypes.has(child.type));
+}
+
+function escapeInlineText(value: string): string {
+  return value
+    .replace(/[\\`*_[\]<>~]/g, '\\$&')
+    .replace(/&(?=(?:#[xX][\da-fA-F]+|#\d+|[A-Za-z][A-Za-z\d]*);)/g, '\\&')
+    .replace(
+      /^([ \t]*)(#{1,6}(?=[ \t]|$)|[+-](?=[ \t]|$)|-(?=(?:[ \t]*-){2,}[ \t]*$)|=(?==*[ \t]*$))/gm,
+      '$1\\$2',
+    )
+    .replace(/^([ \t]*\d{1,9})([.)])(?=[ \t]|$)/gm, '$1\\$2');
 }
 
 interface TransformContext {
@@ -274,9 +254,7 @@ class MarkdownWriter {
     }
     if ((inline || this.isLiteralText) && node.type === 'text') {
       this.write(
-        this.isLiteralText
-          ? node.value
-          : node.value.replace(/[\\`*_[\]<>~]/g, '\\$&'),
+        this.isLiteralText ? node.value : escapeInlineText(node.value),
       );
       return;
     }
