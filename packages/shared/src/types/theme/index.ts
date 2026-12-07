@@ -37,10 +37,9 @@ export type LlmsUI =
        * Where to display the LLM UI components.
        * - 'title': Show as buttons in DocHeader below the H1 title (default)
        * - 'outline': Show as separate rows in the outline sidebar
-       * - 'none': Do not automatically render LLM UI components (useful when placing them manually in custom DocHeader or layout slots while keeping `injectLlmsHint` enabled)
        * @default 'title'
        */
-      placement?: 'title' | 'outline' | 'none';
+      placement?: 'title' | 'outline';
     }
   | boolean;
 

@@ -66,7 +66,7 @@ describe('DocHeader', () => {
     );
   });
 
-  it('omits LLMS actions when placement is outline or none', () => {
+  it('omits LLMS actions when placement is outline or ENABLE_LLMS_UI is disabled', () => {
     setEnv('ENABLE_LLMS_UI', true);
     setEnv('SSG_MD', false);
 
@@ -75,7 +75,8 @@ describe('DocHeader', () => {
       '<h1 class="rp-toc-include">Title</h1>',
     );
 
-    llmsUI = { placement: 'none' };
+    llmsUI = true;
+    setEnv('ENABLE_LLMS_UI', false);
     expect(renderToStaticMarkup(<DocHeader>Title</DocHeader>)).toBe(
       '<h1 class="rp-toc-include">Title</h1>',
     );

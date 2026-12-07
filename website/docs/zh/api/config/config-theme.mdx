@@ -581,7 +581,7 @@ type LlmsUI =
       injectLlmsHint?: boolean;
       viewOptions?:
         false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>;
-      placement?: 'title' | 'outline' | 'none';
+      placement?: 'title' | 'outline';
     };
 ```
 
@@ -670,14 +670,13 @@ LlmsViewOptions 下拉菜单的选项。内置选项包括：
 
 ### placement
 
-- **类型**：`'title' | 'outline' | 'none'`
+- **类型**：`'title' | 'outline'`
 - **默认值**：`'title'`
 
 控制 LLMS UI 组件的显示位置。
 
 - `'title'`：在 [DocHeader](/ui/layout-components/doc-header) 中 H1 标题下方以按钮形式显示（默认行为）
 - `'outline'`：在右侧大纲面板中以独立行形式显示
-- `'none'`：不自动渲染 LLMS UI 组件，同时保留 `injectLlmsHint`（适合在自定义 `DocHeader` 或布局插槽中手动摆放按钮）
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
