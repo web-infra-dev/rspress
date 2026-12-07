@@ -242,6 +242,78 @@ describe('getInlineLocaleRedirectScript', () => {
         },
       ).redirectedTo,
     ).toBe('/zh_CN/guide');
+
+    const chineseRegionConfig = {
+      lang: 'en',
+      locales: [
+        { lang: 'en', label: 'English' },
+        { lang: 'zh-CN', label: '简体中文' },
+        { lang: 'zh-TW', label: '繁體中文' },
+      ],
+    };
+
+    // Scripted tag matches language-region before primary-language fallback.
+    expect(
+      runLocaleRedirectScript(chineseRegionConfig, {
+        language: 'zh-Hant-TW',
+        languages: ['zh-Hant-TW', 'en-US'],
+        pathname: '/guide',
+        current: 'en',
+        links: { 'zh-CN': '/zh-CN/guide', 'zh-TW': '/zh-TW/guide' },
+      }).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Scripted tag matches zh-TW before falling back to bare zh.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'en',
+          locales: [
+            { lang: 'en', label: 'English' },
+            { lang: 'zh', label: '简体中文' },
+            { lang: 'zh-TW', label: '繁體中文' },
+          ],
+        },
+        {
+          language: 'zh-Hant-TW',
+          languages: ['zh-Hant-TW', 'en-US'],
+          pathname: '/guide',
+          current: 'en',
+          links: { zh: '/zh/guide', 'zh-TW': '/zh-TW/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Same-primary exact match later in navigator.languages beats primary fallback.
+    expect(
+      runLocaleRedirectScript(chineseRegionConfig, {
+        language: 'zh-Hant-HK',
+        languages: ['zh-hant-hk', 'zh-TW', 'en-US'],
+        pathname: '/guide',
+        current: 'en',
+        links: { 'zh-CN': '/zh-CN/guide', 'zh-TW': '/zh-TW/guide' },
+      }).redirectedTo,
+    ).toBe('/zh-TW/guide');
+
+    // Primary language preference still wins over a different secondary language.
+    expect(
+      runLocaleRedirectScript(
+        {
+          lang: 'fr-FR',
+          locales: [
+            { lang: 'fr-FR', label: 'Français' },
+            { lang: 'en-US', label: 'English' },
+          ],
+        },
+        {
+          language: 'en-GB',
+          languages: ['en-GB', 'fr-FR'],
+          pathname: '/guide',
+          current: 'fr-FR',
+          links: { 'en-US': '/en-US/guide' },
+        },
+      ).redirectedTo,
+    ).toBe('/en-US/guide');
   });
 
   test('normalizes unnormalized base and handles case-insensitive and malformed dev paths', () => {
