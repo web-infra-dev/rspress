@@ -144,6 +144,9 @@ function serializeContainer(
     state: any,
     info: any,
   ): string => {
+    if (isEmptyMdxExpression(node)) {
+      return '';
+    }
     if (
       isJsxNode(node) &&
       !shouldKeepJsxElement(node.name, context.importMap, context.options)
@@ -271,7 +274,7 @@ function serializeLiteral(
   };
   const visit = (nodes: RootContent[]) => {
     for (const node of nodes) {
-      if (node.type === 'mdxjsEsm') continue;
+      if (node.type === 'mdxjsEsm' || isEmptyMdxExpression(node)) continue;
       if (node.type === 'text') {
         text += node.value;
       } else if (node.type === 'paragraph') {
@@ -317,7 +320,7 @@ function normalizeFlowChildren(children: RootContent[]): RootContent[] {
   };
 
   for (const node of children) {
-    if (node.type === 'mdxjsEsm') continue;
+    if (node.type === 'mdxjsEsm' || isEmptyMdxExpression(node)) continue;
     if (inlinePhrasingTypes.has(node.type)) {
       phrasingRun.push(node);
       continue;
@@ -512,6 +515,13 @@ function prepareTree(tree: Root): Omit<TransformContext, 'options'> {
     sentinelStart: SENTINEL_START_CHAR.repeat(maxStartRun + 1),
     sentinelEnd: SENTINEL_END_CHAR,
   };
+}
+
+function isEmptyMdxExpression(node: Root | RootContent): boolean {
+  return (
+    (node.type === 'mdxFlowExpression' || node.type === 'mdxTextExpression') &&
+    node.data?.estree?.body.length === 0
+  );
 }
 
 function isJsxNode(node: Root | RootContent): node is JsxNode {

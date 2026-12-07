@@ -178,6 +178,20 @@ Hello  - inline
     );
   });
 
+  it('omits JSX comment expressions without introducing extra blank lines', async () => {
+    const input = `Before.
+
+{/* Keep these blocks separated without adding extra blank lines. */}
+
+1. First item
+
+Hello {/* inline comment */} world`;
+
+    expect(await render(input)).toBe(
+      'Before.\n\n1. First item\n\nHello  world',
+    );
+  });
+
   it('keeps phrasing inline in block HTML, fragments, and excluded components without &#x20;', async () => {
     expect(await render('<div><code>a</code> to <code>b</code></div>')).toBe(
       '`a` to `b`',
