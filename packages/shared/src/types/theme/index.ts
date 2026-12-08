@@ -35,7 +35,7 @@ export type LlmsUI =
       viewOptions?: false | LlmsViewOption[];
       /**
        * Where to display the LLM UI components.
-       * - 'title': Show as buttons below the H1 title (default)
+       * - 'title': Show as buttons in DocHeader below the H1 title (default)
        * - 'outline': Show as separate rows in the outline sidebar
        * @default 'title'
        */

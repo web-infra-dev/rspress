@@ -1,0 +1,88 @@
+---
+description: DocHeader component for the doc page header, rendering the H1 heading, frontmatter tags, and LLMs actions.
+overviewHeaders: []
+---
+
+# DocHeader
+
+`DocHeader` renders the header area for doc page H1 headings, combining the `<h1>` title, frontmatter `tag`, and built-in LLMs actions (`LlmsCopyButton` and `LlmsViewOptions`) without introducing extra wrapper DOM around `<h1>`.
+
+## Usage
+
+This component is automatically rendered by the default MDX `h1` component and usually does not need to be used manually.
+
+### Customize via props
+
+Wrap `DocHeader` from `@rspress/core/theme-original` in your custom theme to add content before or after the title, or override/hide the built-in `tag` and `actions` areas:
+
+```tsx filename="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">Internal Only</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+### Customize via eject
+
+To take full control of the DOM structure and positioning (for example, placing `LlmsCopyButton` on the right of the heading or moving `Tag` into a separate metadata row), eject the component:
+
+```bash
+npx rspress eject DocHeader
+```
+
+Then re-export it from `theme/index.tsx` and edit `theme/components/DocHeader/index.tsx`:
+
+```tsx filename="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
+
+```
+
+## Props
+
+`DocHeaderProps` extends `React.ComponentProps<'h1'>` with the following optional props:
+
+### beforeTitle
+
+- **Type**: `React.ReactNode`
+- **Default**: `undefined`
+
+Optional content rendered before the heading.
+
+### afterTitle
+
+- **Type**: `React.ReactNode`
+- **Default**: `undefined`
+
+Optional content rendered after the heading and actions.
+
+### tag
+
+- **Type**: `React.ReactNode`
+- **Default**: `<Tag tag={frontmatter.tag} />`
+
+Custom tag element rendered inside the heading. Pass `null` or `false` to hide the default tag.
+
+### actions
+
+- **Type**: `React.ReactNode`
+- **Default**: `<LlmsContainer>` with `LlmsCopyButton` and `LlmsViewOptions` when enabled with `themeConfig.llmsUI.placement: 'title'`
+
+Custom actions area. Pass `null` or `false` to hide the default actions.
+
+## Included components
+
+`DocHeader` consists of the following components:
+
+- [Tag](/ui/layout-components/tag) - Displays frontmatter tags
+- `LlmsContainer` / `LlmsCopyButton` / `LlmsViewOptions` - Displays Markdown copy and AI tool actions
