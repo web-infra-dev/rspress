@@ -13,7 +13,7 @@ _2026 年 12 月 9 日_
 Rspress 2.2 已正式发布，主要更新包括：
 
 - **代码块 `filename` 属性与文件图标**：支持在代码块顶部显示文件路径，并在编译期按需解析内置文件图标。
-- **编译期自动注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时自动写入图片原始 `width` 和 `height`，减少页面布局偏移。
+- **支持编译期注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时写入图片原始 `width` 和 `height`，减少页面布局偏移。
 - **新增 `DocHeader` 组件用于自定义页面 `<h1>`**：支持通过 Props 包装或 `eject` 自定义文档页标题、frontmatter 标签和 LLMs 操作区域。
 - **`Prompt` 组件优化**：优化 SSG-MD Markdown 输出、改进移动端按钮布局。
 - **更新首页默认渐变色**：去掉常见的 AI slop 蓝紫色渐变，调整首页和 `Banner` 的默认渐变配色。
@@ -37,7 +37,7 @@ Rspress 会在编译期从 `@rspress/core/theme` 解析匹配的内置文件图�
 
 你也可以在 `theme/index.tsx` 中覆盖内置图标，或通过 `codeBlockIcons` 为更多扩展名注册自定义图标。详见[代码块](/zh/guide/use-mdx/code-blocks#filename)与[图标](/zh/ui/icons/)。
 
-## 编译期自动注入图片尺寸 \{#compile-time-image-dimensions}
+## 支持编译期注入图片尺寸 \{#compile-time-image-dimensions}
 
 新增 [`markdown.image.addDimensions`](/zh/api/config/config-markdown#markdownimageadddimensions) 配置，可在编译阶段读取本地 Markdown 图片以及 `src` 为字面量的 MDX `<img>` 标签的原始尺寸，并自动补充 `width` 和 `height` 属性，帮助浏览器在图片加载前预留空间，减少累积布局偏移（CLS）。
 
