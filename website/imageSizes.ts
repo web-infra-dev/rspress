@@ -9,6 +9,7 @@ export const imageSizes = {
     height: 1242,
   },
   [`${assetBase}/assets/rspress-banner-v2-1.png`]: { width: 2172, height: 724 },
+  [`${assetBase}/assets/rspress-banner-v2-2.png`]: { width: 2660, height: 886 },
   [`${assetBase}/assets/rspress-full-text-search.png`]: {
     width: 1920,
     height: 1080,
