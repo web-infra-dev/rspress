@@ -112,6 +112,9 @@ export const b = 2;
     expect(resolveFilenameIconExport('scripts/deploy', 'zsh')).toBe(
       'IconCodeShell',
     );
+    expect(resolveFilenameIconExport('scripts/deploy', 'shell')).toBe(
+      'IconCodeShell',
+    );
     expect(resolveFilenameIconExport('config/constructor', 'ts')).toBe(
       'IconCodeTypeScript',
     );

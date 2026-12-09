@@ -224,6 +224,7 @@
     "astro": "IconCodeAstro",
     "yaml": "IconCodeYaml",
     "toml": "IconCodeToml",
+    "shell": "IconCodeShell",
     "shellscript": "IconCodeShell",
     "powershell": "IconCodeShell",
     "bat": "IconCodeShell",
