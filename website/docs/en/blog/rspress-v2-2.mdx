@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 authors: ['sooniter']
-description: 'Rspress 2.2 adds code block filename icons, compile-time image dimensions, a new DocHeader component for customizing page h1 headers, Prompt stability improvements, a community Showcase page, and updated default homepage gradients.'
+description: 'Rspress 2.2 adds code block filename icons, compile-time image dimensions, a new DocHeader component for customizing page h1 headers, Prompt stability improvements, updated default homepage gradients, and a community Showcase page.'
 sidebar: false
 pageType: doc
 ---
@@ -16,8 +16,8 @@ Rspress 2.2 is now available. This release includes:
 - **Compile-time image dimensions**: inject intrinsic `width` and `height` via `markdown.image.addDimensions` to prevent layout shifts.
 - **New `DocHeader` component for customizing page `<h1>`**: wrap or eject `DocHeader` to customize the document heading, frontmatter tags, and LLMs actions.
 - **More stable `Prompt` component**: clean SSG-MD Markdown output, better mobile action layout, and isolated card typography.
-- **Community Showcase page**: browse sites built with Rspress and submit your own project.
 - **Updated default homepage gradients**: moved away from the blue-purple "AI slop" gradient and updated the default homepage and `Banner` gradients.
+- **Community Showcase page**: browse sites built with Rspress and submit your own project.
 
 ## Code block filename meta and file icons
 
@@ -111,14 +111,6 @@ We made several stability improvements to the [`Prompt`](/ui/components/prompt) 
 - **Improved mobile action layout**: On narrow screens, the copy and expand/collapse controls now stack below the header and align to the right instead of crowding the title and description.
 - **Isolated card typography**: Copyable prompt cards apply `rp-not-doc` so document styles and custom theme overrides do not leak into the prompt UI, while `custom` MDX prompts retain standard doc typography.
 
-## Community showcase page
-
-We added a [Showcase](/showcase) page to the Rspress website featuring documentation sites, blogs, and projects built with Rspress—including Lynx, Module Federation, Re.Pack, React Native Testing Library, JumpServer, Xiaomi MiMo, and more.
-
-Building a site with Rspress? We welcome community submissions! Share your site in [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) to get featured on the Showcase page.
-
-We also added a [Presets](/ui/themes) page on the website where you can preview theme presets such as `Minimal` and copy a prompt for your AI agent to apply one to your site.
-
 ## Updated default homepage gradients
 
 The previous default homepage theme relied on blue-purple radial gradients and purple accents (`#a673ff`), a look that has become widely associated with generic AI-generated sites ("AI slop").
@@ -126,6 +118,14 @@ The previous default homepage theme relied on blue-purple radial gradients and p
 In Rspress 2.2, we replaced those blue-purple defaults with a softer blend of subtle warm and sky-blue tones that fade smoothly into `--rp-c-bg` in both light and dark modes. We also introduced `--rp-home-hero-button-bg` for clearer primary button contrast in dark mode and removed the fixed width constraint on the hero brand title.
 
 The [`Banner`](/ui/layout-components/banner) component also derives its default gradient from `--rp-c-brand` instead of using a hardcoded purple gradient. You can customize it at any time with `--rp-banner-background`, or adjust homepage colors through [CSS variables](/ui/vars).
+
+## Community showcase page
+
+We added a [Showcase](/showcase) page to the Rspress website featuring documentation sites, blogs, and projects built with Rspress—including Lynx, Module Federation, Re.Pack, React Native Testing Library, JumpServer, Xiaomi MiMo, and more.
+
+Building a site with Rspress? We welcome community submissions! Share your site in [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) to get featured on the Showcase page.
+
+We also added a [Presets](/ui/themes) page on the website where you can preview theme presets such as `Minimal` and copy a prompt for your AI agent to apply one to your site.
 
 ## More improvements
 

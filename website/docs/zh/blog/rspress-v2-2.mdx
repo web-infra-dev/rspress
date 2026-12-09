@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 authors: ['sooniter']
-description: 'Rspress 2.2 新增代码块文件名图标、编译期图片尺寸注入和用于自定义页面 h1 的 DocHeader 组件，提升 Prompt 组件稳定性，上线社区 Showcase 页面，并更新首页默认渐变色。'
+description: 'Rspress 2.2 新增代码块文件名图标、编译期图片尺寸注入和用于自定义页面 h1 的 DocHeader 组件，提升 Prompt 组件稳定性，更新首页默认渐变色，并上线社区 Showcase 页面。'
 sidebar: false
 pageType: doc
 ---
@@ -16,8 +16,8 @@ Rspress 2.2 已正式发布，主要更新包括：
 - **编译期自动注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时自动写入图片原始 `width` 和 `height`，减少页面布局偏移。
 - **新增 `DocHeader` 组件用于自定义页面 `<h1>`**：支持通过 Props 包装或 `eject` 自定义文档页标题、frontmatter 标签和 LLMs 操作区域。
 - **`Prompt` 组件更稳定**：优化 SSG-MD Markdown 输出、改进移动端操作按钮布局，并隔离卡片排版样式。
-- **上线社区 Showcase 页面**：展示使用 Rspress 构建的各类网站，欢迎提交你的项目。
 - **更新首页默认渐变色**：去掉常见的 AI slop 蓝紫色渐变，调整首页和 `Banner` 的默认渐变配色。
+- **上线社区 Showcase 页面**：展示使用 Rspress 构建的各类网站，欢迎提交你的项目。
 
 ## 代码块 filename 属性与文件图标 \{#code-block-filename-meta-and-file-icons}
 
@@ -111,14 +111,6 @@ npx rspress eject DocHeader
 - **改进移动端操作区布局**：在窄屏设备上，复制和折叠按钮改为换行并右对齐，避免挤压标题和描述文案。
 - **隔离卡片排版样式**：可复制提示词卡片增加了 `rp-not-doc` 类名，避免文档正文样式或自定义主题样式影响提示词卡片自身排版；`custom` 模式下的 MDX 内容仍保留文档样式。
 
-## 新增社区 Showcase 页面 \{#community-showcase-page}
-
-我们在 Rspress 官网新增了 [Showcase](/zh/showcase) 页面，收录了社区使用 Rspress 构建的文档站、博客和项目站点，包括 Lynx、Module Federation、Re.Pack、React Native Testing Library、JumpServer、Xiaomi MiMo 等。
-
-如果你的项目也在使用 Rspress，欢迎在 [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) 中分享你的站点，我们将持续更新 Showcase 页面！
-
-此外，官网还上线了[主题预设](/zh/ui/themes)页面，支持在线预览 `Minimal` 等主题预设，并可一键复制提示词交给 AI Agent 应用到你的文档站中。
-
 ## 更新首页默认渐变色 \{#updated-default-homepage-gradients}
 
 此前的默认首页主题大量使用了蓝紫径向渐变和紫色辅色（`#a673ff`），这类配色如今很容易让人联想到千篇一律的 AI 生成模板（AI slop）。
@@ -126,6 +118,14 @@ npx rspress eject DocHeader
 在 Rspress 2.2 中，我们去掉了这组蓝紫色默认渐变，在明暗模式下改用更轻盈克制的暖色与天蓝色过渡，并平滑融入页面背景 `--rp-c-bg`；同时新增 `--rp-home-hero-button-bg` 变量以保证暗色模式下主按钮的对比度，并移除了 Hero 品牌标题的固定宽度限制。
 
 [`Banner`](/zh/ui/layout-components/banner) 组件的默认背景渐变也改为基于 `--rp-c-brand` 派生，不再硬编码偏紫色的渐变。你仍然可以随时通过 `--rp-banner-background` 或[全局 CSS 变量](/zh/ui/vars)调整配色。
+
+## 新增社区 Showcase 页面 \{#community-showcase-page}
+
+我们在 Rspress 官网新增了 [Showcase](/zh/showcase) 页面，收录了社区使用 Rspress 构建的文档站、博客和项目站点，包括 Lynx、Module Federation、Re.Pack、React Native Testing Library、JumpServer、Xiaomi MiMo 等。
+
+如果你的项目也在使用 Rspress，欢迎在 [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) 中分享你的站点，我们将持续更新 Showcase 页面！
+
+此外，官网还上线了[主题预设](/zh/ui/themes)页面，支持在线预览 `Minimal` 等主题预设，并可一键复制提示词交给 AI Agent 应用到你的文档站中。
 
 ## 更多改进 \{#more-improvements}
 
