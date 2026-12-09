@@ -6,6 +6,7 @@ tag: theme-only
 # Built-in icons
 
 import { SvgWrapper, SourceCode } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 When Rspress uses icons, it uses a `SvgWrapper` component to render icons. It supports icon as a URL or an svgr React component:
 
@@ -236,6 +237,8 @@ export default () => {
 ```
 
 ## Add icons for more filenames or extensions
+
+<VersionBadge version="2.2.0" />
 
 When using [`filename`](/guide/use-mdx/code-blocks#filename), you can add icons for filenames or extensions that do not have a dedicated icon by exporting `codeBlockIcons` from `theme/index.tsx`. For example, `justfile` matches a code block with `filename="justfile"`, while `.zig` matches any filename ending in `.zig`, such as `main.zig`.
 

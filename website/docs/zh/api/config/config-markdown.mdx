@@ -2,6 +2,8 @@
 description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 语法，配置 Shiki 代码高亮、链接校验、图片尺寸及全局 MDX 组件。
 ---
 
+import { VersionBadge } from '../../../components/VersionBadge';
+
 # Markdown 配置
 
 使用 `markdown` 增强 Markdown 和 MDX 语法，配置代码高亮、链接和图片检查以及全局 MDX 组件。
@@ -228,6 +230,8 @@ export type RemarkImageOptions = {
 配置图片校验和尺寸。
 
 ### markdown.image.addDimensions
+
+<VersionBadge version="2.2.0" />
 
 - **类型**：`boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
 - **默认值**：`false`

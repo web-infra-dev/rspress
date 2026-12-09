@@ -3,6 +3,7 @@ description: 使用 Shiki 实现编译时代码高亮，支持文件名与文件
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 # 代码块
 
@@ -47,6 +48,8 @@ const HelloCodeBlockTitle = props => {
 ```
 
 ## 文件名 \{#filename}
+
+<VersionBadge version="2.2.0" />
 
 使用 `filename` 可以在代码块上方显示文件名或路径。
 
