@@ -1,0 +1,153 @@
+---
+date: 2026-12-09
+authors: ['sooniter']
+description: 'Rspress 2.2 refreshes default homepage gradients, adds compile-time image dimensions, code block filename icons, and an ejectable DocHeader component, improves Prompt stability, and introduces a community Showcase page.'
+sidebar: false
+pageType: doc
+---
+
+_December 9, 2026_
+
+# Announcing Rspress 2.2
+
+Rspress 2.2 is now available. This release includes:
+
+- **Refreshed default homepage gradients**: moved away from the generic blue-purple gradient to cleaner, lighter default gradients across the homepage and `Banner`.
+- **Compile-time image dimensions**: inject intrinsic `width` and `height` via `markdown.image.addDimensions` to prevent layout shifts.
+- **Ejectable `DocHeader` component**: customize or eject the document `<h1>` header area, including frontmatter tags and LLMs actions.
+- **More stable `Prompt` component**: clean SSG-MD Markdown output, better mobile action layout, and isolated card typography.
+- **Code block `filename` meta with file icons**: show file paths with tree-shaken built-in icons above code blocks.
+- **Community Showcase page**: explore sites built with Rspress and share your own project.
+
+## Refreshed default homepage gradients
+
+The previous default homepage theme relied on blue-purple radial gradients and purple accents (`#a673ff`), a look that has become widely associated with generic AI-generated sites ("AI slop").
+
+In Rspress 2.2, we refreshed the default homepage gradients in both light and dark modes with a cleaner blend of subtle warm and sky-blue tones that fade smoothly into `--rp-c-bg`. We also introduced `--rp-home-hero-button-bg` to keep primary hero button contrast crisp in dark mode, and removed the fixed width constraint on the hero brand title.
+
+The [`Banner`](/ui/layout-components/banner) component also derives its default gradient from `--rp-c-brand` instead of using a hardcoded purple gradient. You can customize it at any time with `--rp-banner-background`, or adjust homepage colors through [CSS variables](/ui/vars).
+
+## Compile-time image dimensions
+
+[`markdown.image.addDimensions`](/api/config/config-markdown#markdownimageadddimensions) reads intrinsic image dimensions at compile time and injects `width` and `height` attributes onto local Markdown images and MDX `<img>` tags with literal `src` values. This lets browsers reserve layout space before images load and reduces cumulative layout shift (CLS).
+
+Existing `width` or `height` attributes and MDX tags using spread attributes are left untouched.
+
+For remote images, you can declare known dimensions in `sizes` to avoid network requests during builds, or allow compile-time probing for trusted hosts via `remote.origins`:
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress reads only as much of each image as needed to determine its dimensions and caches results across repeated references in the same compilation. Remote requests do not follow redirects, and `checkDeadImages` continues to run normally.
+
+## Ejectable DocHeader component
+
+We extracted [`DocHeader`](/ui/layout-components/doc-header) from the default MDX `h1` renderer so you can customize the document page header cleanly.
+
+`DocHeader` combines the `<h1>` title, frontmatter `tag`, and built-in LLMs actions (`LlmsCopyButton` and `LlmsViewOptions`) in a Fragment without adding extra wrapper DOM around `<h1>`.
+
+You can wrap `DocHeader` from `@rspress/core/theme-original` in your custom theme to insert content before or after the title, or override and hide the default `tag` and `actions`:
+
+```tsx filename="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">Internal Only</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+If you need full control over DOM structure and element placement, eject the component directly:
+
+```bash
+npx rspress eject DocHeader
+```
+
+## More stable `Prompt` component
+
+We made several stability improvements to the [`Prompt`](/ui/components/prompt) component based on real-world usage across our own docs:
+
+- **Clean SSG-MD Markdown output**: During SSG-MD builds, `Prompt` now renders structured Markdown containing the title, optional description, and prompt body inside `<prompt>...</prompt>` (or the eyebrow and children in `custom` mode), omitting interactive button chrome so AI agents reading `.md` files and `llms.txt` receive clean instructions.
+- **Improved mobile action layout**: On narrow screens, the copy and expand/collapse controls now stack below the header and align to the right instead of crowding the title and description.
+- **Isolated card typography**: Copyable prompt cards apply `rp-not-doc` so document styles and custom theme overrides do not leak into the prompt UI, while `custom` MDX prompts retain standard doc typography.
+
+## Code block filename meta and file icons
+
+Code blocks now support the `filename` meta attribute alongside `title`:
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+Rspress resolves a matching built-in icon from `@rspress/core/theme` at compile time—checking the filename and extension first, then falling back to the code block language and finally `IconCodeFile`—so unused icons are tree-shaken out of the build.
+
+You can replace built-in file icons or register icons for additional extensions via `codeBlockIcons` in `theme/index.tsx`. See [Code blocks](/guide/use-mdx/code-blocks#filename) and [Icons](/ui/icons/) for details.
+
+## Community showcase page
+
+We added a [Showcase](/showcase) page to the Rspress website highlighting real-world documentation sites, blogs, and projects built with Rspress—including Lynx, Module Federation, Re.Pack, React Native Testing Library, JumpServer, Xiaomi MiMo, and more.
+
+Building a site with Rspress? We welcome community submissions! Share your site in [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) to get featured on the Showcase page.
+
+We also added a [Presets](/ui/themes) page on the website where you can preview theme presets such as `Minimal` and copy a prompt for your AI agent to apply one to your site.
+
+## More improvements
+
+- **Sitemap HTML link discovery**: Production builds now automatically add a `<link rel="sitemap" type="application/xml">` tag to each page's HTML `<head>`. Configure or disable it with [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag).
+- **Custom CDN providers and `vlt` support**: [`CdnTabs`](/ui/components/cdn-tabs) supports custom CDN providers through `additionalTabs`, and [`PackageManagerTabs`](/ui/components/package-manager-tabs) adds a built-in `vlt` tab.
+- **View as Markdown and bundled agent skills**: `llmsUI` adds a **View as Markdown** option in the page menu, and `@rspress/core` now ships official Rspress agent skills (`rspress-best-practices`, `rspress-custom-theme`, `rspress-description-generator`, and `rspress-docs-generator`) directly in the npm package.
+- **Build and runtime performance**: Added O(1) lookup maps for route and page data resolution, pre-indexed sidebar ordering for `llms.txt` generation, memoized `Overview` grouping, and enabled Rspack's built-in runtime by default.
+
+## Upgrade checklist
+
+- [ ] Update `@rspress/core` and any official plugins used by your project, for example:
+
+  ```json filename="package.json"
+  {
+    "devDependencies": {
+      "@rspress/core": "~2.2.0",
+      "@rspress/plugin-preview": "~2.2.0",
+      "@rspress/plugin-twoslash": "~2.2.0"
+    }
+  }
+  ```
+
+- [ ] Optionally enable [`markdown.image.addDimensions`](/api/config/config-markdown#markdownimageadddimensions) to inject compile-time image dimensions and reduce layout shifts.
+- [ ] If you customized homepage or `Banner` gradient CSS variables, verify your light and dark theme styles after upgrading.
+- [ ] If you previously overrode the MDX `h1` component to customize doc headers or LLMs actions, consider wrapping or ejecting [`DocHeader`](/ui/layout-components/doc-header) instead.
+
+See the [Rspress 2.2 Release Notes](https://github.com/web-infra-dev/rspress/releases/tag/v2.2.0) for the complete changelog.
+
+Thank you to everyone who contributed to this release! Share feedback on [GitHub](https://github.com/web-infra-dev/rspress), or join the conversation on [Discord](https://discord.gg/mkVw5zPAtf).

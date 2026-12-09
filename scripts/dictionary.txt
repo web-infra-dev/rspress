@@ -43,6 +43,7 @@ deepmerge
 describedby
 directorytest
 docgen
+docheader
 docsite
 domcontentloaded
 envinfo
