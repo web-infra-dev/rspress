@@ -1,11 +1,11 @@
 import { useLang, usePages } from '@rspress/core/runtime';
 import { Link, renderInlineMarkdown } from '@rspress/core/theme';
-import type { BlogAvatarAuthor } from '@rstack-dev/doc-ui/blog-avatar';
-import { BlogBackground } from '@rstack-dev/doc-ui/blog-background';
+import type { BlogAvatarAuthor } from '@rstackjs/doc-ui/blog-avatar';
+import { BlogBackground } from '@rstackjs/doc-ui/blog-background';
 import {
   BlogList as BaseBlogList,
   type BlogListItem,
-} from '@rstack-dev/doc-ui/blog-list';
+} from '@rstackjs/doc-ui/blog-list';
 
 const AUTHORS = {
   sooniter: {
