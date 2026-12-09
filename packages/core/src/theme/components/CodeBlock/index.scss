@@ -26,6 +26,13 @@
   overflow-wrap: anywhere;
 }
 
+@supports (text-box: trim-both cap alphabetic) {
+  .rp-codeblock__title-icon + .rp-codeblock__title-text {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc((1lh - 1cap) / 2);
+  }
+}
+
 .rp-codeblock__title-icon {
   display: inline-flex;
   align-items: center;

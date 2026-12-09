@@ -148,6 +148,32 @@ test.describe('Shiki code blocks', async () => {
     expect(filenameHtml).not.toContain('data:image/svg+xml');
   });
 
+  test('centers the file icon on the filename cap height', async ({ page }) => {
+    await page.goto(`http://localhost:${appPort}/filename`);
+    const titles = page.locator('.rp-codeblock__title');
+    const filenameHeader = titles.nth(1);
+    const filename = filenameHeader.getByText('src/index.ts', { exact: true });
+    const centerOffset = await filename.evaluate(label => {
+      const cap = document.createElement('span');
+      cap.style.cssText =
+        'display: inline-block; width: 0; height: 1cap; vertical-align: baseline';
+      label.append(cap);
+
+      const capBox = cap.getBoundingClientRect();
+      const iconBox = label.previousElementSibling!.getBoundingClientRect();
+      cap.remove();
+      return (
+        iconBox.top + iconBox.height / 2 - (capBox.top + capBox.height / 2)
+      );
+    });
+
+    expect(Math.abs(centerOffset)).toBeLessThan(0.5);
+    const plainHeader = titles.last();
+    expect(await filenameHeader.boundingBox()).toMatchObject({
+      height: expect.closeTo((await plainHeader.boundingBox())!.height, 0),
+    });
+  });
+
   test('should support lineNumbers and wrapCode meta attributes', async ({
     page,
   }) => {
