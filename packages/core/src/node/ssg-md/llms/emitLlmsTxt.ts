@@ -10,6 +10,7 @@ import {
   type UserConfig,
 } from '@rspress/shared';
 import { matchPath } from 'react-router-dom';
+import { getLlmsOutputPrefix } from '../../../ssgMdPaths';
 import type { RouteService } from '../../route/RouteService';
 import { generateLlmsFullTxt, generateLlmsTxt } from './llmsTxt';
 
@@ -128,10 +129,12 @@ export async function emitLlmsTxt(
       mdContents,
     );
 
-    const langPrefix = defaultLang === lang ? '' : `${lang}/`;
-    const versionPrefix =
-      isMultiVersion && version !== defaultVersion ? `${version}/` : '';
-    const prefix = `${versionPrefix}${langPrefix}`;
+    const prefix = getLlmsOutputPrefix(
+      lang,
+      version,
+      defaultLang,
+      defaultVersion,
+    );
 
     emitAsset(`${prefix}llms.txt`, llmsTxtContent);
     emitAsset(`${prefix}llms-full.txt`, llmsFullTxtContent);

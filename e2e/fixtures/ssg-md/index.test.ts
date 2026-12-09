@@ -151,6 +151,17 @@ test('llms should be enabled by default', async () => {
     path.join(docBuildDir, 'index.html'),
     'utf-8',
   );
+  const head = indexHtml.split('</head>')[0];
+  expect(head.match(/rel="alternate" type="text\/markdown"/g)).toHaveLength(1);
+  expect(head).toContain('href="https://example.com/docs/index.md"');
+  expect(head.match(/rel="describedby"/g)).toHaveLength(1);
+  expect(head).toContain('href="https://example.com/docs/llms.txt"');
+  const notFoundHtml = await fs.readFile(
+    path.join(docBuildDir, '404.html'),
+    'utf-8',
+  );
+  expect(notFoundHtml).not.toContain('type="text/markdown"');
+  expect(notFoundHtml).not.toContain('rel="describedby"');
   const hintHtml = indexHtml.match(
     /<div[^>]*class="rp-llms-hint"[\s\S]*?<\/div>/,
   )?.[0];
@@ -242,6 +253,27 @@ for (const { ssg, llms, config } of [
     );
     expect(html.includes('<div id="__rspress_root"></div>')).toBe(!ssg);
     expect(html.includes('Rspress uses')).toBe(ssg);
+    const componentsHtml = await fs.readFile(
+      path.join(docBuildDir, 'components.html'),
+      'utf-8',
+    );
+    for (const [pageHtml, markdownFilename] of [
+      [html, 'index.md'],
+      [componentsHtml, 'components.md'],
+    ]) {
+      const head = pageHtml.split('</head>')[0];
+      if (llms) {
+        expect(head).toContain(
+          `<link rel="alternate" type="text/markdown" href="https://example.com/docs/${markdownFilename}">`,
+        );
+        expect(head).toContain(
+          '<link rel="describedby" href="https://example.com/docs/llms.txt">',
+        );
+      } else {
+        expect(head).not.toContain('rel="alternate" type="text/markdown"');
+        expect(head).not.toContain('rel="describedby"');
+      }
+    }
 
     const files = await fs.readdir(docBuildDir);
     for (const file of ['index.md', 'llms.txt', 'llms-full.txt']) {
@@ -293,7 +325,7 @@ for (const { ssg, llms, config } of [
   });
 }
 
-test('llms directive hint should be configurable', async () => {
+test('disabling the llms directive hint keeps the discovery links', async () => {
   const appDir = import.meta.dirname;
   await runBuildCommand(appDir, 'rspress-no-llms-hint.config.ts');
 
@@ -302,4 +334,16 @@ test('llms directive hint should be configurable', async () => {
     'utf-8',
   );
   expect(indexHtml).not.toContain('For AI agents:');
+  const head = indexHtml.split('</head>')[0];
+  expect(head).toContain(
+    '<link rel="alternate" type="text/markdown" href="https://example.com/docs/index.md"',
+  );
+  expect(head).toContain(
+    '<link rel="describedby" href="https://example.com/docs/llms.txt"',
+  );
+  const indexMd = await fs.readFile(
+    path.join(appDir, 'doc_build', 'index.md'),
+    'utf-8',
+  );
+  expect(indexMd).not.toContain('For AI agents:');
 });

@@ -40,6 +40,7 @@ craco
 crossorigin
 datauri
 deepmerge
+describedby
 directorytest
 docgen
 docsite

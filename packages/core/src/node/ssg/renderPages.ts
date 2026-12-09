@@ -14,6 +14,7 @@ import {
   type AlternateLinksByRoute,
 } from './alternateLinks';
 import { routePath2HtmlFileName } from './htmlFile';
+import type { HtmlRenderContext } from './htmlRenderContext';
 import { renderHtmlTemplate } from './renderHtmlTemplate';
 import { renderPage } from './renderPage';
 import {
@@ -22,6 +23,20 @@ import {
   SSGWorkerThreadRecyclerMaxMemory,
   SSGWorkerThreadTaskSize,
 } from './ssgEnv';
+
+function createHtmlRenderContext(
+  routeService: RouteService,
+  config: UserConfig,
+): HtmlRenderContext {
+  return {
+    base: config.base,
+    siteOrigin: config.siteOrigin,
+    defaultLang: routeService.getDefaultLang(),
+    defaultVersion: routeService.getDefaultVersion(),
+    ssg: config.ssg ?? true,
+    enableSsgMd: Boolean(config.llms),
+  };
+}
 
 export async function renderPages(
   routeService: RouteService,
@@ -33,7 +48,8 @@ export async function renderPages(
   routeChunkAssets?: RouteChunkAssetsManifest,
 ) {
   const startTime = Date.now();
-  const ssg = config.ssg ?? true;
+  const context = createHtmlRenderContext(routeService, config);
+  const { ssg } = context;
 
   try {
     const routes = routeService.getRoutes();
@@ -76,6 +92,7 @@ export async function renderPages(
               alternateLinksByRoute,
               emitAsset,
               routeChunkAssets,
+              context,
             ),
           );
         } else {
@@ -130,6 +147,7 @@ export async function renderPages(
             alternateLinksByRoute,
             distPath: workerOutputDistPath,
             routeChunkAssets,
+            context,
           },
         },
       });
@@ -164,6 +182,7 @@ export async function renderPages(
             ssrBundlePath,
             alternateLinksByRoute[route.routePath] ?? [],
             routeChunkAssets,
+            context,
           );
 
           const fileName = routePath2HtmlFileName(route.routePath);
@@ -194,6 +213,7 @@ async function renderCSRPage(
   alternateLinksByRoute: AlternateLinksByRoute,
   emitAsset: (assetName: string, content: string | Buffer) => void,
   routeChunkAssets?: RouteChunkAssetsManifest,
+  context?: HtmlRenderContext,
 ) {
   const html = await renderHtmlTemplate(
     htmlTemplate,
@@ -202,6 +222,7 @@ async function renderCSRPage(
     '',
     alternateLinksByRoute[route.routePath] ?? [],
     routeChunkAssets,
+    context,
   );
   const fileName = routePath2HtmlFileName(route.routePath);
   emitAsset(fileName, html);
@@ -216,6 +237,7 @@ export async function renderCSRPages(
 ) {
   const routes = routeService.getRoutes();
   const alternateLinksByRoute = createAlternateLinksByRoute(routes, config);
+  const context = createHtmlRenderContext(routeService, config);
   if (!routeService.isExistRoute('/404')) {
     // @ts-expect-error 404 page is special
     routes.push({ routePath: '/404' });
@@ -230,6 +252,7 @@ export async function renderCSRPages(
         alternateLinksByRoute,
         emitAsset,
         routeChunkAssets,
+        context,
       );
     }),
   );

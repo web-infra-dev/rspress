@@ -1,6 +1,11 @@
 import type { RouteMeta } from '@rspress/shared';
 import { describe, expect, it } from '@rstest/core';
-import { APP_HTML_MARKER, HEAD_MARKER, META_GENERATOR } from '../constants';
+import {
+  APP_HTML_MARKER,
+  HEAD_MARKER,
+  META_GENERATOR,
+  RSPRESS_VERSION,
+} from '../constants';
 import { renderHtmlTemplate } from './renderHtmlTemplate';
 
 const route: RouteMeta = {
@@ -14,6 +19,87 @@ const route: RouteMeta = {
 };
 
 describe('renderHtmlTemplate', () => {
+  it('preserves the insertion order of built-in and configured head tags', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${META_GENERATOR}${HEAD_MARKER}</head>`,
+      [
+        currentRoute => [
+          'meta',
+          { name: 'test', content: currentRoute.routePath },
+        ],
+      ],
+      route,
+      '',
+      [{ href: '/zh/guide/', hrefLang: 'zh' }],
+      {
+        assetPrefix: '/',
+        isModule: true,
+        crossOriginLoading: false,
+        assets: { '/guide/': ['static/guide.js'] },
+      },
+      { defaultLang: '', defaultVersion: '', ssg: true, enableSsgMd: true },
+    );
+
+    expect(html).toBe(
+      [
+        '<head>',
+        `<meta name="generator" content="Rspress v${RSPRESS_VERSION}">`,
+        '<link rel="modulepreload" href="/static/guide.js">',
+        '<meta name="test" content="/guide/">',
+        '<link rel="alternate" hreflang="zh" href="/zh/guide/">',
+        '<link rel="alternate" type="text/markdown" href="/guide/index.md">',
+        '<link rel="describedby" href="/llms.txt">',
+        '</head>',
+      ].join(''),
+    );
+  });
+
+  it('links to the generated Markdown and locale-specific index', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${HEAD_MARKER}</head>`,
+      [],
+      { ...route, routePath: '/v1/zh/文档 & FAQ/', lang: 'zh', version: 'v1' },
+      '',
+      [],
+      undefined,
+      {
+        base: '/v1/',
+        siteOrigin: 'https://example.com',
+        defaultLang: 'en',
+        defaultVersion: 'v2',
+        ssg: false,
+        enableSsgMd: true,
+      },
+    );
+
+    expect(html).toBe(
+      '<head><link rel="alternate" type="text/markdown" href="https://example.com/v1/v1/zh/%E6%96%87%E6%A1%A3%20%26%20FAQ/index.md"><link rel="describedby" href="https://example.com/v1/v1/zh/llms.txt"></head>',
+    );
+  });
+
+  it('does not emit SSG-MD links just because site context is available', async () => {
+    const html = await renderHtmlTemplate(
+      `<head>${HEAD_MARKER}</head>`,
+      [],
+      route,
+      '',
+      [{ href: '/zh/guide/', hrefLang: 'zh' }],
+      undefined,
+      {
+        base: '/docs/',
+        siteOrigin: 'https://example.com',
+        defaultLang: 'en',
+        defaultVersion: '',
+        ssg: true,
+        enableSsgMd: false,
+      },
+    );
+
+    expect(html).toBe(
+      '<head><link rel="alternate" hreflang="zh" href="/zh/guide/"></head>',
+    );
+  });
+
   it('injects preload links for the current route chunks', async () => {
     const html = await renderHtmlTemplate(
       `<html><head>${META_GENERATOR}${HEAD_MARKER}</head><body>${APP_HTML_MARKER}</body></html>`,
