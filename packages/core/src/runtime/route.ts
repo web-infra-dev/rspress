@@ -20,10 +20,18 @@ import { removeBase, removeTrailingSlash } from './utils';
  * - /API/CONFIG → /api/config (case-insensitive)
  */
 function normalizeRoutePath(routePath: string) {
-  return cleanUrl(decodeURIComponent(routePath))
+  const decoded = routePath.includes('%')
+    ? decodeURIComponent(routePath)
+    : routePath;
+  return cleanUrl(decoded)
     .replace(/\.html$/, '')
     .replace(/\/index$/, '/')
     .toLowerCase();
+}
+
+function normalizeRouteKey(routePath: string) {
+  const normalized = normalizeRoutePath(routePath);
+  return normalized.endsWith('/') ? normalized : `${normalized}/`;
 }
 
 /**
@@ -42,78 +50,39 @@ export function matchPath(
   pattern: string,
   pathname: string,
 ): { path: string } | null {
-  // Normalize both pattern and pathname for comparison
-  // Always add trailing slash for consistent comparison
-  const normalizedPattern = normalizeRoutePath(pattern);
-  const normalizedPathname = normalizeRoutePath(pathname);
-
-  const normalizedPatternWithSlash = normalizedPattern.endsWith('/')
-    ? normalizedPattern
-    : `${normalizedPattern}/`;
-  const normalizedPathnameWithSlash = normalizedPathname.endsWith('/')
-    ? normalizedPathname
-    : `${normalizedPathname}/`;
-
-  // Exact match (case-insensitive)
-  if (normalizedPatternWithSlash === normalizedPathnameWithSlash) {
+  // Exact match (case-insensitive, trailing-slash insensitive)
+  if (normalizeRouteKey(pattern) === normalizeRouteKey(pathname)) {
     return { path: pattern };
   }
 
   return null;
 }
 
-// Sort routes by path length (longest first) to match most specific routes first
-const sortedRoutes = [...routes].sort((a, b) => {
-  const pathA = a.path || '';
-  const pathB = b.path || '';
-  return pathB.length - pathA.length;
-});
-
-/**
- * Simple implementation of matchRoutes to find matching routes
- * Better performance alternative of `import { matchRoutes } from 'react-router-dom'`
- * @param _routes - Array of routes (unused, uses pre-sorted sortedRoutes)
- * @param pathname - The pathname to match
- * @returns Array of matched routes with route object, or null if no match
- */
-function matchRoutes(
-  _routes: Route[],
-  pathname: string,
-): Array<{ route: Route }> | null {
+// Sort routes by path length (longest first) to preserve specificity,
+// then index into a Map for O(1) exact lookups on both hits and misses.
+function createRouteMap(routeList: Route[]): Map<string, Route> {
+  const sortedRoutes = [...routeList].sort(
+    (a, b) => (b.path || '').length - (a.path || '').length,
+  );
+  const map = new Map<string, Route>();
   for (const route of sortedRoutes) {
-    const routePath = route.path || '';
-    const match = matchPath(routePath, pathname);
-
-    if (match) {
-      return [{ route }];
+    const key = normalizeRouteKey(route.path || '');
+    if (!map.has(key)) {
+      map.set(key, route);
     }
   }
-
-  return null;
+  return map;
 }
 
-const cache = new Map<string, Route>();
+const routeMap = createRouteMap(routes);
+
 /**
  * this is a bridge of two core features Sidebar and RouteService
  * @param pathname useLocation().pathname
  * @returns
  */
 export function pathnameToRouteService(pathname: string): Route | undefined {
-  // Strip hash and search parameters before processing
-  const normalizedPathname = normalizeRoutePath(pathname);
-
-  // Use normalized pathname as cache key for case-insensitive caching
-  const cacheItem = cache.get(normalizedPathname);
-  if (cacheItem) {
-    return cacheItem;
-  }
-
-  const matched = matchRoutes(routes, normalizedPathname);
-  const route: Route | undefined = matched?.[0]?.route;
-  if (route) {
-    cache.set(normalizedPathname, route);
-  }
-  return route;
+  return routeMap.get(normalizeRouteKey(pathname));
 }
 
 /**
