@@ -132,7 +132,6 @@ We also added a [Presets](/ui/themes) page on the website where you can preview 
 - **Sitemap HTML link discovery**: Production builds now automatically add a `<link rel="sitemap" type="application/xml">` tag to each page's HTML `<head>`. Configure or disable it with [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag).
 - **Custom CDN providers and `vlt` support**: [`CdnTabs`](/ui/components/cdn-tabs) supports custom CDN providers through `additionalTabs`, and [`PackageManagerTabs`](/ui/components/package-manager-tabs) adds a built-in `vlt` tab.
 - **View as Markdown and bundled agent skills**: `llmsUI` adds a **View as Markdown** option in the page menu, and `@rspress/core` now ships official Rspress agent skills (`rspress-best-practices`, `rspress-custom-theme`, `rspress-description-generator`, and `rspress-docs-generator`) directly in the npm package.
-- **Build and runtime performance**: Added O(1) lookup maps for route and page data resolution, pre-indexed sidebar ordering for `llms.txt` generation, memoized `Overview` grouping, and enabled Rspack's built-in runtime by default.
 
 ## Upgrade checklist
 

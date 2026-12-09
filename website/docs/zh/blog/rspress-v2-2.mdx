@@ -132,7 +132,6 @@ npx rspress eject DocHeader
 - **Sitemap HTML 链接发现**：生产构建现在会自动在页面 HTML `<head>` 中注入 `<link rel="sitemap" type="application/xml">` 标签，可通过 [`sitemap.discovery.linkTag`](/zh/api/config/config-basic#sitemapdiscoverylinktag) 自定义或关闭。
 - **自定义 CDN 源与 `vlt` 支持**：[`CdnTabs`](/zh/ui/components/cdn-tabs) 支持通过 `additionalTabs` 添加自定义 CDN 提供商，[`PackageManagerTabs`](/zh/ui/components/package-manager-tabs) 新增内置 `vlt` 标签页。
 - **View as Markdown 与内置 Agent Skills**：`llmsUI` 菜单新增 **View as Markdown** 选项；`@rspress/core` 的 npm 包现在直接内置官方 Rspress Agent Skills（`rspress-best-practices`、`rspress-custom-theme`、`rspress-description-generator` 和 `rspress-docs-generator`）。
-- **构建与运行时性能优化**：运行时路由和页面数据查找改用 O(1) Map 索引，优化 `llms.txt` 生成时的侧边栏排序预索引和 `Overview` 分组缓存，并默认启用 Rspack 内置 runtime。
 
 ## 升级检查清单 \{#upgrade-checklist}
 
