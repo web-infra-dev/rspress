@@ -1,0 +1,170 @@
+---
+date: 2026-12-09
+authors: ['sooniter']
+description: 'Rspress 2.2 新增代码块文件名图标、编译期图片尺寸注入和用于自定义页面 h1 的 DocHeader 组件，优化 Prompt 组件，更新首页默认渐变色，并上线社区 Showcase 页面。'
+sidebar: false
+pageType: doc
+head:
+  - - meta
+    - property: og:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
+  - - meta
+    - property: og:image:width
+      content: '1731'
+  - - meta
+    - property: og:image:height
+      content: '909'
+  - - meta
+    - name: twitter:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
+---
+
+_2026 年 12 月 9 日_
+
+# Rspress 2.2 发布公告 \{#announcing-rspress-22}
+
+Rspress 2.2 已正式发布，主要更新包括：
+
+- **代码块 `filename` 属性与文件图标**：支持在代码块顶部显示文件路径，并在编译期按需解析内置文件图标。
+- **支持编译期注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时写入图片原始 `width` 和 `height`，减少页面布局偏移。
+- **新增 `DocHeader` 组件用于自定义页面 `<h1>`**：更方便地定制文档页标题和顶部操作区。
+- **`Prompt` 组件优化**：优化 SSG-MD Markdown 输出、改进移动端按钮布局。
+- **更新首页默认渐变色**：去掉常见的 AI slop 蓝紫色渐变，调整首页和 `Banner` 的默认渐变配色。
+- **上线社区 Showcase 页面**：展示使用 Rspress 构建的各类网站，欢迎提交你的项目。
+
+## 代码块 filename 属性与文件图标 \{#code-block-filename-meta-and-file-icons}
+
+代码块现支持使用 `filename` meta 属性展示文件名或路径：
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+Rspress 会在编译期从 `@rspress/core/theme` 解析匹配的内置文件图标（优先匹配文件名和扩展名，其次回退到代码块语言，最后回退到 `IconCodeFile`），未使用的图标会被自动 tree-shaking 移除。
+
+你也可以在 `theme/index.tsx` 中覆盖内置图标，或通过 `codeBlockIcons` 为更多扩展名注册自定义图标。详见[代码块](/zh/guide/use-mdx/code-blocks#filename)与[图标](/zh/ui/icons/)。
+
+## 支持编译期注入图片尺寸 \{#compile-time-image-dimensions}
+
+新增 [`markdown.image.addDimensions`](/zh/api/config/config-markdown#markdownimageadddimensions) 配置，可在编译阶段读取本地 Markdown 图片以及 `src` 为字面量的 MDX `<img>` 标签的原始尺寸，并自动补充 `width` 和 `height` 属性，帮助浏览器在图片加载前预留空间，减少累积布局偏移（CLS）。
+
+已经手动指定 `width`、`height` 或使用展开属性的 MDX 标签会保持原样，不会被覆盖。
+
+对于远程图片，你可以在 `sizes` 中直接提供已知尺寸（构建期间不会发出网络请求），也可以通过 `remote.origins` 指定受信任的来源，允许编译期自动探测尺寸：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress 在编译时只会读取识别尺寸所需的最小数据量，并在同一次编译中复用重复引用的查询结果。远程请求不跟随重定向，且不会影响 `checkDeadImages` 校验。
+
+## 新增 DocHeader 组件用于自定义页面 h1 \{#new-docheader-component-for-customizing-page-h1}
+
+我们从默认的 MDX `h1` 渲染器中拆分出 [`DocHeader`](/zh/ui/layout-components/doc-header) 组件，用于更方便地自定义文档页 `<h1>` 标题区域。
+
+`DocHeader` 通过 Fragment 组合了 `<h1>` 标题、frontmatter `tag` 以及内置的 LLMs 操作按钮（`LlmsCopyButton` 和 `LlmsViewOptions`），不会在 `<h1>` 外层增加多余的包装 DOM。
+
+你可以在自定义主题中从 `@rspress/core/theme-original` 包装 `DocHeader`，通过 `beforeTitle`、`afterTitle`、`tag`、`actions` 等 Props 增删或覆盖页头内容：
+
+```tsx filename="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">Internal Only</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+如果需要完全掌控 DOM 结构和组件位置，也可以直接 eject 该组件：
+
+```bash
+npx rspress eject DocHeader
+```
+
+## Prompt 组件优化 \{#prompt-component-improvements}
+
+结合我们在官方文档中的实际使用反馈，本次对 [`Prompt`](/zh/ui/components/prompt) 组件进行了多项优化：
+
+- **更干净的 SSG-MD Markdown 输出**：在 SSG-MD 构建阶段，`Prompt` 会输出结构化的 Markdown，包含标题、可选描述以及包裹在 `<prompt>...</prompt>` 中的提示词正文（`custom` 模式下输出 eyebrow 和子内容），去掉交互按钮等界面元素，让读取 `.md` 和 `llms.txt` 的 AI Agent 拿到干净完整的提示词。
+- **改进移动端操作区布局**：在窄屏设备上，复制和折叠按钮改为换行并右对齐，避免挤压标题和描述文案。
+- **隔离卡片排版样式**：可复制提示词卡片增加了 `rp-not-doc` 类名，避免文档正文样式或自定义主题样式影响提示词卡片自身排版；`custom` 模式下的 MDX 内容仍保留文档样式。
+
+## 更新首页默认渐变色 \{#updated-default-homepage-gradients}
+
+此前的默认首页主题大量使用了蓝紫径向渐变和紫色辅色（`#a673ff`），这类配色如今很容易让人联想到千篇一律的 AI 生成模板（AI slop）。
+
+在 Rspress 2.2 中，我们去掉了这组蓝紫色默认渐变，在明暗模式下改用更轻盈克制的暖色与天蓝色过渡，并平滑融入页面背景 `--rp-c-bg`；同时新增 `--rp-home-hero-button-bg` 变量以保证暗色模式下主按钮的对比度，并移除了 Hero 品牌标题的固定宽度限制。
+
+[`Banner`](/zh/ui/layout-components/banner) 组件的默认背景渐变也改为基于 `--rp-c-brand` 派生，不再硬编码偏紫色的渐变。你仍然可以随时通过 `--rp-banner-background` 或[全局 CSS 变量](/zh/ui/vars)调整配色。
+
+## 新增社区 Showcase 页面 \{#community-showcase-page}
+
+我们在 Rspress 官网新增了 [Showcase](/zh/showcase) 页面，收录了社区使用 Rspress 构建的文档站、博客和项目站点，包括 Lynx、Module Federation、Re.Pack、React Native Testing Library、JumpServer、Xiaomi MiMo 等。
+
+如果你的项目也在使用 Rspress，欢迎在 [GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) 中分享你的站点，我们将持续更新 Showcase 页面！
+
+此外，官网还上线了[主题预设](/zh/ui/themes)页面，支持在线预览 `Minimal` 等主题预设，并可一键复制提示词交给 AI Agent 应用到你的文档站中。
+
+## 更多改进 \{#more-improvements}
+
+- **Sitemap HTML 链接发现**：生产构建现在会自动在页面 HTML `<head>` 中注入 `<link rel="sitemap" type="application/xml">` 标签，可通过 [`sitemap.discovery.linkTag`](/zh/api/config/config-basic#sitemapdiscoverylinktag) 自定义或关闭。
+- **新增 [`CdnTabs`](/zh/ui/components/cdn-tabs) 组件**：为 npm 包的 CSS 和 JavaScript 文件生成 CDN 链接与 HTML 标签，内置 jsDelivr 和 unpkg，并支持通过 `additionalTabs` 添加自定义 CDN 源。
+- **[`PackageManagerTabs`](/zh/ui/components/package-manager-tabs) 默认支持 [`vlt`](https://www.vlt.io/open-source/client)**：默认展示的包管理器标签页现已包含 `vlt`。
+- **View as Markdown 与内置 Agent Skills**：`llmsUI` 菜单新增 **View as Markdown** 选项；`@rspress/core` 的 npm 包现在直接内置官方 Rspress Agent Skills（`rspress-best-practices`、`rspress-custom-theme`、`rspress-description-generator` 和 `rspress-docs-generator`）。
+
+## 升级检查清单 \{#upgrade-checklist}
+
+- [ ] 将 `@rspress/core` 和项目中使用的官方插件一并升级，例如：
+
+  ```json filename="package.json"
+  {
+    "devDependencies": {
+      "@rspress/core": "~2.2.0",
+      "@rspress/plugin-preview": "~2.2.0",
+      "@rspress/plugin-twoslash": "~2.2.0"
+    }
+  }
+  ```
+
+- [ ] 可按需开启 [`markdown.image.addDimensions`](/zh/api/config/config-markdown#markdownimageadddimensions)，在编译期注入图片尺寸以减少布局偏移。
+- [ ] 如果自定义过首页或 `Banner` 渐变相关的 CSS 变量，升级后检查明暗主题下的视觉效果。
+- [ ] 如果此前为了自定义文档页头或 LLMs 操作按钮而覆写了 MDX `h1` 组件，现在可以改为包装或 eject [`DocHeader`](/zh/ui/layout-components/doc-header)。
+
+完整更新见 [Rspress 2.2 Release Notes](https://github.com/web-infra-dev/rspress/releases/tag/v2.2.0)。
+
+感谢所有参与这个版本的贡献者！欢迎通过 [GitHub](https://github.com/web-infra-dev/rspress) 分享反馈，也欢迎在 [Discord](https://discord.gg/mkVw5zPAtf) 与我们交流。
