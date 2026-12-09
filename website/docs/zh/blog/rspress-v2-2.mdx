@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 authors: ['sooniter']
-description: 'Rspress 2.2 焕新首页默认渐变配色，新增编译期图片尺寸注入、代码块文件名图标和可 eject 的 DocHeader 组件，提升 Prompt 组件稳定性，并上线社区 Showcase 页面。'
+description: 'Rspress 2.2 新增代码块文件名图标、焕新首页默认渐变配色、支持编译期图片尺寸注入和可 eject 的 DocHeader 组件，提升 Prompt 组件稳定性，并上线社区 Showcase 页面。'
 sidebar: false
 pageType: doc
 ---
@@ -12,12 +12,30 @@ _2026 年 12 月 9 日_
 
 Rspress 2.2 已正式发布，主要更新包括：
 
+- **代码块 `filename` 属性与文件图标**：支持在代码块顶部显示文件路径，并在编译期按需解析内置文件图标。
 - **焕新首页默认渐变配色**：去掉偏通用的蓝紫色渐变，为首页和 `Banner` 带来更清爽克制的默认渐变效果。
 - **编译期自动注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时自动写入图片原始 `width` 和 `height`，减少页面布局偏移。
 - **暴露可自定义的 `DocHeader` 组件**：支持通过 Props 包装或 `eject` 自定义文档页 `<h1>` 标题、frontmatter 标签和 LLMs 操作区域。
 - **`Prompt` 组件更稳定**：优化 SSG-MD Markdown 输出、改进移动端操作按钮布局，并隔离卡片排版样式。
-- **代码块 `filename` 属性与文件图标**：支持在代码块顶部显示文件路径，并在编译期按需解析内置文件图标。
 - **上线社区 Showcase 页面**：展示基于 Rspress 构建的优秀站点，欢迎社区贡献你的项目。
+
+## 代码块 filename 属性与文件图标 \{#code-block-filename-meta-and-file-icons}
+
+代码块现支持使用 `filename` meta 属性展示文件名或路径：
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+Rspress 会在编译期从 `@rspress/core/theme` 解析匹配的内置文件图标（优先匹配文件名和扩展名，其次回退到代码块语言，最后回退到 `IconCodeFile`），未使用的图标会被自动 tree-shaking 移除。
+
+你也可以在 `theme/index.tsx` 中覆盖内置图标，或通过 `codeBlockIcons` 为更多扩展名注册自定义图标。详见[代码块](/zh/guide/use-mdx/code-blocks#filename)与[图标](/zh/ui/icons/)。
 
 ## 焕新首页默认渐变配色 \{#refreshed-default-homepage-gradients}
 
@@ -100,20 +118,6 @@ npx rspress eject DocHeader
 - **更干净的 SSG-MD Markdown 输出**：在 SSG-MD 构建阶段，`Prompt` 会输出结构化的 Markdown，包含标题、可选描述以及包裹在 `<prompt>...</prompt>` 中的提示词正文（`custom` 模式下输出 eyebrow 和子内容），去掉交互按钮等界面元素，让读取 `.md` 和 `llms.txt` 的 AI Agent 拿到干净完整的提示词。
 - **改进移动端操作区布局**：在窄屏设备上，复制和折叠按钮改为换行并右对齐，避免挤压标题和描述文案。
 - **隔离卡片排版样式**：可复制提示词卡片增加了 `rp-not-doc` 类名，避免文档正文样式或自定义主题样式影响提示词卡片自身排版；`custom` 模式下的 MDX 内容仍保留文档样式。
-
-## 代码块 filename 属性与文件图标 \{#code-block-filename-meta-and-file-icons}
-
-代码块现支持使用 `filename` meta 属性展示文件名或路径：
-
-````mdx
-```ts filename="src/index.ts"
-export const greeting = 'Hello';
-```
-````
-
-Rspress 会在编译期从 `@rspress/core/theme` 解析匹配的内置文件图标（优先匹配文件名和扩展名，其次回退到代码块语言，最后回退到 `IconCodeFile`），未使用的图标会被自动 tree-shaking 移除。
-
-你也可以在 `theme/index.tsx` 中覆盖内置图标，或通过 `codeBlockIcons` 为更多扩展名注册自定义图标。详见[代码块](/zh/guide/use-mdx/code-blocks#filename)与[图标](/zh/ui/icons/)。
 
 ## 新增社区 Showcase 页面 \{#community-showcase-page}
 

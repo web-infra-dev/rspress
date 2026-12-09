@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 authors: ['sooniter']
-description: 'Rspress 2.2 refreshes default homepage gradients, adds compile-time image dimensions, code block filename icons, and an ejectable DocHeader component, improves Prompt stability, and introduces a community Showcase page.'
+description: 'Rspress 2.2 adds code block filename icons, refreshes default homepage gradients, introduces compile-time image dimensions and an ejectable DocHeader component, improves Prompt stability, and adds a community Showcase page.'
 sidebar: false
 pageType: doc
 ---
@@ -12,12 +12,30 @@ _December 9, 2026_
 
 Rspress 2.2 is now available. This release includes:
 
+- **Code block `filename` meta with file icons**: show file paths with tree-shaken built-in icons above code blocks.
 - **Refreshed default homepage gradients**: moved away from the generic blue-purple gradient to cleaner, lighter default gradients across the homepage and `Banner`.
 - **Compile-time image dimensions**: inject intrinsic `width` and `height` via `markdown.image.addDimensions` to prevent layout shifts.
 - **Ejectable `DocHeader` component**: customize or eject the document `<h1>` header area, including frontmatter tags and LLMs actions.
 - **More stable `Prompt` component**: clean SSG-MD Markdown output, better mobile action layout, and isolated card typography.
-- **Code block `filename` meta with file icons**: show file paths with tree-shaken built-in icons above code blocks.
 - **Community Showcase page**: explore sites built with Rspress and share your own project.
+
+## Code block filename meta and file icons
+
+Code blocks now support the `filename` meta attribute alongside `title`:
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+Rspress resolves a matching built-in icon from `@rspress/core/theme` at compile time—checking the filename and extension first, then falling back to the code block language and finally `IconCodeFile`—so unused icons are tree-shaken out of the build.
+
+You can replace built-in file icons or register icons for additional extensions via `codeBlockIcons` in `theme/index.tsx`. See [Code blocks](/guide/use-mdx/code-blocks#filename) and [Icons](/ui/icons/) for details.
 
 ## Refreshed default homepage gradients
 
@@ -100,20 +118,6 @@ We made several stability improvements to the [`Prompt`](/ui/components/prompt) 
 - **Clean SSG-MD Markdown output**: During SSG-MD builds, `Prompt` now renders structured Markdown containing the title, optional description, and prompt body inside `<prompt>...</prompt>` (or the eyebrow and children in `custom` mode), omitting interactive button chrome so AI agents reading `.md` files and `llms.txt` receive clean instructions.
 - **Improved mobile action layout**: On narrow screens, the copy and expand/collapse controls now stack below the header and align to the right instead of crowding the title and description.
 - **Isolated card typography**: Copyable prompt cards apply `rp-not-doc` so document styles and custom theme overrides do not leak into the prompt UI, while `custom` MDX prompts retain standard doc typography.
-
-## Code block filename meta and file icons
-
-Code blocks now support the `filename` meta attribute alongside `title`:
-
-````mdx
-```ts filename="src/index.ts"
-export const greeting = 'Hello';
-```
-````
-
-Rspress resolves a matching built-in icon from `@rspress/core/theme` at compile time—checking the filename and extension first, then falling back to the code block language and finally `IconCodeFile`—so unused icons are tree-shaken out of the build.
-
-You can replace built-in file icons or register icons for additional extensions via `codeBlockIcons` in `theme/index.tsx`. See [Code blocks](/guide/use-mdx/code-blocks#filename) and [Icons](/ui/icons/) for details.
 
 ## Community showcase page
 
