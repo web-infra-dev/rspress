@@ -130,8 +130,8 @@ npx rspress eject DocHeader
 ## 更多改进 \{#more-improvements}
 
 - **Sitemap HTML 链接发现**：生产构建现在会自动在页面 HTML `<head>` 中注入 `<link rel="sitemap" type="application/xml">` 标签，可通过 [`sitemap.discovery.linkTag`](/zh/api/config/config-basic#sitemapdiscoverylinktag) 自定义或关闭。
-- **新增 `CdnTabs` 组件**：[`CdnTabs`](/zh/ui/components/cdn-tabs) 为 npm 包的 CSS 和 JavaScript 文件生成 CDN 链接与 HTML 标签，内置 jsDelivr 和 unpkg，并支持通过 `additionalTabs` 添加自定义 CDN 源。
-- **`PackageManagerTabs` 默认新增 `vlt` 支持**：[`PackageManagerTabs`](/zh/ui/components/package-manager-tabs) 现在默认包含 `vlt` 包管理器标签页。
+- **新增 [`CdnTabs`](/zh/ui/components/cdn-tabs) 组件**：为 npm 包的 CSS 和 JavaScript 文件生成 CDN 链接与 HTML 标签，内置 jsDelivr 和 unpkg，并支持通过 `additionalTabs` 添加自定义 CDN 源。
+- **[`PackageManagerTabs`](/zh/ui/components/package-manager-tabs) 默认支持 [`vlt`](https://www.vlt.io/open-source/client)**：默认展示的包管理器标签页现已包含 `vlt`。
 - **View as Markdown 与内置 Agent Skills**：`llmsUI` 菜单新增 **View as Markdown** 选项；`@rspress/core` 的 npm 包现在直接内置官方 Rspress Agent Skills（`rspress-best-practices`、`rspress-custom-theme`、`rspress-description-generator` 和 `rspress-docs-generator`）。
 
 ## 升级检查清单 \{#upgrade-checklist}
