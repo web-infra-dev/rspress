@@ -69,15 +69,23 @@ export async function emitLlmsTxt(
       .filter(i => i.activeMatch || i.link);
   }
 
+  const allRoutes = routeService.getRoutes();
+
   // Generate llms files for a specific lang+version combination
   async function generateForLangVersion(lang: string, version: string) {
     const navList = resolveNavForVersion(version).filter(i => i.lang === lang);
+    const navMatchers = navList.map(
+      navItem =>
+        new RegExp(
+          (navItem.activeMatch ?? navItem.link).replace(/\.html$/, ''),
+        ),
+    );
     const routeGroups: string[][] = new Array(navList.length)
       .fill(0)
       .map(() => []);
     const others: string[] = [];
 
-    routeService.getRoutes().forEach(routeMeta => {
+    allRoutes.forEach(routeMeta => {
       if (routeMeta.lang !== lang) {
         return;
       }
@@ -87,15 +95,8 @@ export async function emitLlmsTxt(
       const { routePath } = routeMeta;
 
       for (let i = 0; i < routeGroups.length; i++) {
-        const routeGroup = routeGroups[i];
-        const navItem = navList[i];
-        if (
-          lang === navItem.lang &&
-          new RegExp(
-            (navItem.activeMatch ?? navItem.link).replace(/\.html$/, ''),
-          ).test(routePath)
-        ) {
-          routeGroup.push(routePath);
+        if (navMatchers[i].test(routePath)) {
+          routeGroups[i].push(routePath);
           return;
         }
       }
@@ -172,34 +173,68 @@ function flatSidebar(
     .filter(Boolean) as string[];
 }
 
+const DYNAMIC_ROUTE_PATTERN = /\*$|\/:[\w-]+|\/[\w-]+\?(?:\/|$)/;
+
+// Normalize a sidebar link for comparison:
+// - Remove .html suffix (added by normalizeThemeConfig with cleanUrls=false)
+// - Normalize /index suffix → / (RouteService represents index pages as /parent/)
+const normalizeOrderLink = (p: string) =>
+  p.replace(/\.html$/, '').replace(/\/index$/, '/');
+
+const toStaticPatternKey = (p: string) =>
+  p.replace(/\/+$/, '').replace(/^\/*/, '/').toLowerCase();
+
+const toStaticRouteKey = (routePath: string) =>
+  (routePath.length > 1 && routePath.endsWith('/')
+    ? routePath.slice(0, -1)
+    : routePath
+  ).toLowerCase();
+
+function createSidebarOrderLookup(orderList: string[]) {
+  const staticOrderMap = new Map<string, number>();
+  const dynamicOrders: Array<{ index: number; pattern: string }> = [];
+
+  for (let i = 0; i < orderList.length; i++) {
+    const normalized = normalizeOrderLink(orderList[i]);
+    if (DYNAMIC_ROUTE_PATTERN.test(normalized)) {
+      dynamicOrders.push({ index: i, pattern: normalized });
+    } else {
+      const key = toStaticPatternKey(normalized);
+      if (!staticOrderMap.has(key)) {
+        staticOrderMap.set(key, i);
+      }
+    }
+  }
+
+  return (routePath: string): number => {
+    const staticIndex = routePath.startsWith('/')
+      ? (staticOrderMap.get(toStaticRouteKey(routePath)) ??
+        Number.MAX_SAFE_INTEGER)
+      : Number.MAX_SAFE_INTEGER;
+
+    for (const dynamicOrder of dynamicOrders) {
+      if (dynamicOrder.index >= staticIndex) {
+        break;
+      }
+      if (matchPath(dynamicOrder.pattern, routePath)) {
+        return dynamicOrder.index;
+      }
+    }
+
+    return staticIndex;
+  };
+}
+
 function organizeBySidebar(sidebar: Sidebar, routes: string[]) {
   if (routes.length === 0) {
     return;
   }
-  const route = routes[0];
-  const currSidebar = getSidebarDataGroup(sidebar as any, route);
-
+  const currSidebar = getSidebarDataGroup(sidebar as any, routes[0]);
   if (currSidebar.length === 0) {
     return;
   }
-  const orderList = flatSidebar(currSidebar);
 
-  // Normalize a path for comparison:
-  // - Remove .html suffix (added by normalizeThemeConfig with cleanUrls=false)
-  // - Normalize /index suffix → / (RouteService represents index pages as /parent/)
-  const normalizeLink = (p: string) =>
-    p.replace(/\.html$/, '').replace(/\/index$/, '/');
-
-  routes.sort((a, b) => {
-    const aIndex = orderList.findIndex(order =>
-      matchPath(normalizeLink(order), a),
-    );
-    const bIndex = orderList.findIndex(order =>
-      matchPath(normalizeLink(order), b),
-    );
-    return (
-      (aIndex === -1 ? Number.MAX_SAFE_INTEGER : aIndex) -
-      (bIndex === -1 ? Number.MAX_SAFE_INTEGER : bIndex)
-    );
-  });
+  const getOrderIndex = createSidebarOrderLookup(flatSidebar(currSidebar));
+  const routeOrder = new Map(routes.map(r => [r, getOrderIndex(r)]));
+  routes.sort((a, b) => routeOrder.get(a)! - routeOrder.get(b)!);
 }
