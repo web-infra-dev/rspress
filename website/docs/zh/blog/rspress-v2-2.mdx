@@ -19,6 +19,8 @@ head:
       content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
 ---
 
+import { Prompt } from '@rspress/core/theme';
+
 _2026 年 12 月 9 日_
 
 # Rspress 2.2 发布公告 \{#announcing-rspress-22}
@@ -125,6 +127,16 @@ npx rspress eject DocHeader
 - **更干净的 SSG-MD Markdown 输出**：在 SSG-MD 构建阶段，`Prompt` 会输出结构化的 Markdown，包含标题、可选描述以及包裹在 `<prompt>...</prompt>` 中的提示词正文（`custom` 模式下输出 eyebrow 和子内容），去掉交互按钮等界面元素，让读取 `.md` 和 `llms.txt` 的 AI Agent 拿到干净完整的提示词。
 - **改进移动端操作区布局**：在窄屏设备上，复制和折叠按钮改为换行并右对齐，避免挤压标题和描述文案。
 - **隔离卡片排版样式**：可复制提示词卡片增加了 `rp-not-doc` 类名，避免文档正文样式或自定义主题样式影响提示词卡片自身排版；`custom` 模式下的 MDX 内容仍保留文档样式。
+
+<Prompt
+  title="让你的 Agent 总结 Rspress 2.2"
+  description="展开卡片查看提示词，也可以复制后发给你的 Agent。"
+  prompt={`阅读 Rspress 2.2 发布公告的 Markdown 版本：
+https://rspress.rs/zh/blog/rspress-v2-2.md
+
+- 为 Rspress 站点维护者总结最实用的三项更新。
+- 说明每项更新是默认生效还是需要配置，并附上相关文档链接。`}
+  />
 
 ## 更新首页默认渐变色 \{#updated-default-homepage-gradients}
 

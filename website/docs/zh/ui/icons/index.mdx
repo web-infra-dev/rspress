@@ -6,6 +6,7 @@ tag: theme-only
 # 内置图标
 
 import { SvgWrapper, SourceCode } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 Rspress 内置使用图标时，会使用一个 `SvgWrapper` 组件来渲染图标。支持 icon 为 url 或者 svgr 的 React 组件：
 
@@ -236,6 +237,8 @@ export default () => {
 ```
 
 ## 新增更多文件名或后缀对应的图标 \{#add-icons-for-more-filenames-or-extensions}
+
+<VersionBadge version="2.2.0" />
 
 使用 [`filename`](/zh/guide/use-mdx/code-blocks#filename) 时，如果 Rspress 没有为某个文件名或后缀提供专用图标，可以在 `theme/index.tsx` 中导出 `codeBlockIcons` 来添加。例如，`justfile` 匹配使用 `filename="justfile"` 的代码块，`.zig` 则匹配文件名以 `.zig` 结尾的代码块，如 `main.zig`。
 

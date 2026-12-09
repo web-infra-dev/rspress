@@ -2,6 +2,8 @@
 description: Customize Markdown and MDX in Rspress with remark and rehype plugins, Shiki highlighting, link validation, image dimensions, and global MDX components.
 ---
 
+import { VersionBadge } from '../../../components/VersionBadge';
+
 # Markdown config
 
 Use `markdown` to extend Markdown and MDX syntax, configure code highlighting, check links and images, and register global MDX components.
@@ -226,6 +228,8 @@ export type RemarkImageOptions = {
 Configure image validation and sizing.
 
 ### markdown.image.addDimensions
+
+<VersionBadge version="2.2.0" />
 
 - **Type**: `boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
 - **Default**: `false`
