@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 authors: ['sooniter']
-description: 'Rspress 2.2 新增代码块文件名图标、编译期图片尺寸注入和用于自定义页面 h1 的 DocHeader 组件，提升 Prompt 组件稳定性，更新首页默认渐变色，并上线社区 Showcase 页面。'
+description: 'Rspress 2.2 新增代码块文件名图标、编译期图片尺寸注入和用于自定义页面 h1 的 DocHeader 组件，优化 Prompt 组件，更新首页默认渐变色，并上线社区 Showcase 页面。'
 sidebar: false
 pageType: doc
 ---
@@ -15,7 +15,7 @@ Rspress 2.2 已正式发布，主要更新包括：
 - **代码块 `filename` 属性与文件图标**：支持在代码块顶部显示文件路径，并在编译期按需解析内置文件图标。
 - **编译期自动注入图片尺寸**：通过 `markdown.image.addDimensions` 在编译时自动写入图片原始 `width` 和 `height`，减少页面布局偏移。
 - **新增 `DocHeader` 组件用于自定义页面 `<h1>`**：支持通过 Props 包装或 `eject` 自定义文档页标题、frontmatter 标签和 LLMs 操作区域。
-- **`Prompt` 组件更稳定**：优化 SSG-MD Markdown 输出、改进移动端操作按钮布局，并隔离卡片排版样式。
+- **`Prompt` 组件优化**：优化 SSG-MD Markdown 输出、改进移动端按钮布局。
 - **更新首页默认渐变色**：去掉常见的 AI slop 蓝紫色渐变，调整首页和 `Banner` 的默认渐变配色。
 - **上线社区 Showcase 页面**：展示使用 Rspress 构建的各类网站，欢迎提交你的项目。
 
@@ -103,9 +103,9 @@ export * from '@rspress/core/theme-original';
 npx rspress eject DocHeader
 ```
 
-## Prompt 组件更稳定 \{#more-stable-prompt-component}
+## Prompt 组件优化 \{#prompt-component-improvements}
 
-结合我们在官方文档中的实际使用反馈，本次对 [`Prompt`](/zh/ui/components/prompt) 组件进行了多项稳定性改进：
+结合我们在官方文档中的实际使用反馈，本次对 [`Prompt`](/zh/ui/components/prompt) 组件进行了多项优化：
 
 - **更干净的 SSG-MD Markdown 输出**：在 SSG-MD 构建阶段，`Prompt` 会输出结构化的 Markdown，包含标题、可选描述以及包裹在 `<prompt>...</prompt>` 中的提示词正文（`custom` 模式下输出 eyebrow 和子内容），去掉交互按钮等界面元素，让读取 `.md` 和 `llms.txt` 的 AI Agent 拿到干净完整的提示词。
 - **改进移动端操作区布局**：在窄屏设备上，复制和折叠按钮改为换行并右对齐，避免挤压标题和描述文案。
