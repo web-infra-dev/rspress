@@ -2886,9 +2886,9 @@ importers:
       '@rspress/plugin-twoslash':
         specifier: workspace:*
         version: link:../packages/plugin-twoslash
-      '@rstack-dev/doc-ui':
-        specifier: ^1.14.8
-        version: 1.14.8(@rspress/core@packages+core)
+      '@rstackjs/doc-ui':
+        specifier: ^1.15.0
+        version: 1.15.0(@rspress/core@packages+core)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -4526,8 +4526,8 @@ packages:
       '@rspack/core':
         optional: true
 
-  '@rstack-dev/doc-ui@1.14.8':
-    resolution: {integrity: sha512-CAibkpvCnJEcxsypu3ZE9JjtQw+1+iJGv9X09Yg4//9FevHpfaHW+b2onFG+Z/xOlUXGg83rJTb7CO6YbToP0w==}
+  '@rstackjs/doc-ui@1.15.0':
+    resolution: {integrity: sha512-TKHnNcgA0BJ/APiDLdd9+hlq8Hgd2y/ovrJYyx41DdLW7XQNPPvN9VDH53kgFaHq5o81EiUAVj4JV+ELbKPGtQ==}
     peerDependencies:
       '@rspress/core': '>=2.0.0'
     peerDependenciesMeta:
@@ -10741,7 +10741,7 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
 
-  '@rstack-dev/doc-ui@1.14.8(@rspress/core@packages+core)':
+  '@rstackjs/doc-ui@1.15.0(@rspress/core@packages+core)':
     optionalDependencies:
       '@rspress/core': link:packages/core
 
