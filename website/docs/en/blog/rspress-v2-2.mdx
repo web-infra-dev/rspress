@@ -19,6 +19,8 @@ head:
       content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
 ---
 
+import { Prompt } from '@rspress/core/theme';
+
 _December 9, 2026_
 
 # Announcing Rspress 2.2
@@ -125,6 +127,16 @@ We made several improvements to the [`Prompt`](/ui/components/prompt) component 
 - **Clean SSG-MD Markdown output**: During SSG-MD builds, `Prompt` now renders structured Markdown containing the title, optional description, and prompt body inside `<prompt>...</prompt>` (or the eyebrow and children in `custom` mode), omitting interactive button chrome so AI agents reading `.md` files and `llms.txt` receive clean instructions.
 - **Improved mobile action layout**: On narrow screens, the copy and expand/collapse controls now stack below the header and align to the right instead of crowding the title and description.
 - **Isolated card typography**: Copyable prompt cards apply `rp-not-doc` so document styles and custom theme overrides do not leak into the prompt UI, while `custom` MDX prompts retain standard doc typography.
+
+<Prompt
+  title="Summarize Rspress 2.2 with your agent"
+  description="Expand the card to read the prompt, or copy it and give it to your agent."
+  prompt={`Read the Markdown version of the Rspress 2.2 release announcement:
+https://rspress.rs/blog/rspress-v2-2.md
+
+- Summarize the three most useful changes for someone maintaining a Rspress site.
+- For each change, say whether it works by default or requires configuration, and include the relevant documentation link.`}
+  />
 
 ## Updated default homepage gradients
 
