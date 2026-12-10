@@ -270,7 +270,7 @@ export function CodeBlock({
             ) : (
               renderTitleIconItem(resolvedTitleIcon, 'rp-codeblock__title-icon')
             ))}
-          <span>{displayTitle}</span>
+          <span className="rp-codeblock__title-text">{displayTitle}</span>
         </div>
       )}
       <div
