@@ -1,6 +1,7 @@
 {
   "name": "rspress-monorepo",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "pnpm --filter \"./packages/*\" --workspace-concurrency=3 -r run build",
     "build:website": "pnpm --filter @rspress/docs... --workspace-concurrency=3 -r run build",
