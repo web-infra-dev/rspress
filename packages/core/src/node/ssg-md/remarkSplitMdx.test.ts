@@ -337,6 +337,58 @@ export function Thing() {
       "
     `);
   });
+
+  it('should not emit string children between flow-level JSX siblings inside a component', async () => {
+    const input = `import { Collapse, CollapsePanel } from '@components'
+
+<Collapse>
+<CollapsePanel header="a">A</CollapsePanel>
+
+<CollapsePanel header="b">B</CollapsePanel>
+</Collapse>`;
+
+    const result = await processMdx(input);
+
+    expect(result).toMatchInlineSnapshot(`
+      "/*@jsxRuntime automatic*/
+      /*@jsxImportSource react*/
+      import {Collapse, CollapsePanel} from '@components';
+      function _createMdxContent(props) {
+        return <><><Collapse><CollapsePanel header="a">{"A"}</CollapsePanel><CollapsePanel header="b">{"B"}</CollapsePanel></Collapse></></>;
+      }
+      export default function MDXContent(props = {}) {
+        const {wrapper: MDXLayout} = props.components || ({});
+        return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);
+      }
+      "
+    `);
+  });
+
+  it('should keep whitespace between flow-level JSX siblings at the document root', async () => {
+    const input = `import Foo from '@components/Foo'
+import Bar from '@components/Bar'
+
+<Foo />
+
+<Bar />`;
+
+    const result = await processMdx(input);
+
+    expect(result).toMatchInlineSnapshot(`
+      "/*@jsxRuntime automatic*/
+      /*@jsxImportSource react*/
+      import Foo from '@components/Foo';
+      import Bar from '@components/Bar';
+      function _createMdxContent(props) {
+        return <><><Foo />{"\\n\\n"}<Bar /></></>;
+      }
+      export default function MDXContent(props = {}) {
+        const {wrapper: MDXLayout} = props.components || ({});
+        return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);
+      }
+      "
+    `);
+  });
 });
 
 describe('remarkWrapMarkdown with filters', () => {
@@ -695,7 +747,7 @@ import Button from './_button.mdx';
       import {Tabs, Tab} from '@rspress/core/theme';
       import Button from './_button.mdx';
       function _createMdxContent(props) {
-        return <><><Tabs><Tab><Button /></Tab>{"\\n\\n"}<Tab /></Tabs></></>;
+        return <><><Tabs><Tab><Button /></Tab><Tab /></Tabs></></>;
       }
       export default function MDXContent(props = {}) {
         const {wrapper: MDXLayout} = props.components || ({});

@@ -134,7 +134,11 @@ function serializeContainer(
   children: RootContent[],
   mode: 'flow' | 'phrasing' | 'literal',
   context: TransformContext,
-  options: { isRoot?: boolean; atLineStart?: boolean } = {},
+  options: {
+    isRoot?: boolean;
+    atLineStart?: boolean;
+    isComponentChildren?: boolean;
+  } = {},
 ): RootContent[] {
   if (mode === 'literal') {
     return serializeLiteral(children, context);
@@ -192,6 +196,7 @@ function serializeContainer(
             atLineStart:
               node.type === 'mdxJsxFlowElement' &&
               !state.stack.includes('phrasing'),
+            isComponentChildren: isComponentName(node.name),
           },
         ),
       } as JsxNode;
@@ -266,7 +271,13 @@ function serializeContainer(
     serialized += '\n';
   }
 
-  return splitSlots(serialized, slots, sentinelStart, sentinelEnd);
+  return splitSlots(
+    serialized,
+    slots,
+    sentinelStart,
+    sentinelEnd,
+    mode === 'flow' && !!options.isComponentChildren,
+  );
 }
 
 function serializeLiteral(
@@ -381,31 +392,57 @@ function normalizeFlowNode(node: RootContent): RootContent {
   return node;
 }
 
+function isFlowSlot(slot: { node: MdxNode; isInline: boolean } | null) {
+  return !slot || !slot.isInline;
+}
+
 function splitSlots(
   markdown: string,
   slots: { node: MdxNode; isInline: boolean }[],
   sentinelStart: string,
   sentinelEnd: string,
+  dropBlankBetweenFlowSlots: boolean,
 ): RootContent[] {
   if (!slots.length) {
     return markdown ? [createTextExpression(markdown)] : [];
   }
   const output: RootContent[] = [];
   let cursor = 0;
+  let prevSlot: { node: MdxNode; isInline: boolean } | null = null;
+
+  const pushText = (
+    text: string,
+    nextSlot: { node: MdxNode; isInline: boolean } | null,
+  ) => {
+    if (!text) return;
+    // Inside a component's children, whitespace between two flow-level JSX siblings is
+    // formatting, not content: keeping it adds a string child, which breaks components
+    // that read `child.props` (e.g. antd Collapse). Intrinsic elements and the document
+    // root keep it, because there it is the markdown block separator of the output.
+    if (
+      dropBlankBetweenFlowSlots &&
+      !text.trim() &&
+      isFlowSlot(prevSlot) &&
+      isFlowSlot(nextSlot)
+    ) {
+      return;
+    }
+    output.push(createTextExpression(text));
+  };
 
   while (cursor < markdown.length) {
     const start = markdown.indexOf(sentinelStart, cursor);
     if (start === -1) {
-      output.push(createTextExpression(markdown.slice(cursor)));
+      pushText(markdown.slice(cursor), null);
       break;
-    }
-    if (start > cursor) {
-      output.push(createTextExpression(markdown.slice(cursor, start)));
     }
     const idStart = start + sentinelStart.length;
     const end = markdown.indexOf(sentinelEnd, idStart);
     const id = Number(markdown.slice(idStart, end));
-    output.push(slots[id].node);
+    const slot = slots[id];
+    pushText(markdown.slice(cursor, start), slot);
+    output.push(slot.node);
+    prevSlot = slot;
     cursor = end + sentinelEnd.length;
   }
 
@@ -435,6 +472,10 @@ function getComponentName(name: string | null): string | null {
   if (!name) return null;
   const dot = name.indexOf('.');
   return dot === -1 ? name : name.slice(0, dot);
+}
+
+function isComponentName(name: string | null): boolean {
+  return !!name && /^[A-Z]/.test(name);
 }
 
 function createTextExpression(text: string): MdxTextExpression {
