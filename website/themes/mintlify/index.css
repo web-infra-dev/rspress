@@ -1,0 +1,677 @@
+html:root {
+  --rp-font-family-base:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji';
+  --rp-font-family-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  --rp-c-brand: #3964fe;
+  --rp-c-brand-dark: #2f57e9;
+  --rp-c-brand-darker: #2a4fd6;
+  --rp-c-brand-light: #5686fe;
+  --rp-c-brand-lighter: #679efe;
+  --rp-c-brand-tint: #e4edfd;
+  --rp-c-bg: #fff;
+  --rp-c-bg-alt: #fff;
+  --rp-c-bg-soft: #f9fafb;
+  --rp-c-bg-mute: #f5f6f7;
+  --rp-c-divider: #e1e5ee;
+  --rp-c-divider-light: var(--rp-c-divider);
+  --rp-c-text-0: #0f1115;
+  --rp-c-text-1: #0f1115;
+  --rp-c-text-2: #61666b;
+  --rp-mintlify-nav-color: #43454a;
+  --rp-c-link: var(--rp-c-brand);
+  --rp-c-text-code: #1b1b1c;
+  --rp-c-text-code-bg: rgb(30 41 59 / 7%);
+  --rp-radius: 8px;
+  --rp-radius-small: 6px;
+  --rp-nav-height: 56px;
+  --rp-sidebar-width: 300px;
+  --rp-sidebar-padding: 20px;
+  --rp-content-padding-x: 16px;
+  --rp-content-padding-y: 16px;
+
+  --rp-mintlify-main-width: 1140px;
+  --rp-banner-background: #3b82f6;
+  text-autospace: no-autospace;
+  line-height: 1.75;
+}
+html:root.rp-dark {
+  --rp-c-brand: #679efe;
+  --rp-c-brand-dark: #5686fe;
+  --rp-c-brand-darker: #4b7bf6;
+  --rp-c-brand-light: #86b1fe;
+  --rp-c-brand-lighter: #9dbfff;
+  --rp-c-brand-tint: rgb(103 158 254 / 16%);
+  --rp-c-bg: #151517;
+  --rp-c-bg-alt: #232324;
+  --rp-c-bg-soft: #1b1b1c;
+  --rp-c-bg-mute: #2c2c2e;
+  --rp-c-divider: #353638;
+  --rp-c-text-0: #f9fafb;
+  --rp-c-text-1: #e9ecf2;
+  --rp-c-text-2: #adb2b8;
+  --rp-mintlify-nav-color: #cfd3d6;
+  --rp-c-text-code: #e9ecf2;
+  --rp-c-text-code-bg: rgb(255 255 255 / 10%);
+}
+
+/* The announcement scrolls away; both navigation rows stay pinned together. */
+html:root:has(.rp-banner) {
+  --rp-banner-height: 0px;
+}
+html:root .rp-banner {
+  position: relative;
+  height: auto;
+  padding: 8px 64px;
+}
+html:root .rp-banner__link {
+  white-space: normal;
+  text-wrap: balance;
+  font: 400 14px/25px var(--rp-font-family-base);
+}
+html:root .rp-banner__close {
+  right: 23px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+html:root:has(.rp-mintlify-mobile-nav) {
+  --rp-sidebar-menu-height: 0px;
+}
+html:root:has(.rp-mintlify-sections) {
+  --rp-nav-height: 100px;
+}
+html:root .rp-nav {
+  padding-inline: 16px;
+  background: var(--rp-c-bg-alt);
+}
+html:has(.rp-mintlify-sections) .rp-nav {
+  height: 55px;
+  border-bottom: 0;
+  z-index: calc(var(--rp-z-index-nav) + 1);
+}
+.rp-nav__title__link {
+  letter-spacing: -0.01em;
+}
+html:root .rp-nav__title__logo {
+  min-width: 0;
+  margin-right: 8px;
+}
+.rp-nav__title__logo .rspress-logo {
+  height: 32px;
+  object-fit: contain;
+}
+.rp-nav-menu__divider {
+  display: none;
+}
+html:has(.rp-mintlify-sections)
+  .rp-nav
+  .rp-nav-menu
+  > .rp-nav-menu__item:has(> a:only-child:not([target='_blank'])):not(
+    :has(~ .rp-mintlify-before),
+    .rp-mintlify-after ~ *
+  ) {
+  display: none;
+}
+.rp-mintlify-sections {
+  position: sticky;
+  top: 55px;
+  z-index: var(--rp-z-index-nav);
+  height: 45px;
+  padding-inline: 16px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--rp-c-divider);
+  background: var(--rp-c-bg-alt);
+}
+.rp-mintlify-sections .rp-nav-menu {
+  display: flex;
+  width: max-content;
+  gap: 4px;
+}
+.rp-mintlify-sections .rp-nav-menu .rp-nav-menu__item > a {
+  padding-inline: 12px;
+  color: var(--rp-mintlify-nav-color);
+  white-space: nowrap;
+  line-height: 1.75;
+}
+.rp-mintlify-sections .rp-nav-menu .rp-nav-menu__item--active > a {
+  color: var(--rp-c-brand);
+  font-weight: 600;
+}
+.rp-mintlify-sections .rp-nav-menu__item--active::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px -1px;
+  height: 2px;
+  background: var(--rp-c-brand);
+  border-radius: 2px 2px 0 0;
+}
+.rp-mintlify-sections a:focus-visible {
+  outline: 2px solid var(--rp-c-brand);
+  outline-offset: -2px;
+}
+.rp-mintlify-mobile-nav,
+.rp-mintlify-toc {
+  display: none;
+}
+html:root:has(.rp-mintlify-mobile-nav) .rp-doc-layout__menu {
+  display: none;
+}
+.rp-mintlify-mobile-sidebar {
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rp-c-divider);
+}
+html:root .rp-doc-layout__sidebar {
+  background: var(--rp-c-bg-soft);
+}
+html:root .rp-sidebar-item {
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  margin-top: 0;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--rp-mintlify-nav-color);
+}
+html:root .rp-sidebar-item + .rp-sidebar-item {
+  margin-top: 0.15rem;
+}
+html:root .rp-sidebar-item--active {
+  color: var(--rp-c-brand);
+}
+html.rp-dark .rp-doc-layout__sidebar .rp-sidebar-item--active {
+  background: #283040;
+}
+html:root .rp-sidebar-group {
+  font-weight: 600;
+  color: var(--rp-c-text-0);
+}
+
+/* Reuse Rspress's locale links so switching preserves the current page and version. */
+.rp-nav__others > :has(a[hreflang]) > .rp-nav-menu__item__container::before,
+.rp-nav__others
+  .rp-hover-group:has(> li:nth-child(2):last-child)
+  a[hreflang]::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background-color: currentColor;
+  mask: url('./language.svg') center / contain no-repeat;
+}
+@media (min-width: 1440px) {
+  html:root {
+    --rp-mintlify-main-width: 1320px;
+  }
+}
+@media (min-width: 997px) {
+  .rp-nav .rp-nav-menu__item > .rp-nav-menu__item__container {
+    padding-inline: 12px;
+    line-height: 1.75;
+    color: var(--rp-mintlify-nav-color);
+    font-size: 0.925rem;
+    font-weight: 400;
+  }
+  .rp-nav__right > .rp-nav-menu--right {
+    display: contents;
+  }
+  html:root .rp-nav__right .rp-nav__others {
+    display: contents;
+  }
+  .rp-nav__right .rp-nav-menu__item:has(> a[target='_blank']:only-child) {
+    order: 1;
+  }
+  .rp-nav__right :is(.rp-switch-appearance, .rp-social-links) {
+    order: 2;
+  }
+  .rp-nav .rp-switch-appearance {
+    width: 32px;
+    height: 32px;
+  }
+  .rp-nav .rp-nav-menu__divider {
+    display: none;
+  }
+  .rp-doc-layout__outline .rp-outline__title:lang(zh) {
+    letter-spacing: 0.1em;
+  }
+  .rp-nav__left .rp-nav-menu:has(> .rp-nav-menu__item) {
+    margin-left: 0;
+  }
+
+  html:root .rp-nav-hamburger {
+    display: none;
+  }
+  html:has(.rp-mintlify-sections) .rp-nav__right {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 0;
+    margin-left: 44px;
+  }
+  html:root .rp-nav__right > :is(.rp-search-button, .DocSearch-Button) {
+    width: 208px;
+    min-width: 0;
+    height: 34px;
+    margin: 0 auto 0 0;
+    padding-inline: 12px 8px;
+    border: 1px solid var(--rp-c-divider);
+    background: var(--rp-c-bg-mute);
+    border-radius: 8px;
+  }
+  .rp-search-button__content {
+    gap: 8px;
+  }
+  .rp-search-button__icon,
+  .rp-search-button__icon svg {
+    width: 16px;
+    height: 16px;
+    color: var(--rp-c-text-2);
+  }
+  .rp-search-button__word {
+    font-weight: 400;
+  }
+  .rp-nav .rp-search-button__hotkey {
+    display: flex;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+  }
+  .rp-search-button__hotkey span {
+    padding: 0.15rem 0.3rem;
+    background: var(--rp-c-bg-alt);
+    border: 1px solid var(--rp-c-divider);
+    border-radius: 3px;
+    font: 400 0.8rem/normal var(--rp-font-family-mono);
+  }
+  html:root .rp-doc-layout__container {
+    --rp-mintlify-column-width: min(
+      calc(100% - var(--rp-sidebar-width)),
+      var(--rp-mintlify-main-width)
+    );
+    --rp-outline-width: calc(var(--rp-mintlify-column-width) / 4);
+  }
+  html:root .rp-doc-layout__sidebar {
+    padding: 20px 7px 16px 20px;
+    margin-left: 0;
+  }
+  html:root .rp-doc-layout__doc {
+    margin-left: auto;
+    flex: 1;
+    max-width: calc(var(--rp-mintlify-main-width) * 0.75);
+  }
+  html:root .rp-doc-layout__doc--wide {
+    max-width: var(--rp-mintlify-main-width);
+  }
+  html:root .rp-doc-layout__outline {
+    flex: none;
+    position: sticky;
+    top: var(--rp-nav-height);
+    height: calc(100dvh - var(--rp-nav-height));
+    margin: 0 auto 0 0;
+    padding: 16px;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .rp-doc-layout__outline .rp-outline {
+    border: none;
+    padding: 8px 0;
+  }
+  html:root .rp-outline__title {
+    display: block;
+    padding-inline: 8px;
+    height: auto;
+    color: var(--rp-c-text-2);
+    font: 600 12px/18px var(--rp-font-family-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .rp-outline__title svg {
+    display: none;
+  }
+  html:root .rp-outline__toc {
+    max-height: calc(100dvh - var(--rp-nav-height) - 100px);
+    mask-image: none;
+    padding: 8px;
+    gap: 8px;
+  }
+  .rp-outline__divider {
+    margin-top: 8px;
+  }
+}
+:is(.rp-outline__toc, .rp-mintlify-toc) .rp-toc-item {
+  margin: 0;
+  font: 400 13px/1.5 var(--rp-font-family-base);
+}
+.rp-toc-item .rp-toc-item__text {
+  display: block;
+  font-size: 13px;
+  border-inline-start: 2px solid var(--rp-c-divider);
+  padding-inline-start: 12px;
+}
+.rp-toc-item--active .rp-toc-item__text {
+  border-color: var(--rp-c-brand);
+  font-weight: 500;
+}
+/* Nested outline entries have their own inset rule, like a nested list. */
+.rp-doc-layout__outline .rp-toc-item:not([data-depth='0']) .rp-toc-item__text {
+  margin-inline: 4px 8px;
+}
+.rp-toc-item.rp-toc-item--active::before {
+  content: none;
+}
+
+.rspress-doc {
+  position: relative;
+  line-height: 1.75;
+}
+.rspress-doc :is(h1, h2, h3, h4):not(:where(.rp-not-doc, .rp-not-doc *)) {
+  margin: 0 0 16px;
+  color: var(--rp-c-text-0);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rspress-doc h1:not(:where(.rp-not-doc *)) {
+  margin-bottom: 20px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.rspress-doc h2:not(:where(.rp-not-doc *)) {
+  font-size: 24px;
+}
+.rspress-doc h2:first-of-type:not(:where(.rp-not-doc *))::before {
+  content: none;
+}
+.rspress-doc h3:not(:where(.rp-not-doc *)) {
+  font-size: 20px;
+}
+.rspress-doc h4:not(:where(.rp-not-doc *)) {
+  font-size: 18px;
+}
+.rspress-doc hr:not(:where(.rp-not-doc *)) {
+  margin: 32px 0;
+  border: 0;
+  height: 1px;
+  background: var(--rp-c-divider);
+}
+.rspress-doc p:not(:where(li p, .rp-not-doc *)) {
+  margin: 0 0 20px;
+  line-height: inherit;
+}
+.rspress-doc :is(ul, ol):not(:where(.rp-not-doc, .rp-not-doc *)) {
+  margin: 0 0 16px;
+  padding-left: 32px;
+}
+.rspress-doc li:not(:where(.rp-not-doc *)) {
+  margin-top: 0;
+  line-height: inherit;
+}
+.rp-doc.rspress-doc :is(ul, ol) > li + li:not(:where(.rp-not-doc *)) {
+  margin-top: 4px;
+}
+.rspress-doc :not(pre) > code:not(:where(.rp-not-doc *)) {
+  background: var(--rp-c-text-code-bg);
+  color: var(--rp-c-text-code);
+  padding: 0.1em 0.35em;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: 400 0.875em/1.75 var(--rp-font-family-mono);
+}
+.rspress-doc :is(b, strong):not(:where(.rp-not-doc *)) {
+  font-weight: 700;
+}
+.rspress-doc .rp-table-scroll-container:not(:where(.rp-not-doc *)) {
+  margin: 0 0 24px;
+}
+.rspress-doc table:not(:where(.rp-not-doc *)) {
+  width: fit-content;
+  min-width: 0;
+  border-collapse: collapse;
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.rspress-doc table :is(th, td):not(:where(.rp-not-doc *)) {
+  min-width: 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--rp-c-divider);
+  vertical-align: middle;
+}
+.rspress-doc table th:not(:where(.rp-not-doc *)) {
+  background: var(--rp-c-bg-soft);
+  color: var(--rp-c-text-2);
+  border-bottom-width: 2px;
+}
+.rspress-doc table td:not(:where(.rp-not-doc *)) {
+  font-size: inherit;
+}
+.rspress-doc h1:has(+ .rp-llms-container) {
+  max-width: calc(100% - 14rem);
+}
+.rspress-doc h1 + .rp-llms-container {
+  position: absolute;
+  inset: 0.4rem 0 auto auto;
+  gap: 0;
+  margin: 0;
+}
+.rp-llms-container .rp-llms-button {
+  height: 28px;
+  padding: 0 10px;
+  font: 400 13px/1.5 var(--rp-font-family-base);
+  border-radius: 6px;
+  background: transparent;
+}
+.rp-llms-container .rp-llms-button:has(+ button) {
+  border-radius: 6px 0 0 6px;
+}
+.rp-llms-container .rp-llms-button + button {
+  width: 28px;
+  padding: 0;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+.rp-llms-copy-button .rp-llms-copy-button__icon-wrapper {
+  width: 0.9rem;
+}
+.rp-llms-container .rp-llms-view-options__menu {
+  left: auto;
+  right: 0;
+}
+
+@media (max-width: 996px) {
+  html:root .rp-banner {
+    padding-inline: 24px 44px;
+  }
+  html:root .rp-nav {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .rp-nav__left,
+  .rp-nav__title {
+    min-width: 0;
+  }
+  html:root .rp-nav__title {
+    flex-shrink: 1;
+  }
+  .rp-nav__title__link > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rp-nav__title__logo {
+    flex-shrink: 0;
+  }
+  .rp-mintlify-mobile-nav {
+    display: block;
+    margin-right: 8px;
+  }
+  .rp-mintlify-mobile-nav .rp-nav-hamburger__sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 32px;
+    padding: 0;
+  }
+  .rp-mintlify-mobile-nav .rp-nav-hamburger__sm svg {
+    width: 30px;
+    height: 30px;
+  }
+  .rp-mintlify-mobile-nav .rp-nav-hamburger__md,
+  html:has(.rp-mintlify-mobile-nav) .rp-nav__right > .rp-nav-hamburger,
+  html:has(.rp-mintlify-mobile-nav) .rp-nav .rp-nav-menu {
+    display: none;
+  }
+  html:has(.rp-mintlify-mobile-nav) .rp-nav__others {
+    display: flex;
+    gap: 6px;
+  }
+  html:has(.rp-mintlify-mobile-nav)
+    .rp-nav__others
+    > :not(.rp-switch-appearance, :has(a[hreflang])) {
+    display: none;
+  }
+  .rp-nav__others > :has(a[hreflang]) > .rp-nav-menu__item__container {
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
+  .rp-nav__others > :has(a[hreflang]) > .rp-hover-group {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+  /* For bilingual sites the existing alternate link becomes a one-tap switch. */
+  .rp-nav__others > :has(> ul > li:nth-child(2):last-child):has(a[hreflang]) {
+    > .rp-nav-menu__item__container {
+      display: none;
+    }
+    > .rp-hover-group {
+      position: static;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .rp-hover-group__item {
+      padding-inline: 0 !important;
+    }
+    .rp-hover-group__item:not(:has(a)) {
+      display: none;
+    }
+    a[hreflang] {
+      font-size: 0;
+      gap: 3px;
+      padding: 0 6px;
+    }
+    a[hreflang]::after {
+      content: attr(hreflang);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+  }
+  html:root .rp-banner__close {
+    right: 13px;
+  }
+  html:root .rp-nav__left {
+    flex: 1;
+  }
+  .rp-nav__title {
+    margin-right: 30px;
+  }
+  html:root .rp-nav__right {
+    gap: 4px;
+  }
+  html:root .rp-nav__right > .rp-search-button {
+    display: none;
+  }
+  html:root .rp-nav__right > :is(.rp-search-button--mobile, .DocSearch-Button) {
+    display: flex;
+    justify-content: center;
+    width: 38px;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .rp-nav__right :is(.DocSearch-Button-Placeholder, .DocSearch-Button-Keys) {
+    display: none;
+  }
+  .rp-mintlify-sections {
+    padding-inline: 8px;
+  }
+  html:has(.rp-mintlify-mobile-nav) .rp-doc-layout__sidebar,
+  html:has(.rp-mintlify-mobile-nav) .rp-doc-layout__outline {
+    display: none;
+  }
+  .rp-mintlify-toc {
+    display: block;
+    margin: 16px 0;
+    border-radius: 8px;
+    background: var(--rp-c-brand-tint);
+  }
+  .rp-mintlify-toc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0.8rem;
+    font-size: 16px;
+    line-height: 22px;
+    cursor: pointer;
+  }
+  .rp-mintlify-toc summary::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 6px;
+    border: solid var(--rp-c-text-2);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  .rp-mintlify-toc[open] summary::after {
+    transform: rotate(225deg);
+  }
+  .rp-mintlify-toc nav {
+    padding: 8px 16px;
+    max-height: 50vh;
+    overflow: auto;
+  }
+  .rp-mintlify-toc .rp-toc-item {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 767px) {
+  .rspress-doc:has(h1 + .rp-llms-container) {
+    padding-top: 52px;
+  }
+  .rspress-doc h1:has(+ .rp-llms-container) {
+    max-width: none;
+  }
+  .rspress-doc h1 + .rp-llms-container {
+    top: 0;
+  }
+  .rp-llms-container .rp-llms-button {
+    height: 40px;
+  }
+  .rp-llms-container .rp-llms-button + button {
+    width: 40px;
+  }
+}
