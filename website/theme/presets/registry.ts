@@ -1,3 +1,4 @@
+import folioMeta from '../../themes/folio/meta';
 import minimalMeta from '../../themes/minimal/meta';
 import type { ThemePreset } from './types';
 
@@ -34,6 +35,10 @@ export const themePresets: readonly ThemePreset[] = [
   {
     ...minimalMeta,
     load: () => import('../../themes/minimal/index?theme-preview'),
+  },
+  {
+    ...folioMeta,
+    load: () => import('../../themes/folio/index?theme-preview'),
   },
 ];
 
