@@ -1,4 +1,4 @@
-import folioMeta from '../../themes/folio/meta';
+import mintlifyMeta from '../../themes/mintlify/meta';
 import minimalMeta from '../../themes/minimal/meta';
 import type { ThemePreset } from './types';
 
@@ -37,8 +37,8 @@ export const themePresets: readonly ThemePreset[] = [
     load: () => import('../../themes/minimal/index?theme-preview'),
   },
   {
-    ...folioMeta,
-    load: () => import('../../themes/folio/index?theme-preview'),
+    ...mintlifyMeta,
+    load: () => import('../../themes/mintlify/index?theme-preview'),
   },
 ];
 

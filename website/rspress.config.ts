@@ -14,7 +14,7 @@ import pluginFileTree from 'rspress-plugin-file-tree';
 import pluginOg from 'rspress-plugin-og';
 import { imageSizes } from './imageSizes';
 import { pluginThemePreview } from './theme/presets/build/pluginThemePreview';
-import folioMeta from './themes/folio/meta';
+import mintlifyMeta from './themes/mintlify/meta';
 import minimalMeta from './themes/minimal/meta';
 
 // import { pluginFontOpenSans } from 'rspress-plugin-font-open-sans';
@@ -161,8 +161,8 @@ export default defineConfig({
           directory: path.join(import.meta.dirname, 'themes/minimal'),
         },
         {
-          id: folioMeta.id,
-          directory: path.join(import.meta.dirname, 'themes/folio'),
+          id: mintlifyMeta.id,
+          directory: path.join(import.meta.dirname, 'themes/mintlify'),
         },
       ]),
       pluginGoogleAnalytics({ id: 'G-66B2Z6KG0J', scriptLoading: 'defer' }),
