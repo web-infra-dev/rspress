@@ -6,6 +6,7 @@ import {
   ScrollRestoration,
   useLoaderData,
   useNavigation,
+  useRouteError,
 } from 'react-router-dom';
 import { App } from './App';
 import { ErrorRoute } from './ErrorRoute';
@@ -49,7 +50,20 @@ function PageRoute() {
   );
 }
 
-export function createPageRoutes(): RouteObject[] {
+function CaptureRenderError({
+  onError,
+}: {
+  onError: (error: unknown) => void;
+}) {
+  const error = useRouteError();
+  // Report during render: effects do not run in the SSG-MD renderer.
+  onError(error);
+  return <ErrorRoute />;
+}
+
+export function createPageRoutes(
+  options: { onRenderError?: (error: unknown) => void } = {},
+): RouteObject[] {
   return [
     {
       // Wait for the initial page loader before mounting scroll restoration.
@@ -67,7 +81,11 @@ export function createPageRoutes(): RouteObject[] {
           path: '*',
           loader: pageDataLoader,
           element: <PageRoute />,
-          errorElement: <ErrorRoute />,
+          errorElement: options.onRenderError ? (
+            <CaptureRenderError onError={options.onRenderError} />
+          ) : (
+            <ErrorRoute />
+          ),
         },
       ],
     },
