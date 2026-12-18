@@ -46,10 +46,12 @@ export const SidebarMenu = forwardRef(
     const {
       frontmatter: {
         sidebar: sidebarConfig = true,
-        outline: showOutline = true,
+        outline: outlineConfig = true,
+        overview: isOverviewPage,
       },
     } = useFrontmatter();
     const showSidebar = sidebarConfig === true;
+    const showOutline = !isOverviewPage && outlineConfig;
 
     function openSidebar() {
       onIsSidebarOpenChange(true);
@@ -72,10 +74,10 @@ export const SidebarMenu = forwardRef(
     }, [pathname]);
 
     useEffect(() => {
-      if (hash) {
+      if (hash || !showOutline) {
         closeOutline();
       }
-    }, [hash]);
+    }, [hash, showOutline]);
 
     return (
       <>

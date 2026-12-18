@@ -117,18 +117,69 @@ test.describe.each(['dev', 'build'])('dynamic toc (%s)', async mode => {
     }
   });
 
-  test('Should clear the outline when navigating to an overview page', async ({
+  test('Should only show the overview menu when the sidebar collapses', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.setViewportSize({ width: 768, height: 900 });
     await page.goto(`http://localhost:${appPort}/overview`, {
       waitUntil: 'networkidle',
     });
 
-    const outlineButton = page.locator('.rp-sidebar-menu__right');
+    const menu = page.locator('.rp-doc-layout__menu');
+    const sidebar = page.locator('.rp-doc-layout__sidebar');
+    const menuButton = page.locator('button.rp-sidebar-menu__left');
+    await expect(page.locator('button.rp-sidebar-menu__right')).toHaveCount(0);
+    await expect(menuButton).toBeVisible();
+
+    await page.setViewportSize({ width: 769, height: 900 });
+    await expect(sidebar).toBeInViewport();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('html')).toHaveCSS(
+      '--rp-sidebar-menu-height',
+      '0px',
+    );
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(sidebar).not.toBeInViewport();
+    await menuButton.click();
+    await expect(sidebar).toBeInViewport();
+  });
+
+  test('Should close the mobile outline when going back to an overview', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 767, height: 900 });
+    await page.goto(`http://localhost:${appPort}/overview`, {
+      waitUntil: 'networkidle',
+    });
+
+    const mask = page.locator('.rp-sidebar-menu__mask');
+    const link = page.locator('.rp-overview').getByRole('link', {
+      name: 'Dynamic TOC',
+      exact: true,
+    });
+    await link.click();
+    await page.locator('button.rp-sidebar-menu__right').click();
+    await expect(mask).toBeVisible();
+    await page.goBack();
+    await expect(link).toBeVisible();
+    await expect(mask).toHaveCount(0);
+  });
+
+  test('Should hide the outline on overview pages and restore it on navigation', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1279, height: 900 });
+    await page.goto(`http://localhost:${appPort}/overview`, {
+      waitUntil: 'networkidle',
+    });
+
+    const outlineButton = page.locator('button.rp-sidebar-menu__right');
     const outlineArrow = page.locator('.rp-sidebar-menu__right__icon');
-    await expect(outlineButton).toBeDisabled();
-    await expect(outlineArrow).toHaveCount(0);
+    const menu = page.locator('.rp-doc-layout__menu');
+    await expect(page.locator('.rp-overview')).toBeVisible();
+    await expect(outlineButton).toHaveCount(0);
+    await expect(menu).toBeHidden();
 
     await page
       .locator('.rp-overview')
@@ -137,15 +188,20 @@ test.describe.each(['dev', 'build'])('dynamic toc (%s)', async mode => {
     await expect(page.locator('.rp-toc-item').first()).toHaveText(
       'Term dynamic & content',
     );
+    await expect(outlineButton).toBeVisible();
     await expect(outlineButton).toBeEnabled();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(outlineButton).toBeHidden();
+    await expect(page.locator('.rp-doc-layout__outline')).toBeVisible();
+    await page.setViewportSize({ width: 1279, height: 900 });
 
     await page
       .locator('.rspress-doc')
       .getByRole('link', { name: 'Overview', exact: true })
       .click();
     await expect(page.locator('.rp-overview')).toBeVisible();
-    await expect(outlineButton).toBeDisabled();
-    await expect(outlineArrow).toHaveCount(0);
+    await expect(outlineButton).toHaveCount(0);
+    await expect(menu).toBeHidden();
 
     await page.goBack();
     await expect(page.locator('.rp-toc-item').first()).toHaveText(
