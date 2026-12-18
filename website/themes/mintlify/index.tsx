@@ -1,6 +1,7 @@
 import './index.css';
 import {
   isExternalUrl,
+  matchNavbar,
   useFrontmatter,
   useI18n,
   useLang,
@@ -10,6 +11,7 @@ import {
 } from '@rspress/core/runtime';
 import {
   Layout as OriginalLayout,
+  Link,
   type LayoutProps,
   NavHamburger,
   NavList,
@@ -66,25 +68,45 @@ function afterItems(slot: LayoutProps['afterLeftNavItems']) {
   );
 }
 
-function MobileContents() {
+function PageTools() {
+  const nav = useNav();
   const headers = useDynamicToc();
   const { frontmatter } = useFrontmatter();
   const { pathname } = useLocation();
   const t = useI18n();
-  if (!headers.length || frontmatter.outline === false || frontmatter.overview)
-    return null;
+  const section = nav.find(
+    item =>
+      'link' in item &&
+      !isExternalUrl(item.link) &&
+      matchNavbar(item, pathname),
+  );
+  const showContents =
+    headers.length > 0 &&
+    frontmatter.outline !== false &&
+    !frontmatter.overview;
+  if (!section && !showContents) return null;
+
   return (
-    <details key={pathname} className="rp-mintlify-toc">
-      <summary>{t('outlineTitle')}</summary>
-      <nav
-        onClick={event => {
-          if ((event.target as Element).closest('a'))
-            event.currentTarget.parentElement?.removeAttribute('open');
-        }}
-      >
-        <Toc />
-      </nav>
-    </details>
+    <div className="rp-mintlify-page-tools">
+      {section && 'link' in section && (
+        <Link href={section.link} className="rp-mintlify-section-link">
+          {section.text}
+        </Link>
+      )}
+      {showContents && (
+        <details key={pathname} className="rp-mintlify-toc">
+          <summary>{t('outlineTitle')}</summary>
+          <nav
+            onClick={event => {
+              if ((event.target as Element).closest('a'))
+                event.currentTarget.parentElement?.removeAttribute('open');
+            }}
+          >
+            <Toc />
+          </nav>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -96,15 +118,15 @@ export function Layout(props: LayoutProps) {
   return (
     <OriginalLayout
       {...props}
-      beforeNavTitle={
+      afterNavMenu={
         <>
-          <div className="rp-mintlify-mobile-nav">
+          <div className="rp-mintlify-menu">
             <NavHamburger
               beforeLeftNavItems={
                 <>
                   {frontmatter.sidebar !== false &&
                     frontmatter.sidebar !== 'placeholder' && (
-                      <nav className="rp-mintlify-mobile-sidebar">
+                      <nav className="rp-mintlify-menu-sidebar">
                         <Sidebar />
                       </nav>
                     )}
@@ -116,7 +138,7 @@ export function Layout(props: LayoutProps) {
               afterRightNavItems={props.afterRightNavItems}
             />
           </div>
-          {props.beforeNavTitle}
+          {props.afterNavMenu}
         </>
       }
       beforeLeftNavItems={beforeItems(props.beforeLeftNavItems)}
@@ -131,7 +153,7 @@ export function Layout(props: LayoutProps) {
       }
       beforeDocContent={
         <>
-          <MobileContents />
+          <PageTools />
           {props.beforeDocContent}
         </>
       }
