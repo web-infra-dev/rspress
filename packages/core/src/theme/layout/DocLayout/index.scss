@@ -46,6 +46,17 @@
   --rp-sidebar-menu-height: 0px;
 }
 
+// Overview pages only need the menu while the sidebar is collapsed.
+@media (width > 768px) {
+  :root:has(.rp-doc-layout__overview) {
+    --rp-sidebar-menu-height: 0px;
+
+    .rp-doc-layout__menu {
+      display: none;
+    }
+  }
+}
+
 .rp-doc-layout {
   &__container {
     width: 100%; // mobile
