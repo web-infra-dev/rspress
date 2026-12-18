@@ -35,9 +35,11 @@ test.describe('CDN tabs', () => {
     );
     await expect(code.locator('.line')).toHaveCount(2);
 
-    const tag = code.locator('.line').first().locator('span').nth(0);
-    const attribute = code.locator('.line').first().locator('span').nth(1);
-    const value = code.locator('.line').first().locator('span').nth(2);
+    const firstLine = code.locator('.line').first();
+    const tokens = firstLine.locator('span');
+    const tag = tokens.nth(0);
+    const attribute = tokens.nth(1);
+    const value = tokens.nth(2);
     for (const dark of [false, true]) {
       await page.locator('html').evaluate((element, dark) => {
         element.classList.toggle('rp-dark', dark);
@@ -52,10 +54,15 @@ test.describe('CDN tabs', () => {
         element => getComputedStyle(element).color,
       );
       expect(new Set([tagColor, attributeColor, valueColor]).size).toBe(3);
-      await expect(code.locator('.line').first()).toHaveCSS(
-        'padding-left',
-        '20px',
-      );
+      const textInset = await firstLine.evaluate(line => {
+        const text = document.createRange();
+        text.selectNodeContents(line);
+        const pre = line.closest('pre')!;
+        return (
+          text.getBoundingClientRect().left - pre.getBoundingClientRect().left
+        );
+      });
+      expect(textInset).toBeCloseTo(20, 1);
     }
 
     await labels.getByText('unpkg', { exact: true }).click();
