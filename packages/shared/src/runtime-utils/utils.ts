@@ -44,8 +44,9 @@ export function normalizePosixPath(id: string): string {
         normalizedParts[normalizedParts.length - 1] !== '..'
       ) {
         normalizedParts.pop();
-      } else if (isAbsolutePath) {
-        // Preserve leading ".." in absolute paths
+      } else if (!isAbsolutePath) {
+        // Preserve leading ".." in relative paths, and drop it in
+        // absolute paths where it would escape the root.
         normalizedParts.push('..');
       }
     } else {
