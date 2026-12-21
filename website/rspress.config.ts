@@ -14,6 +14,7 @@ import pluginFileTree from 'rspress-plugin-file-tree';
 import pluginOg from 'rspress-plugin-og';
 import { imageSizes } from './imageSizes';
 import { pluginThemePreview } from './theme/presets/build/pluginThemePreview';
+import legacyMeta from './themes/legacy/meta';
 import minimalMeta from './themes/minimal/meta';
 
 // import { pluginFontOpenSans } from 'rspress-plugin-font-open-sans';
@@ -158,6 +159,10 @@ export default defineConfig({
         {
           id: minimalMeta.id,
           directory: path.join(import.meta.dirname, 'themes/minimal'),
+        },
+        {
+          id: legacyMeta.id,
+          directory: path.join(import.meta.dirname, 'themes/legacy'),
         },
       ]),
       pluginGoogleAnalytics({ id: 'G-66B2Z6KG0J', scriptLoading: 'defer' }),
