@@ -14,9 +14,9 @@ import pluginFileTree from 'rspress-plugin-file-tree';
 import pluginOg from 'rspress-plugin-og';
 import { imageSizes } from './imageSizes';
 import { pluginThemePreview } from './theme/presets/build/pluginThemePreview';
-import sequoiaMeta from './themes/sequoia/meta';
+import ruixenMeta from './themes/ruixen/meta';
 import mintMeta from './themes/mint/meta';
-import minimalMeta from './themes/minimal/meta';
+import sequoiaMeta from './themes/sequoia/meta';
 
 // import { pluginFontOpenSans } from 'rspress-plugin-font-open-sans';
 
@@ -158,16 +158,16 @@ export default defineConfig({
       pluginSass(),
       pluginThemePreview([
         {
-          id: minimalMeta.id,
-          directory: path.join(import.meta.dirname, 'themes/minimal'),
-        },
-        {
-          id: sequoiaMeta.id,
-          directory: path.join(import.meta.dirname, 'themes/sequoia'),
+          id: ruixenMeta.id,
+          directory: path.join(import.meta.dirname, 'themes/ruixen'),
         },
         {
           id: mintMeta.id,
           directory: path.join(import.meta.dirname, 'themes/mint'),
+        },
+        {
+          id: sequoiaMeta.id,
+          directory: path.join(import.meta.dirname, 'themes/sequoia'),
         },
       ]),
       pluginGoogleAnalytics({ id: 'G-66B2Z6KG0J', scriptLoading: 'defer' }),

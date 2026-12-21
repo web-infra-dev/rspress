@@ -3,7 +3,7 @@
 A theme is a normal Rspress custom theme folder. Its `index.tsx` imports CSS/SCSS, wraps components from `@rspress/core/theme-original`, and reexports the built-in theme. `meta.ts` describes the card and source location. The folder has no imports from the website's preview runtime and can be copied to another project or maintained in another repository.
 
 ```text
-minimal/
+ruixen/
 ├── index.tsx
 ├── index.scss
 ├── components/   # optional, imported with relative paths
@@ -44,7 +44,7 @@ All Layout slots work normally. Forward incoming props when wrapping Layout so t
 
 ## Portable metadata
 
-Export a plain object from `meta.ts`, without importing website types. The registry checks it against `ThemePresetMeta` when registering the theme. Metadata contains a stable `id`, `name`, localized `description`, `palette`, light/dark `preview` colors, and `source` with `repository`, `ref`, and `directory`. See `website/themes/minimal/meta.ts` for the complete example.
+Export a plain object from `meta.ts`, without importing website types. The registry checks it against `ThemePresetMeta` when registering the theme. Metadata contains a stable `id`, `name`, localized `description`, `palette`, light/dark `preview` colors, and `source` with `repository`, `ref`, and `directory`. See `website/themes/ruixen/meta.ts` for the complete example.
 
 `meta.ts` does not contain a prompt. The single template in `generateThemePrompt.ts` uses the source location and loaded module's supported exports to produce implementation steps, entry examples, and verification instructions. Copy prompt does not include the theme's promotional description. Update `source` when moving the theme or changing its version.
 
@@ -54,11 +54,11 @@ Export a plain object from `meta.ts`, without importing website types. The regis
 2. Import its metadata in `registry.ts` and add a literal source import:
 
 ```ts
-import meta from '../../themes/minimal/meta';
+import meta from '../../themes/ruixen/meta';
 
 const preset = {
   ...meta,
-  load: () => import('../../themes/minimal/index?theme-preview'),
+  load: () => import('../../themes/ruixen/index?theme-preview'),
 };
 ```
 
@@ -68,7 +68,7 @@ These are website integration changes. A normal project imports the theme entry 
 
 ## Bounded component overrides
 
-The website currently supports **Layout** and **Outline** overrides. Minimal overrides only Layout for its breadcrumb; its Outline is reexported unchanged and styled entirely with CSS, preserving reading progress and built-in actions. Normal `export *` and local component reexports work; other exports continue to use the website's existing components. Algolia Search, Root, routing, and startup hooks are never replaced by a preview.
+The website currently supports **Layout** and **Outline** overrides. Ruixen overrides only Layout for its breadcrumb; its Outline is reexported unchanged and styled entirely with CSS, preserving reading progress and built-in actions. Normal `export *` and local component reexports work; other exports continue to use the website's existing components. Algolia Search, Root, routing, and startup hooks are never replaced by a preview.
 
 The extension point is deliberately marked in `types.ts` (`ThemePreviewModule` and `supportedPreviewExports`) and `PresetDocChrome.tsx`. To support `DocFooter`, for example, extend the module type/list, add a wrapper selecting the active module's `DocFooter` with a built-in fallback, export that wrapper from `website/theme/index.tsx`, and test switching/resetting it. Do not infer a component from whether the theme has CSS.
 

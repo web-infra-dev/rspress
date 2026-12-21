@@ -38,7 +38,7 @@ function findSidebarParent(
   }
 }
 
-function MinimalBreadcrumb() {
+function RuixenBreadcrumb() {
   const { page } = usePage();
   const isZh = useLang() === 'zh';
   const sidebar = useSidebar();
@@ -81,7 +81,7 @@ export function Layout(props: LayoutProps) {
       {...props}
       beforeDocContent={
         <>
-          <MinimalBreadcrumb />
+          <RuixenBreadcrumb />
           {props.beforeDocContent}
         </>
       }
