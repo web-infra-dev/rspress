@@ -223,7 +223,6 @@ html:root .rp-sidebar-item {
   color: var(--rp-c-text-1);
   border-radius: 0;
 }
-html:root .rp-sidebar-group[data-depth='0'],
 html:root .rp-sidebar-section-header {
   font-size: 12px;
   font-weight: 500;
