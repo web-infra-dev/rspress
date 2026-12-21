@@ -40,7 +40,7 @@
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
-    "@babel/types": "^7.29.18",
+    "@babel/types": "^7.29.20",
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-react": "~2.1.1",
     "@rspress/plugin-playground": "workspace:*",
