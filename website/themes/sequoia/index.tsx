@@ -16,7 +16,8 @@ import {
   NavHamburger,
   NavList,
   Sidebar,
-  Toc,
+  renderInlineMarkdown,
+  useActiveAnchor,
   useDynamicToc,
 } from '@rspress/core/theme-original';
 
@@ -71,6 +72,7 @@ function afterItems(slot: LayoutProps['afterLeftNavItems']) {
 function PageTools() {
   const nav = useNav();
   const headers = useDynamicToc();
+  const { activeAnchorId } = useActiveAnchor(headers);
   const { frontmatter } = useFrontmatter();
   const { pathname } = useLocation();
   const t = useI18n();
@@ -96,13 +98,30 @@ function PageTools() {
       {showContents && (
         <details key={pathname} className="rp-sequoia-toc">
           <summary>{t('outlineTitle')}</summary>
-          <nav
-            onClick={event => {
-              if ((event.target as Element).closest('a'))
-                event.currentTarget.parentElement?.removeAttribute('open');
-            }}
-          >
-            <Toc />
+          {/* The built-in Toc scrolls active items into view. Inside a
+              collapsed disclosure that would scroll the entire page. */}
+          <nav aria-label={t('outlineTitle')}>
+            {headers.map(header => (
+              <Link
+                key={header.id}
+                href={`#${header.id}`}
+                className="rp-toc-item"
+                aria-current={
+                  activeAnchorId === header.id ? 'location' : undefined
+                }
+                style={{ paddingInlineStart: (header.depth - 2) * 12 }}
+                onClick={event =>
+                  event.currentTarget
+                    .closest('details')
+                    ?.removeAttribute('open')
+                }
+              >
+                <span
+                  className="rp-toc-item__text rp-doc"
+                  {...renderInlineMarkdown(header.text)}
+                />
+              </Link>
+            ))}
           </nav>
         </details>
       )}

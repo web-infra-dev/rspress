@@ -23,6 +23,7 @@ html:root {
   --rp-radius: 4px;
   --rp-radius-small: 2px;
   --rp-banner-background: var(--rp-c-brand-dark);
+  --rp-code-title-bg: #eef1ef;
   --rp-nav-height: 49px;
   --rp-sidebar-width: 288px;
   --rp-outline-width: 256px;
@@ -32,6 +33,7 @@ html:root {
   --rp-outline-margin-right: 0px;
 }
 html:root.rp-dark {
+  --rp-code-title-bg: #0f1210;
   --rp-c-bg: #171a18;
   --rp-c-bg-soft: #1e211f;
   --rp-c-bg-mute: #272c28;
@@ -281,7 +283,8 @@ html:root .rp-outline__toc {
   font: 400 11px/1 var(--rp-font-family-mono);
   color: var(--rp-c-text-2);
 }
-:is(.rp-sequoia-toc, .rp-outline__toc) .rp-toc-item--active .rp-toc-item__text {
+.rp-sequoia-toc [aria-current='location'] .rp-toc-item__text,
+.rp-outline__toc .rp-toc-item--active .rp-toc-item__text {
   color: var(--rp-c-brand);
 }
 
@@ -357,6 +360,19 @@ html:root .rp-outline__toc {
 .rp-sequoia-page-tools + .rspress-doc > h1 + .rp-llms-container {
   top: -48px;
 }
+html:root .rp-tabs__label {
+  padding: 0 8px;
+}
+html:root .rp-tabs__label__item {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 0;
+}
+html:root .rp-tabs__label__item--selected {
+  color: var(--rp-c-text-0);
+  background: transparent;
+  box-shadow: inset 0 -1px currentColor;
+}
 .rp-llms-container .rp-llms-button {
   height: 32px;
   padding: 0 10px;
@@ -369,6 +385,9 @@ html:root .rp-outline__toc {
   border-inline-start: 1px solid var(--rp-c-divider);
 }
 .rp-llms-container .rp-llms-view-options__menu {
+  max-width: calc(100vw - 32px);
+  white-space: normal;
+  transform-origin: top right;
   left: auto;
   right: 0;
 }

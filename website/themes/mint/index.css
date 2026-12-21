@@ -21,6 +21,7 @@ html:root {
   --rp-c-text-code-bg: var(--rp-c-bg-mute);
   --rp-radius: 8px;
   --rp-radius-small: 5px;
+  --rp-code-title-bg: #eef1ee;
   --rp-nav-height: 56px;
   --rp-sidebar-width: 272px;
   --rp-outline-width: 272px;
@@ -33,6 +34,7 @@ html:root {
 }
 
 html:root.rp-dark {
+  --rp-code-title-bg: #0f1210;
   --rp-c-bg: #171a19;
   --rp-c-bg-alt: #1d211f;
   --rp-c-bg-soft: #222624;
@@ -167,6 +169,19 @@ html:root .rp-doc-layout__doc--wide .rp-doc-layout__doc-container {
 .rspress-doc a.rp-link:hover {
   color: var(--rp-c-brand);
 }
+html:root .rp-tabs__label {
+  padding: 0 8px;
+}
+html:root .rp-tabs__label__item {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 0;
+}
+html:root .rp-tabs__label__item--selected {
+  color: var(--rp-c-text-0);
+  background: transparent;
+  box-shadow: inset 0 -1px currentColor;
+}
 .rp-llms-container .rp-llms-button {
   height: 34px;
   background: var(--rp-c-bg-alt);
@@ -193,6 +208,20 @@ html:root .rp-doc-layout__doc--wide .rp-doc-layout__doc-container {
     display: none;
   }
 }
+/* Anchor the menu to the whole action row while it sits below the title. */
+@media (max-width: 1023px) {
+  .rspress-doc > h1 + .rp-llms-container {
+    position: relative;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__trigger {
+    position: static;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__menu {
+    min-width: min(220px, 100%);
+    max-width: 100%;
+    white-space: normal;
+  }
+}
 @media (min-width: 1024px) {
   .rspress-doc:has(> h1 + .rp-llms-container) {
     position: relative;
@@ -205,6 +234,11 @@ html:root .rp-doc-layout__doc--wide .rp-doc-layout__doc-container {
     position: absolute;
     inset: 3px 0 auto auto;
     margin: 0;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__menu {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
   }
 }
 @media (min-width: 1280px) {
