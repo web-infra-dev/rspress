@@ -1,0 +1,315 @@
+html:root {
+  --rp-font-family-base:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --rp-c-bg: #f8faf8;
+  --rp-c-bg-alt: #fff;
+  --rp-c-bg-soft: #eef1ef;
+  --rp-c-bg-mute: #e9eeea;
+  --rp-c-divider: #dae0db;
+  --rp-c-divider-light: #e8ece9;
+  --rp-c-brand: #08713b;
+  --rp-c-brand-light: #128345;
+  --rp-c-brand-lighter: #20a45c;
+  --rp-c-brand-dark: #086536;
+  --rp-c-brand-darker: #09552f;
+  --rp-c-brand-tint: #e4f4ea;
+  --rp-c-text-0: #1c201e;
+  --rp-c-text-1: #383e3a;
+  --rp-c-text-2: #606964;
+  --rp-c-link: var(--rp-c-brand);
+  --rp-c-text-code: var(--rp-c-text-0);
+  --rp-c-text-code-bg: var(--rp-c-bg-mute);
+  --rp-radius: 8px;
+  --rp-radius-small: 5px;
+  --rp-code-title-bg: #eef1ee;
+  --rp-nav-height: 56px;
+  --rp-sidebar-width: 272px;
+  --rp-outline-width: 272px;
+  --rp-content-max-width: 912px;
+  --rp-sidebar-margin-left: 0px;
+  --rp-outline-margin-right: 0px;
+  --rp-content-padding-x: clamp(32px, 5.6vw, 88px);
+  --rp-content-padding-y: 40px;
+  --rp-banner-background: var(--rp-c-brand-dark);
+}
+
+html:root.rp-dark {
+  --rp-code-title-bg: #0f1210;
+  --rp-c-bg: #171a19;
+  --rp-c-bg-alt: #1d211f;
+  --rp-c-bg-soft: #222624;
+  --rp-c-bg-mute: #2a302d;
+  --rp-c-divider: #343935;
+  --rp-c-divider-light: #292f2b;
+  --rp-c-brand: #52d68d;
+  --rp-c-brand-light: #63e8a1;
+  --rp-c-brand-lighter: #94f1be;
+  --rp-c-brand-dark: #38bc77;
+  --rp-c-brand-darker: #1fa363;
+  --rp-c-brand-tint: #163525;
+  --rp-c-text-0: #f0f3f1;
+  --rp-c-text-1: #c7cdca;
+  --rp-c-text-2: #a6afaa;
+}
+
+html:root :is(.rp-nav, .rp-doc-layout__container) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+html:root .rp-nav {
+  background: var(--rp-c-bg);
+  --rp-nav-padding-x: 16px;
+}
+html:root .rp-nav-menu__divider {
+  display: none;
+}
+html:root .rp-doc-layout__sidebar {
+  padding: 10px 8px 48px;
+  border: 0;
+}
+.rp-mint-sections {
+  padding-block-end: 18px;
+  margin-block-end: 18px;
+  border-bottom: 1px dashed var(--rp-c-divider);
+}
+.rp-mint-sections .rp-nav-menu {
+  display: block;
+  margin: 0;
+}
+.rp-mint-sections .rp-nav-menu__item {
+  display: block;
+}
+html:root .rp-mint-sections .rp-nav-menu__item > a,
+html:root .rp-sidebar-item {
+  justify-content: flex-start;
+  gap: 8px;
+  color: var(--rp-c-text-1);
+  font: 400 14px/22px var(--rp-font-family-base);
+  border-radius: 6px;
+  padding: 5px 8px;
+  margin-block: 2px;
+}
+html:root .rp-sidebar-item {
+  justify-content: space-between;
+}
+html:root .rp-mint-sections .rp-nav-menu__item > a:hover {
+  background: var(--rp-c-bg-soft);
+}
+html:root .rp-mint-sections .rp-nav-menu__item--active > a,
+html:root .rp-sidebar-item--active {
+  color: var(--rp-c-brand);
+  background: var(--rp-c-brand-tint);
+  font-weight: 500;
+}
+html:root .rp-sidebar-group[data-depth='0'],
+html:root .rp-sidebar-section-header {
+  color: var(--rp-c-text-2);
+  font: 500 13px/20px var(--rp-font-family-base);
+}
+.rp-sidebar-group__line,
+.rp-sidebar-item--group-item.rp-sidebar-item--active
+  .rp-sidebar-item__left::before {
+  display: none;
+}
+html:root .rp-doc-layout__doc-container {
+  width: 100%;
+  max-width: calc(720px + 2 * var(--rp-content-padding-x));
+  margin-inline: auto;
+}
+html:root .rp-doc-layout__doc--wide .rp-doc-layout__doc-container {
+  max-width: 1120px;
+}
+.rp-mint-section {
+  display: block;
+  width: fit-content;
+  color: var(--rp-c-text-2);
+  font-size: 13px;
+  line-height: 20px;
+  margin-bottom: 8px;
+}
+.rp-mint-section:hover {
+  color: var(--rp-c-brand);
+}
+.rspress-doc {
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--rp-c-text-1);
+}
+.rspress-doc :is(h1, h2, h3, h4):not(:where(.rp-not-doc *)) {
+  color: var(--rp-c-text-0);
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.rspress-doc h1:not(:where(.rp-not-doc *)) {
+  font-size: 32px;
+  line-height: 40px;
+  margin: 0 0 20px;
+}
+.rspress-doc h2:not(:where(.rp-not-doc *)) {
+  font-size: 24px;
+  line-height: 32px;
+  margin: 44px 0 14px;
+  padding: 0;
+  border: 0;
+}
+.rspress-doc h2:not(:where(.rp-not-doc *))::before {
+  content: none;
+}
+.rspress-doc :is(p, li):not(:where(.rp-not-doc *)) {
+  line-height: inherit;
+}
+.rspress-doc a.rp-link:not(:where(.rp-header-anchor, .rp-not-doc *)) {
+  color: var(--rp-c-text-0);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--rp-c-brand) 34%, transparent);
+  text-underline-offset: 4px;
+}
+.rspress-doc a.rp-link:hover {
+  color: var(--rp-c-brand);
+}
+html:root .rp-tabs__label {
+  padding: 0 8px;
+}
+html:root .rp-tabs__label__item {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 0;
+}
+html:root .rp-tabs__label__item--selected {
+  color: var(--rp-c-text-0);
+  background: transparent;
+  box-shadow: inset 0 -1px currentColor;
+}
+.rp-llms-container .rp-llms-button {
+  height: 34px;
+  background: var(--rp-c-bg-alt);
+  border: 1px solid var(--rp-c-divider);
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: 0 1px 2px #00000008;
+}
+.rspress-doc .rp-codeblock {
+  border: 1px solid var(--rp-c-divider);
+  border-radius: var(--rp-radius);
+}
+
+@media (min-width: 769px) {
+  /* Direct internal section links already appear above the sidebar. */
+  html:has(.rp-mint-sections)
+    .rp-nav
+    .rp-nav-menu
+    > .rp-nav-menu__item:has(> a:only-child:not([target='_blank'])):not(
+      :has(~ .rp-mint-before),
+      .rp-mint-after ~ *,
+      :has(.rp-nav-menu__item__icon)
+    ) {
+    display: none;
+  }
+}
+/* Anchor the menu to the whole action row while it sits below the title. */
+@media (max-width: 1023px) {
+  .rspress-doc > h1 + .rp-llms-container {
+    position: relative;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__trigger {
+    position: static;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__menu {
+    min-width: min(220px, 100%);
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+@media (min-width: 1024px) {
+  .rspress-doc:has(> h1 + .rp-llms-container) {
+    position: relative;
+  }
+  .rspress-doc > h1:has(+ .rp-llms-container) {
+    padding-inline-end: 190px;
+    overflow-wrap: anywhere;
+  }
+  .rspress-doc > h1 + .rp-llms-container {
+    position: absolute;
+    inset: 3px 0 auto auto;
+    margin: 0;
+  }
+  .rspress-doc > h1 + .rp-llms-container .rp-llms-view-options__menu {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
+  }
+}
+@media (min-width: 1280px) {
+  html:has(.rp-mint-sections)
+    .rp-nav__right
+    > :is(.rp-search-button:not(.rp-search-button--mobile), .DocSearch-Button) {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(220px, 24vw, 360px);
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--rp-c-divider);
+    border-radius: 7px;
+    background: var(--rp-c-bg-alt);
+    box-shadow: 0 1px 2px #00000008;
+  }
+  html:root .rp-doc-layout__outline {
+    padding-inline-start: 16px;
+    box-shadow: none;
+  }
+  html:root .rp-outline {
+    border: 0;
+    --rp-outline-padding-x: 16px;
+  }
+  html:root .rp-outline__title {
+    display: flex;
+    padding: 0;
+    height: auto;
+    font: 500 14px/22px var(--rp-font-family-base);
+    color: var(--rp-c-text-0);
+  }
+  .rp-outline__title svg {
+    display: none;
+  }
+  html:root .rp-outline__toc {
+    margin: 8px 0 0;
+    border-inline-start: 1px solid var(--rp-c-divider-light);
+    padding-block: 0;
+    mask-image: none;
+  }
+  html:root .rp-toc-item {
+    margin: 0;
+    padding-block: 4px;
+    line-height: 20px;
+  }
+  .rp-toc-item--active::before {
+    width: 2px;
+  }
+  .rp-toc-item--active .rp-toc-item__text {
+    color: var(--rp-c-text-0);
+    font-weight: 500;
+  }
+}
+@media (max-width: 1279px) {
+  html:root {
+    --rp-content-padding-x: 32px;
+    --rp-content-padding-y: 28px;
+  }
+}
+@media (max-width: 768px) {
+  html:root {
+    --rp-sidebar-width: min(300px, 88vw);
+    --rp-content-padding-x: 16px;
+    --rp-content-padding-y: 24px;
+  }
+  html:root .rp-doc-layout__sidebar {
+    padding-bottom: 100px;
+    border-inline-end: 1px solid var(--rp-c-divider);
+  }
+  .rspress-doc > h1 + .rp-llms-container {
+    margin: -8px 0 20px;
+  }
+}
