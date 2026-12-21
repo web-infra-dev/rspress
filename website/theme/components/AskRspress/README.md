@@ -2,7 +2,7 @@
 
 The website trains no models at build time. Opening the dialog loads a small classifier for the current locale. It ranks local documentation links and can return an empty list. Algolia stays independent.
 
-This revision uses the [English and Chinese models and runtime from 3c640e5](https://github.com/SoonIter/rspress-llms-model/tree/3c640e550854bf39485cef70a21bf1163dc5b663).
+This revision uses the [English and Chinese models and runtime from dd477b8](https://github.com/SoonIter/rspress-llms-model/tree/dd477b82ed028f54cb94bb5ed062ab0184591f9d).
 
 ## Refresh the models
 

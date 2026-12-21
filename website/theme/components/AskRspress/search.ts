@@ -64,6 +64,18 @@ export function createSearch(buffer: ArrayBuffer, lang: Locale) {
     throw new Error('Invalid Rspress model');
   }
   const lookup = new Map(features.map((f, i) => [f, i]));
+  // Recover exact identifiers even when the classifier has only seen
+  // them inside long descriptions. Index whole terms, never substrings.
+  const mentions = new Map<string, number[]>();
+  pages.forEach((page, i) => {
+    for (const term of tokenize(page.title + ' ' + page.description)) {
+      if (/^[a-z_@]/.test(term) && term !== 'rspress') {
+        const ids = mentions.get(term) ?? [];
+        ids.push(i);
+        mentions.set(term, ids);
+      }
+    }
+  });
   return function search(query: string) {
     const scores = bias.slice();
     let matched = 0;
@@ -75,6 +87,12 @@ export function createSearch(buffer: ArrayBuffer, lang: Locale) {
       const offset = column * pages.length;
       for (let i = 0; i < pages.length; i++)
         scores[i] += weights[offset + i] * scale;
+    }
+    if (terms.length === 1) {
+      const ids = mentions.get(terms[0]);
+      if (ids) {
+        for (const i of ids) scores[i] = Math.max(0, scores[i]) + 0.4;
+      }
     }
     if (!matched) return [];
     // NLP.js uses a scaled rectifier. Scores are uncalibrated.
