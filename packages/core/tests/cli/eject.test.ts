@@ -48,6 +48,8 @@ describe('eject command', () => {
 
       const components = await getAvailableComponents();
       expect(components).toContain('Banner');
+      expect(components).toContain('DocFooter');
+      expect(components).toContain('DocHeader');
       expect(components).toContain('HomeFeature');
       expect(components).toContain('HomeHero');
       expect(components).toContain('HomeBackground');

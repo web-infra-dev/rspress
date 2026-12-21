@@ -11,7 +11,7 @@ overviewHeaders: []
 
 通过 [自定义主题](/guide/basic/custom-theme) 来进行修改或覆盖：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
 
 export default function HomeLayout() {
@@ -25,7 +25,7 @@ export default function HomeLayout() {
 
 通过插槽属性，可以在各区域前后插入自定义内容：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
 
 export default function HomeLayout() {
@@ -46,37 +46,37 @@ export default function HomeLayout() {
 
 ### beforeHero
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Hero 区域之前插入的自定义内容。
 
 ### afterHero
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Hero 区域之后插入的自定义内容。
 
 ### beforeHeroActions
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Hero 按钮之前插入的自定义内容，会传递给 [HomeHero](/ui/layout-components/home-hero) 组件。
 
 ### afterHeroActions
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Hero 按钮之后插入的自定义内容，会传递给 [HomeHero](/ui/layout-components/home-hero) 组件。
 
 ### beforeFeatures
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Features 区域之前插入的自定义内容。
 
 ### afterFeatures
 
-- **类型：** `React.ReactNode`
+- **类型**：`React.ReactNode`
 
 在 Features 区域之后插入的自定义内容。
 

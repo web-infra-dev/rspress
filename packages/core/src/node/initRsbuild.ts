@@ -43,12 +43,13 @@ import {
   hintThemeBreakingChange,
 } from './logger/hint';
 import { isLlmsHintEnabled, isLlmsUIEnabled } from './llms';
+import { createImageSizeLoader } from './mdx/remarkPlugins/image';
 import type { PluginDriver } from './PluginDriver';
 import type { RouteService } from './route/RouteService';
 import { RouteChunkAssetsPlugin } from './route/routeChunkAssets';
 import { globalStylesVMPlugin } from './runtimeModule/globalStyles';
 import { globalUIComponentsVMPlugin } from './runtimeModule/globalUIComponents';
-import { i18nVMPlugin } from './runtimeModule/i18n';
+import { rsbuildPluginI18n } from './runtimeModule/i18n/rsbuildPlugin';
 import { rsbuildPluginDocVM } from './runtimeModule/pageData/rsbuildPlugin';
 import { routeListVMPlugin } from './runtimeModule/routeList';
 import { searchHookVMPlugin } from './runtimeModule/searchHooks';
@@ -116,13 +117,19 @@ async function createInternalBuildConfig(
   const base = config?.base ?? '/';
   const enableLlmsUI = isLlmsUIEnabled(config);
   const enableLlmsHint = isLlmsHintEnabled(config, enableSSG);
-  const localeRedirectScript = getInlineLocaleRedirectScript(config);
+  const localeRedirectScript = getInlineLocaleRedirectScript(
+    config,
+    pluginDriver.isProd ? undefined : routeService.getRoutes(),
+  );
 
   // In production, we need to add assetPrefix in asset path
   const assetPrefix = isProduction()
     ? addTrailingSlash(config?.builderConfig?.output?.assetPrefix ?? base)
     : '/';
   const routeChunkAssets = new RouteChunkAssetsPlugin(routeService);
+  const imageSizeLoader = createImageSizeLoader(
+    config.markdown?.image?.addDimensions,
+  );
 
   const normalizeIcon = (icon: string | URL | undefined) => {
     if (!icon) {
@@ -165,12 +172,28 @@ async function createInternalBuildConfig(
   return {
     plugins: [
       ...(isPluginIncluded(config, PLUGIN_REACT_NAME) ? [] : [pluginReact()]),
+      ...(imageSizeLoader
+        ? [
+            {
+              name: 'rspress:image-dimensions',
+              setup(api) {
+                api.onBeforeBuild(imageSizeLoader.clear);
+                api.onBeforeDevCompile(imageSizeLoader.clear);
+              },
+            } satisfies RsbuildPlugin,
+          ]
+        : []),
+      // --- Virtual module plugins: begin ---
+      // i18n text and development cache invalidation.
+      rsbuildPluginI18n({ pluginDriver }),
+      // Page data and search index generation.
       rsbuildPluginDocVM({
         config,
         pluginDriver,
         routeService,
         userDocRoot,
       }),
+      // Shared runtime modules and modules contributed by Rspress plugins.
       pluginVirtualModule({
         tempDir: '.rspress/runtime',
         virtualModules: {
@@ -178,10 +201,6 @@ async function createInternalBuildConfig(
            * Load social links in compile time for treeshaking
            */
           ...socialLinksVMPlugin(context),
-          /**
-           * Load i18n.json to runtime
-           */
-          ...i18nVMPlugin(context),
           /**
            * Generate global components from config and plugins
            */
@@ -208,6 +227,7 @@ async function createInternalBuildConfig(
           ...siteDataVMPlugin(context),
         },
       }),
+      // --- Virtual module plugins: end ---
       config.sitemap ? rsbuildPluginSitemap({ config, routeService }) : null,
       enableSSG && config.ssg
         ? rsbuildPluginSSG({
@@ -383,6 +403,11 @@ async function createInternalBuildConfig(
       },
     },
     tools: {
+      rspack: {
+        experiments: {
+          runtimeMode: 'rspack',
+        },
+      },
       swc: {
         jsc: {
           transform: {
@@ -433,6 +458,7 @@ async function createInternalBuildConfig(
             routeService,
             pluginDriver,
             isSsgMd,
+            imageSizeLoader,
           })
           .end();
 

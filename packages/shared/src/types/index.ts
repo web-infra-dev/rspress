@@ -645,8 +645,7 @@ export interface RouteOptions {
    */
   cleanUrlsRedirect?: boolean;
   /**
-   * How to redirect first-time visitors to the closest configured locale
-   * based on their browser language.
+   * How to redirect visitors based on their browser language or saved locale.
    * @default 'auto'
    */
   localeRedirect?: 'auto' | 'never' | 'only-default-lang';
@@ -696,7 +695,7 @@ export type RemarkLinkOptions = {
     boolean | { excludes: string[] | ((url: string) => boolean) };
   /**
    * Whether to enable dead anchor checks
-   * @default false
+   * @default true
    */
   checkAnchors?: boolean | { excludes: string[] | ((url: string) => boolean) };
   /**
@@ -707,6 +706,26 @@ export type RemarkLinkOptions = {
 };
 
 export type RemarkImageOptions = {
+  /**
+   * Add intrinsic width and height to images with a static source.
+   * Remote images are only probed from the specified origins.
+   * @default false
+   */
+  addDimensions?:
+    | boolean
+    | {
+        remote?: {
+          /** Trusted origins (scheme, hostname, and optional port). */
+          origins: string[];
+          /**
+           * Per-request timeout in milliseconds.
+           * @default 3000
+           */
+          timeout?: number;
+        };
+        /** Known dimensions by absolute image URL, used without a network request. */
+        sizes?: Record<string, { width: number; height: number }>;
+      };
   /**
    * Whether to enable check dead images
    * @default true
@@ -725,7 +744,7 @@ export interface MarkdownOptions {
    */
   rehypePlugins?: PluggableList;
   /**
-   * @default { checkDeadLinks: true, checkAnchors: false, autoPrefix: true }
+   * @default { checkDeadLinks: true, checkAnchors: true, autoPrefix: true }
    */
   link?: RemarkLinkOptions;
   /**

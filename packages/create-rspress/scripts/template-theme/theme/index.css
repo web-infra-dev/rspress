@@ -9,6 +9,12 @@
   --rp-c-brand-tint: rgba(255, 94, 0, 0.07);
 
   --rp-home-hero-secondary-color: #ff5e00;
+  --rp-home-hero-title-bg: linear-gradient(
+    90deg,
+    var(--rp-c-brand-dark) 30%,
+    var(--rp-home-hero-secondary-color)
+  );
+  --rp-home-hero-button-bg: var(--rp-home-hero-title-bg);
 }
 
 html:not(.dark) {

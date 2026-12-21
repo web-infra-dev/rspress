@@ -2,6 +2,7 @@ import type { FrontMatterMeta, UserConfig } from '@rspress/shared';
 
 import type { PluginDriver } from '../PluginDriver';
 import type { RouteService } from '../route/RouteService';
+import type { ImageSizeLoader } from './remarkPlugins/image';
 import type { TocItem } from './remarkPlugins/toc';
 
 export interface MdxLoaderOptions {
@@ -10,6 +11,7 @@ export interface MdxLoaderOptions {
   checkDeadLinks: boolean;
   routeService: RouteService;
   pluginDriver: PluginDriver;
+  imageSizeLoader?: ImageSizeLoader;
   /**
    * @default false
    */

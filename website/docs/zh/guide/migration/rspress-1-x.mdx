@@ -49,7 +49,7 @@ Rspress V2 将多个包统一整合到 `@rspress/core` 中，原有的 `rspress`
 
 - before:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "dependencies": {
     "rspress": "^1.x",
@@ -60,7 +60,7 @@ Rspress V2 将多个包统一整合到 `@rspress/core` 中，原有的 `rspress`
 
 - after:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "dependencies": {
     "@rspress/core": "^2.0.0"
@@ -70,7 +70,7 @@ Rspress V2 将多个包统一整合到 `@rspress/core` 中，原有的 `rspress`
 
 如果你开发了 Rspress 插件，请将插件的 peerDependencies 从 `rspress` 变更为 `@rspress/core`：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "peerDependencies": {
     "@rspress/core": "^2.0.0"
@@ -124,7 +124,7 @@ import type { RspressPlugin } from '@rspress/core';
 
 - before:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import Theme from 'rspress/theme';
 
 const Layout = () => <Theme.Layout beforeNavTitle={<div>content</div>} />;
@@ -136,7 +136,7 @@ export * from 'rspress/theme';
 
 - after:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>content</div>} />;
@@ -155,7 +155,7 @@ export * from '@rspress/core/theme-original';
 
 在 `docs` 目录的 MDX 文件中使用主题组件：
 
-```tsx title="docs/guide/index.mdx"
+```tsx filename="docs/guide/index.mdx"
 import { PackageManagerTabs } from '@rspress/core/theme';
 // 或使用别名
 import { PackageManagerTabs } from '@theme';
@@ -163,7 +163,7 @@ import { PackageManagerTabs } from '@theme';
 
 如果使用 `@theme` 别名，请在 `tsconfig.json` 中添加路径映射，获得类型提示：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -199,7 +199,7 @@ Shiki 默认支持的语言列表请参阅 [Shiki Languages](https://shiki.style
 
 通过 highlightLanguages 配置路径别名：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -211,9 +211,9 @@ export default defineConfig({
 
 - after:
 
-通过 [markdown.shiki](/api/config/config-build.md#markdownshiki) 配置 `langAlias` 和其他 Shiki 选项：
+通过 [markdown.shiki](/api/config/config-markdown#markdownshiki) 配置 `langAlias` 和其他 Shiki 选项：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -236,7 +236,7 @@ V2 不再默认内置 `{1,3-4}` meta 行高亮语法。请根据需要选择以�
 
 如需兼容 V1 的 meta 行高亮语法，添加以下配置：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { transformerCompatibleMetaHighlight } from '@rspress/core/shiki-transformers';
 
@@ -279,7 +279,7 @@ SSG 现在默认为严格模式，失败时直接退出构建，不再回退到 
 
 如果代码不兼容 SSR，需要同时设置 `ssg: false` 和 `llms: false`，跳过 SSG 和 SSG-MD。自 v2.1.0 起，`llms` 默认开启：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -305,7 +305,7 @@ export default defineConfig({
 
 如需关闭懒编译：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -339,7 +339,7 @@ export default defineConfig({
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -349,7 +349,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -367,7 +367,7 @@ V2 已移除 `markdown.mdxRs` 选项。Rspress 不再使用 Rust 版本的 MDX �
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -380,7 +380,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -405,7 +405,7 @@ npm add @rsbuild/plugin-less -D
 
 并在配置中注册：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginSass } from '@rsbuild/plugin-sass';
 
@@ -497,7 +497,7 @@ docs/
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -520,7 +520,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -550,7 +550,7 @@ export default defineConfig({
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';

@@ -18,7 +18,7 @@ Preview components from code blocks in MDX files. This is useful for component l
 
 First, add the following configuration:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 
@@ -31,7 +31,7 @@ export default defineConfig({
 
 Use the ` ```tsx preview ` syntax in MDX files:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx preview
 import { useState } from 'react';
 
@@ -82,13 +82,13 @@ export default App;
 
 Instead of writing component code directly in an MDX code block, you can use it with [File Code Block](../../guide/use-mdx/code-blocks.mdx#file-code-block) and keep example code in separate files.
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
 ````
 
-```tsx title="_demo.tsx" file="./_demo.tsx"
+```tsx filename="_demo.tsx" file="./_demo.tsx"
 
 ```
 
@@ -120,7 +120,7 @@ Iframe preview mode has separate compilation and runtime environments.
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
@@ -128,7 +128,7 @@ Syntax:
 
 or
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="internal"
 
 ```
@@ -146,7 +146,7 @@ This mode displays an iframe preview area on the right side of the code block th
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-follow"
 
 ```
@@ -164,7 +164,7 @@ This mode displays a fixed iframe preview area on the right side of the page, id
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-fixed"
 
 ```
@@ -184,7 +184,7 @@ You can inject global scripts or styles into the iframe preview environment usin
 
 - **Using Tailwind CSS**: Since the iframe preview environment is a separate Rsbuild instance, if your previewed components depend on Tailwind CSS v4, configure `@rsbuild/plugin-tailwindcss` in `iframeOptions.builderConfig.plugins` and inject your Tailwind CSS entry via `preEntry`.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 pluginPreview({
@@ -205,6 +205,21 @@ pluginPreview({
 
 :::
 
+## Internationalization
+
+This plugin uses the [plugin API `i18nSource`](../system/plugin-api.mdx#i18nsource) to add the following translations:
+
+<details>
+<summary>Translation source</summary>
+
+```ts filename="i18n.ts" file="../../../../../packages/plugin-preview/static/i18n.ts"
+
+```
+
+</details>
+
+You can override these texts with the [user configuration `i18nSource`](../../api/config/config-basic.mdx#i18nsource).
+
 ## Options
 
 This plugin accepts a configuration object with the following type definition:
@@ -224,14 +239,14 @@ interface PreviewOptions {
 interface IframeOptions {
   devPort?: number;
   builderConfig?: RsbuildConfig;
-  customEntry?: (meta: CustomEntry) => string;;
+  customEntry?: (meta: CustomEntry) => string;
 }
 ```
 
 ### defaultRenderMode
 
-- **Type:** `'pure' | 'preview'`
-- **Default:** `'pure'`
+- **Type**: `'pure' | 'preview'`
+- **Default**: `'pure'`
 
 Configures the default rendering behavior for code blocks that don't explicitly declare `pure` or `preview`.
 
@@ -245,8 +260,8 @@ It is not recommended to modify the default value, as it may affect the combined
 
 ### defaultPreviewMode
 
-- **Type:** `'internal' | 'iframe-follow' | 'iframe-fixed'`
-- **Default:** `'internal'`
+- **Type**: `'internal' | 'iframe-follow' | 'iframe-fixed'`
+- **Default**: `'internal'`
 
 Configures the default [preview mode](#preview-mode) for ` ```tsx preview`.
 
@@ -257,16 +272,22 @@ Configures the default [preview mode](#preview-mode) for ` ```tsx preview`.
 
 ### iframeOptions
 
+- **Type**: `IframeOptions`
+- **Default**: `{}`
+
 This plugin starts a separate Rsbuild instance for the iframe mode's dev server and build process, completely isolated from the Rspress documentation compilation.
 
 #### iframeOptions.devPort
 
-- **Type:** `number`
-- **Default:** `7890`
+- **Type**: `number`
+- **Default**: `7890`
 
 Configures the dev server port for iframe preview. If the specified port is already occupied, the plugin will automatically try the next port, up to 20 attempts.
 
 #### iframeOptions.builderConfig
+
+- **Type**: `RsbuildConfig`
+- **Default**: `{}`
 
 Configures Rsbuild build options for the iframe, such as adding global styles or scripts.
 
@@ -274,7 +295,7 @@ For example, to add Less or Sass support in previews, install and configure the 
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';
@@ -293,6 +314,9 @@ export default defineConfig({
 ```
 
 #### iframeOptions.customEntry
+
+- **Type**: `(meta: CustomEntry) => string`
+- **Default**: `undefined` (uses the built-in entry)
 
 Configures a custom entry to support other frameworks like Vue.
 
@@ -333,15 +357,15 @@ export default defineConfig({
 
 ### previewLanguages
 
-- **Type:** `string[]`
-- **Default:** `['jsx', 'tsx']`
+- **Type**: `string[]`
+- **Default**: `['jsx', 'tsx']`
 
 Configures the code languages that support preview. To support other formats like JSON or YAML, use this in conjunction with `previewCodeTransform`.
 
 ### previewCodeTransform
 
-- **Type:** `(codeInfo: { language: string; code: string }) => string`
-- **Default:** `({ code }) => code`
+- **Type**: `(codeInfo: { language: string; code: string }) => string`
+- **Default**: `({ code }) => code`
 
 Performs custom transformation on code before preview.
 
@@ -388,7 +412,7 @@ When migrating from Rspress V1, the plugin functionality remains unchanged. Only
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';

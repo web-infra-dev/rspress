@@ -1,5 +1,5 @@
 ---
-description: Banner 通知横幅组件，用于在页面顶部显示通知消息，支持链接跳转和关闭功能。
+description: 在页面顶部显示可关闭的通知横幅，支持链接跳转和自定义背景颜色。
 overviewHeaders: []
 ---
 
@@ -11,7 +11,7 @@ overviewHeaders: []
 
 通过自定义 Layout 来使用 Banner 组件：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout, Banner } from '@rspress/core/theme';
 import { useLang } from '@rspress/core/runtime';
 
@@ -34,6 +34,16 @@ const Layout = () => {
 };
 
 export { Layout };
+```
+
+## 背景颜色 \{#background-colors}
+
+Banner 的默认渐变跟随 `--rp-c-brand`。如果想改成纯色或自定义渐变，可以在全局 CSS 中设置 `--rp-banner-background`：
+
+```css
+:root {
+  --rp-banner-background: linear-gradient(90deg, #0f766e, #1e40af);
+}
 ```
 
 ## Props
@@ -64,39 +74,39 @@ type BannerProps = {
 
 ### display
 
-- **类型：** `boolean`
-- **默认值：** `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 控制 Banner 是否显示。
 
 ### storage
 
-- **类型：** `'localStorage' | 'sessionStorage' | false`
-- **默认值：** `'localStorage'`
+- **类型**：`'localStorage' | 'sessionStorage' | false`
+- **默认值**：`'localStorage'`
 
 用户关闭 Banner 后，存储关闭状态的方式。设置为 `false` 则不存储。
 
 ### storageKey
 
-- **类型：** `string`
-- **默认值：** `'rp-banner-closed'`
+- **类型**：`string`
+- **默认值**：`'rp-banner-closed'`
 
 存储关闭状态的键名。
 
 ### href
 
-- **类型：** `string`
+- **类型**：`string`
 
 点击 Banner 跳转的链接。
 
 ### message
 
-- **类型：** `string | ReactNode`
+- **类型**：`string | ReactNode`
 
 Banner 显示的消息内容。
 
 ### customChildren
 
-- **类型：** `ReactNode`
+- **类型**：`ReactNode`
 
 完全自定义 Banner 的内容，使用此属性时 `href` 和 `message` 将被忽略。

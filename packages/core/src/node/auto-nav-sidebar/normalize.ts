@@ -305,7 +305,9 @@ async function metaDirItemToSidebarItem(
             } else {
               return true;
             }
-            return name !== 'index.md' && i !== 'index.mdx' && i !== 'index';
+            return (
+              name !== 'index.md' && name !== 'index.mdx' && name !== 'index'
+            );
           })
         : dirMetaJson
       ).map(item =>

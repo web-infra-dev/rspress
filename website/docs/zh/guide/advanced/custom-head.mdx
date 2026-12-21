@@ -1,24 +1,31 @@
+---
+description: '了解 Rspress 自动注入的 Head 标签，以及如何为 SEO 和社交分享自定义这些标签。'
+---
+
 # 自定义 Head 标签 / SEO
 
 为网页增加 Head 标签（如 meta 标签）对于 SEO 优化和社交媒体分享非常重要。比如 [Open Graph](https://ogp.me/) 是一种网页元数据协议，用于控制页面在社交媒体平台上分享时的显示效果。
 
 目前 Rspress 会自动注入以下 Head 标签：
 
-| 标签                                                           | 描述                                                                 |
-| -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `<meta name="generator" content="Rspress v${version}">`        | 标识站点生成器及版本号                                               |
-| `<meta name="description" content="${description}">`           | 页面描述，参见下方 [description 的获取方式](#description-的获取方式) |
-| `<meta property="og:type" content="website">`                  | Open Graph 类型，固定为 `website`                                    |
-| `<meta property="og:title" content="${title}">`                | Open Graph 标题，使用当前页面标题（如果存在）                        |
-| `<meta property="og:description" content="${description}">`    | Open Graph 描述，同上                                                |
-| `<link rel="alternate" hreflang="${lang}" href="${url}">`      | 多语言站点中当前页面的其它语言版本                                   |
-| `<link rel="preload" href="${currentRouteChunk}" as="script">` | 性能优化：预加载当前页面对应的异步路由 chunk                         |
+| 标签                                                              | 描述                                                                                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<meta name="generator" content="Rspress v${version}">`           | 标识站点生成器及版本号                                                                                                                                              |
+| `<meta name="description" content="${description}">`              | 页面描述，参见下方 [description 的获取方式](#description-的获取方式)                                                                                                |
+| `<meta property="og:type" content="website">`                     | Open Graph 类型，固定为 `website`                                                                                                                                   |
+| `<meta property="og:title" content="${title}">`                   | Open Graph 标题，使用当前页面标题（如果存在）                                                                                                                       |
+| `<meta property="og:description" content="${description}">`       | Open Graph 描述，同上                                                                                                                                               |
+| `<link rel="alternate" hreflang="${lang}" href="${url}">`         | 多语言站点中当前页面的其它语言版本                                                                                                                                  |
+| `<link rel="sitemap" type="application/xml" href="${url}">`       | 启用内置 sitemap 时，在生产构建中指向 `sitemap.xml`。如需禁用或自定义此标签，参见 [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag)。 |
+| `<link rel="preload" href="${currentRouteChunk}" as="script">`    | 性能优化：预加载当前页面对应的异步路由 chunk                                                                                                                        |
+| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | 指向当前页面的 Markdown 版本，启用 [SSG-MD](/api/config/config-agent#llms) 时在构建中添加                                                                           |
+| `<link rel="describedby" href="${llmsTxtUrl}">`                   | 指向 `llms.txt` 文档索引，启用 [SSG-MD](/api/config/config-agent#llms) 时在构建中添加                                                                               |
 
 ## description 的获取方式
 
-默认情况下，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为页面描述（参见 [`markdown.extractDescription`](/api/config/config-build#markdownextractdescription)）。如果提取结果不满足需求，可以在 [frontmatter](/api/config/config-frontmatter#description) 中指定 `description` 字段来覆盖：
+默认情况下，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为页面描述（参见 [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription)）。如果提取结果不满足需求，可以在 [frontmatter](/api/config/config-frontmatter#description) 中指定 `description` 字段来覆盖：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 description: 自定义页面描述。
 ---
@@ -38,7 +45,7 @@ description: 自定义页面描述。
 
 你可以调整 frontmatter 中的 [title](/api/config/config-frontmatter#title) 和 [description](/api/config/config-frontmatter#description) 字段来修改单个页面的标题和描述。
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: 自定义页面标题
 description: 自定义页面描述，用于 meta description 和 Open Graph。
@@ -49,7 +56,7 @@ description: 自定义页面描述，用于 meta description 和 Open Graph。
 
 例如，如果你想在 `<head>` 标签中添加 `<meta property="og:description" content="This is description">`，你可以这样使用 frontmatter：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -63,7 +70,7 @@ head:
 
 你也可以使用相同的配置添加 `<meta name="keywords">` 标签：
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -104,7 +111,7 @@ export function PageMeta() {
 
 通过 `builderConfig.html.tags`，你可以向 HTML 中注入自定义内容，比如添加统计代码、脚本或样式：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

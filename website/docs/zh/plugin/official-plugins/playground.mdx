@@ -22,7 +22,7 @@ import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
 
 首先在配置文件中写入以下的配置：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPlayground } from '@rspress/plugin-playground';
 
@@ -35,7 +35,7 @@ export default defineConfig({
 
 在 mdx 文件中使用 ` ```tsx playground ` 的语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground
 import { useState } from 'react';
 
@@ -87,13 +87,13 @@ export default App;
 
 除了将组件代码写在 mdx 文件的代码块中，你还可以配合[文件代码块](../../guide/use-mdx/code-blocks.mdx#file-code-block)一起使用，将示例代码写在其他文件中。
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_playgroundDemo.jsx" playground
 
 ```
 ````
 
-```tsx title="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
+```tsx filename="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
 
 ```
 
@@ -113,7 +113,7 @@ export default App;
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=horizontal
 
 ```
@@ -125,7 +125,7 @@ export default App;
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=vertical
 
 ```
@@ -154,7 +154,7 @@ export default App;
 
 可以在 frontmatter 中编写 `playgroundDirection`，来定义整个页面中编辑器与预览区域的布局。
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: 标题
 playgroundDirection: vertical
@@ -218,6 +218,9 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 
 ### monacoLoader
 
+- **类型**：`Parameters<typeof loader.config>[0]`
+- **默认值**：`{}`
+
 配置 monaco-loader 相关行为。默认从 [cdnjs.com](https://cdnjs.com/libraries/monaco-editor) 加载。
 
 你可以修改为其他 CDN 提供的 URL，例如 unpkg、jsdelivr 等。
@@ -226,7 +229,8 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 
 ### monacoOptions
 
-- **类型**：[IStandaloneEditorConstructionOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **类型**：[`IStandaloneEditorConstructionOptions`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **默认值**：`{}`
 
 配置 Monaco Editor 的选项。
 
@@ -237,6 +241,7 @@ Playground 使用 `@babel/standalone` 对演示代码进行编译。你可以修
 ### include
 
 - **类型**：`Array<string | [string, string]>`
+- **默认值**：`undefined`
 
 默认情况下，该插件会自动扫描所有 demo 中的 import 语句；demo 中没有使用到的依赖，在 Playground 中也无法使用。如果希望将其他依赖加入到 Playground 中，可以使用 `include` 参数：
 
@@ -254,6 +259,7 @@ pluginPlayground({
 ### render
 
 - **类型**：`string`
+- **默认值**：`''`（使用内置渲染器）
 
 你可以自定义 render 文件，用于渲染 Playground。请注意，文件名必须为 `Playground.(jsx?|tsx?)`。
 

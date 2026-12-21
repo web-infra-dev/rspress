@@ -1,5 +1,5 @@
 ---
-description: 'Rspress 基础配置选项，包括站点元数据、多语言、路由和搜索等。'
+description: 'Rspress 基础配置选项，包括站点元数据、多语言、路由、站点地图和搜索等。'
 ---
 
 import { VersionBadge } from '../../../components/VersionBadge';
@@ -8,12 +8,12 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 ## root
 
-- **类型**： `string`
-- **默认值**： `docs`
+- **类型**：`string`
+- **默认值**：`docs`
 
 指定文档根目录。比如：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -32,12 +32,12 @@ rspress build docs
 
 ## base
 
-- **类型**： `string`
-- **默认值**： `/`
+- **类型**：`string`
+- **默认值**：`/`
 
 部署基础路径。比如，如果你计划将你的站点部署到 `https://foo.github.io/bar/`，那么你应该将 `base` 设置为 `"/bar/"`：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -49,8 +49,8 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点的可选部署 origin，例如 `https://foo.github.io`。
 
@@ -60,7 +60,7 @@ Rspress 在生成需要绝对 URL 的文件时会结合该值和 [`base`](#base)
 
 如果你的站点部署到 `https://foo.github.io/bar/`，请将 `siteOrigin` 设置为 `"https://foo.github.io"`，并将 `base` 设置为 `"/bar/"`：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -71,12 +71,12 @@ export default defineConfig({
 
 ## title
 
-- **类型**： `string`
-- **默认值**： `"Rspress"`
+- **类型**：`string`
+- **默认值**：`"Rspress"`
 
 站点标题。这个参数将被用作 HTML 页面的标题。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -86,12 +86,12 @@ export default defineConfig({
 
 ## description
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点描述。这将用作 HTML 页面的描述。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -101,12 +101,12 @@ export default defineConfig({
 
 ## icon
 
-- **类型**： `string | URL`
-- **默认值**： `""`
+- **类型**：`string | URL`
+- **默认值**：`""`
 
 站点图标。这个路径将用作 HTML 页面的图标路径。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -118,12 +118,12 @@ export default defineConfig({
 
 ## lang
 
-- **类型**： `string`
-- **默认值**： `"en"`
+- **类型**：`string`
+- **默认值**：`"en"`
 
 站点默认使用的语言。查看 [国际化](/guide/basic/i18n) 了解更多。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -143,8 +143,8 @@ export default defineConfig({
 
 ## locales
 
-- **类型**： `Locale[]`
-- **默认值**： `undefined`
+- **类型**：`Locale[]`
+- **默认值**：`undefined`
 
 配置站点支持的语言，以及各语言的站点信息。
 
@@ -168,7 +168,7 @@ export interface Locale {
 
 例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -194,12 +194,12 @@ export default defineConfig({
 
 ## i18nSourcePath
 
-- **类型**： `string`
-- **默认值**： `path.join(cwd, 'i18n.json')`
+- **类型**：`string`
+- **默认值**：`path.join(cwd, 'i18n.json')`
 
 指定国际化文案数据源文件的路径。默认情况下，Rspress 从当前工作目录下的 `i18n.json` 读取。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -216,8 +216,8 @@ export default defineConfig({
 
 ## i18nSource
 
-- **类型**： `Record<string, Record<string, string>> | ((value: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>)`
-- **默认值**： `{}`
+- **类型**：`Record<string, Record<string, string>> | ((value: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>)`
+- **默认值**：`{}`
 
 你可以通过这个配置项来修改 Rspress 内置的国际化文案或扩展自定义组件的文案。当扩展文案时，通常配合 [useI18n](/ui/hooks/use-i18n.html) 一起使用。
 
@@ -241,7 +241,7 @@ export default defineConfig({
 
 下面是一个修改 Rspress 内置国际化文案的示例：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 export default defineConfig({
   i18nSource: {
@@ -272,7 +272,7 @@ export default defineConfig({
 
 <details>
 
-```ts file="../../../../../packages/core/src/node/runtimeModule/DEFAULT_I18N_TEXT.ts"
+```ts file="../../../../../packages/core/src/node/runtimeModule/i18n/DEFAULT_I18N_TEXT.ts"
 
 ```
 
@@ -280,12 +280,12 @@ export default defineConfig({
 
 ## logo \{#logo-1}
 
-- **类型**： `string | { dark: string; light: string; width?: number; height?: number }`
-- **默认值**： `""`
+- **类型**：`string | { dark: string; light: string; width?: number; height?: number }`
+- **默认值**：`""`
 
 站点 logo。这个路径将用作导航栏左上角的 logo。对象形式可选提供 `width` 和 `height`（单位为像素）作为两张图片的固有尺寸；请填写源图片的实际尺寸，以预留宽高比并减少布局偏移。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -297,7 +297,7 @@ Rspress 会在 `public` 目录中找到你的图标，当然你也可以设置�
 
 当然你可以针对浅色/暗黑模式设置不同的 logo：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -312,12 +312,12 @@ export default defineConfig({
 
 ## logoHref
 
-- **类型**： `string`
-- **默认值**： `/${lang}/`
+- **类型**：`string`
+- **默认值**：`/${lang}/`
 
 自定义 logo 的链接。默认情况下点击 logo 会跳转到当前语言的首页。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -328,12 +328,12 @@ export default defineConfig({
 
 ## logoText
 
-- **类型**： `string`
-- **默认值**： `""`
+- **类型**：`string`
+- **默认值**：`""`
 
 站点 logo 文字。这个文字将用作导航栏左上角的 logo 文字。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -343,12 +343,12 @@ export default defineConfig({
 
 ## outDir
 
-- **类型**： `string`
-- **默认值**： `doc_build`
+- **类型**：`string`
+- **默认值**：`doc_build`
 
 自定义构建站点的输出目录。比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -358,12 +358,12 @@ export default defineConfig({
 
 ## themeDir
 
-- **类型**： `string`
-- **默认值**： `theme`
+- **类型**：`string`
+- **默认值**：`theme`
 
 指定自定义主题目录。默认情况下，Rspress 使用当前工作目录下的 `theme` 目录作为自定义主题目录。你可以通过 `themeDir` 来自定义它。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -378,12 +378,21 @@ export default defineConfig({
 
 ## head
 
-- **类型**： `string` | `[string, Record<string, string>]` | `(route) => string | [string, Record<string, string>] | undefined`
-- 也可以通过 [frontmatter](./config-frontmatter.mdx#head) 针对每个页面设置
+- **类型**：
 
-用于设置生产模式下页面 HTML 的 `<head>` 标签中呈现的附加元素。
+```ts
+(
+  | string
+  | [string, Record<string, string>]
+  | ((route: RouteMeta) => string | [string, Record<string, string>] | undefined)
+)[]
+```
 
-```ts title="rspress.config.ts"
+- **默认值**：`undefined`（不添加额外标签）
+
+用于设置生产模式下页面 HTML 的 `<head>` 标签中呈现的附加元素。也可以通过 [frontmatter](./config-frontmatter.mdx#head) 为单个页面追加标签。
+
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -408,12 +417,12 @@ export default defineConfig({
 
 ## globalStyles
 
-- **类型**： `string`
-- **默认值**： `undefined`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 用于添加全局样式，配置为样式文件的路径。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -422,7 +431,7 @@ export default defineConfig({
 });
 ```
 
-```css title="styles/global.css"
+```css filename="styles/global.css"
 :root {
   --rp-c-brand: #f00;
 }
@@ -437,9 +446,11 @@ export default defineConfig({
 
 在生产构建时向输出目录生成 `sitemap.xml`。此功能已内置于 Rspress，无需安装插件，在 `ssg: false` 时也可使用。从 public 目录复制的已有 sitemap 文件会保留。生成的 URL 遵循 `route.cleanUrls`。
 
+Rspress 默认在每个页面的 HTML `<head>` 中添加 `<link rel="sitemap">` 标签，从 public 目录复制 sitemap 时也会添加。将 [`sitemap.discovery.linkTag`](#sitemapdiscoverylinktag) 设为 `false` 可关闭标签，而不影响 sitemap 生成。
+
 配置 [`siteOrigin`](#siteorigin) 可让 sitemap 包含绝对 URL。Rspress 会将 `siteOrigin`、[`base`](#base) 和每个页面的路由路径拼接起来：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -451,7 +462,7 @@ export default defineConfig({
 
 设置 `sitemap: false` 可关闭生成，也可以传入选项对象进行自定义：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -499,6 +510,9 @@ export interface SitemapOptions {
   customMaps?: CustomMaps;
   defaultPriority?: Priority;
   defaultChangeFreq?: ChangeFreq;
+  discovery?: {
+    linkTag?: boolean | { rel?: string; type?: string; href?: string };
+  };
 }
 ```
 
@@ -518,7 +532,7 @@ export interface SitemapOptions {
 
 覆盖指定页面的 sitemap 值。键为不含 `base` 的路由路径，值会覆盖生成的 `loc`、`lastmod`、`changefreq` 和 `priority`。`lastmod` 默认使用源文件的修改时间。此选项用于自定义已有页面，不会添加路由。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -551,10 +565,19 @@ export default defineConfig({
 
 每个页面默认的 `priority` 值，可选值从 `'0.0'` 到 `'1.0'`，间隔为 `0.1`。根路由 `/` 使用 `'1.0'`。可通过 `customMaps` 为指定页面覆盖此值。
 
+### sitemap.discovery.linkTag
+
+<VersionBadge version="2.2.0" />
+
+- **类型**：`boolean | { rel?: string; type?: string; href?: string }`
+- **默认值**：`true`
+
+控制生产构建中的 sitemap 链接标签。可传入对象覆盖标签属性。`rel` 默认为 `'sitemap'`，`type` 默认为 `'application/xml'`，`href` 默认指向 [`sitemap.siteUrl`](#sitemapsiteurl) 下的 `sitemap.xml`；未配置 `sitemap.siteUrl` 时，根据 `siteOrigin` 和 `base` 生成链接。未配置域名时，链接使用带 `base` 前缀的路径，例如 `/docs/sitemap.xml`。
+
 ## mediumZoom
 
-- **类型**： `boolean` | `{ selector?: string }`
-- **默认值**： `true`
+- **类型**：`boolean` | `{ selector?: string }`
+- **默认值**：`true`
 
 是否开启图片放大功能。默认开启，你可以通过设置 `mediumZoom` 为 `false` 来关闭。
 
@@ -562,7 +585,7 @@ export default defineConfig({
 
 使用示例：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -580,12 +603,17 @@ export default defineConfig({
 - **类型**：
 
 ```ts
-type SearchOptions = {
-  searchHooks?: string;
-  versioned?: boolean;
-  codeBlocks?: boolean;
-};
+type SearchOptions =
+  | false
+  | {
+      mode?: 'local';
+      searchHooks?: string;
+      versioned?: boolean;
+      codeBlocks?: boolean;
+    };
 ```
+
+- **默认值**：`undefined`（使用内置搜索的默认设置）
 
 :::tip
 如果需要从搜索索引中排除某个页面，可以在该页面的 front matter 中设置 [`search: false`](/zh/api/config/config-frontmatter#search)。
@@ -593,12 +621,12 @@ type SearchOptions = {
 
 ### searchHooks
 
-- **类型**： `string`
-- **默认值**： `undefined`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 你可以通过 `searchHooks` 参数来增加搜索运行时钩子逻辑，比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -613,12 +641,12 @@ export default defineConfig({
 
 ### versioned
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 配置 [`multiVersion`](/zh/guide/basic/multi-version) 后，默认会为每个版本创建独立的搜索索引，使搜索结果仅包含用户当前所选版本的页面。将 `versioned` 设为 `false` 可以关闭该行为，搜索结果将包含所有版本的文档。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -630,12 +658,12 @@ export default defineConfig({
 
 ### codeBlocks
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 是否在搜索的索引中包含代码块的内容，这可以让用户搜索代码块。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -647,12 +675,12 @@ export default defineConfig({
 
 ## globalUIComponents
 
-- **类型**： `(string | object)[]`
-- **默认值**： `[]`
+- **类型**：`(string | object)[]`
+- **默认值**：`[]`
 
 你可以通过 `globalUIComponents` 参数来增加全局 UI 组件，比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -663,7 +691,7 @@ export default defineConfig({
 
 `globalUIComponents` 的每一项可以是一个字符串，代表组件的文件路径；也可以是一个数组，第一项为组件的文件路径，第二项为组件的 props 对象，比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -684,11 +712,12 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 ## multiVersion
 
-- **类型**： `{ default: string; versions: string[] }`
+- **类型**：`{ default?: string; versions: string[] }`
+- **默认值**：`undefined`（不开启多版本）
 
 你可以通过 `multiVersion` 参数来增加多版本文档支持，比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -703,18 +732,19 @@ export default defineConfig({
 
 ## route
 
-- **类型**： `Object`
+- **类型**：`RouteOptions`
+- **默认值**：`undefined`（使用下文列出的路由默认设置）
 
 自定义路由配置。
 
 ### route.include
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 在路由中添加一些额外的文件。默认情况下，只有文档根目录中的文件才会包含在路由中。如果你想在路由中添加一些额外的文件，你可以使用这个选项。例如：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -734,12 +764,12 @@ export default defineConfig({
 
 ### route.exclude
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 从路由中排除一些文件。例如：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -753,14 +783,14 @@ export default defineConfig({
 
 ### route.excludeConvention
 
-- **类型**： `string[]`
-- **默认值**： `['**/_[^_]*']`
+- **类型**：`string[]`
+- **默认值**：`['**/_[^_]*']`
 
 为方便用户在 [docs 目录](/api/config/config-basic#root) 中使用组件，而设置的 [路由约定](../../guide/use-mdx/components.mdx)，默认排除以 `_` 开头的文件。
 
 如果你确实需要一些 `_` 开头的路由时，你可以调整这个规则，例如设置为以 `_fragment-` 开头才会被排除：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -772,12 +802,12 @@ export default defineConfig({
 
 ### route.extensions
 
-- **类型**： `string[]`
-- **默认值**： `['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']`
+- **类型**：`string[]`
+- **默认值**：`['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']`
 
 将包含在路由中的文件的扩展名。默认情况下，Rspress 会在路由中包含所有 `'js'、'jsx'、'ts'、'tsx'、'md'、'mdx' 文件。如果你想自定义扩展名，你可以使用这个选项。例如：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -789,8 +819,8 @@ export default defineConfig({
 
 ### route.cleanUrls
 
-- **类型**： `boolean`
-- **默认值**： `true`（在 v2.1.0 之前是 `false`）
+- **类型**：`boolean`
+- **默认值**：`true`（在 v2.1.0 之前是 `false`）
 
 开启后可以生成无 `.html` 后缀的链接，URL 可以更加简洁。设置为 `false` 可以保留 `.html` 后缀。
 
@@ -800,7 +830,7 @@ export default defineConfig({
 
 :::
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -812,8 +842,8 @@ export default defineConfig({
 
 ### route.cleanUrlsRedirect
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 开启后，Rspress 会在客户端启动阶段以实际匹配到的路由为准，规范化浏览器地址栏中的
 非规范 URL。目标格式遵循 [`route.cleanUrls`](#routecleanurls)。
@@ -874,7 +904,7 @@ Canonical URL 格式与 Cloudflare 的
 
 将 `cleanUrlsRedirect` 设置为 `false` 可以关闭浏览器 URL 规范化：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -891,11 +921,15 @@ export default defineConfig({
 - **类型**：`'auto' | 'never' | 'only-default-lang'`
 - **默认值**：`'auto'`
 
-控制如何根据 `window.navigator.language` 将首次访问的用户重定向到最匹配的已配置语言：
+控制访客打开页面时，Rspress 是否自动切换语言：
 
-- `auto`：从任意语言重定向到最匹配的已配置语言。
+- `auto`：按如下策略，自动为用户重定向到指定的语言。
+  1. **每次打开页面时**：如果没有可用的已保存语言，Rspress 会按浏览器的语言设置匹配站点的 [`locales`](#locales)。`navigator.language` 是首选语言；如果 `navigator.languages` 提供了以首选语言开头的列表，Rspress 就按列表顺序尝试，否则只用首选语言。例如，站点没有 `en-US` 时，可以匹配 `en`。
+     - **有对应译文**：打开同一页面的译文，不保存这次自动选择。
+     - **没有对应译文**：留在链接原本指向的页面。浏览器的语言都匹配不上时，也留在原页面。
+  2. **访客主动切换语言时**：通过站点的语言菜单切换后，Rspress 会把选择存到浏览器的 `localStorage`。之后打开页面时，只要这个语言仍在 `locales` 中，就优先使用它，而不是浏览器的偏好。即使链接指向另一种语言，只要有对应译文也会跳转；没有译文就留在原页面。
 - `never`：禁用自动语言重定向。
-- `only-default-lang`：仅在访问默认语言时重定向。
+- `only-default-lang`：只在首次访问且打开的是默认语言页面时尝试跳转。这个模式只用浏览器首选语言（`navigator.language`）的主语言代码，例如从 `en-US` 取 `en` 来匹配站点语言。
 
 :::tip 建议使用服务端重定向
 
@@ -903,7 +937,7 @@ export default defineConfig({
 
 :::
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -917,14 +951,14 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 启用针对 Rspress 默认 `Link` 组件的并发优化路由。它覆盖 Markdown 和 MDX 内容中的链接，也覆盖侧边栏项等默认主题导航链接。
 
 默认情况下，该选项开启。除非你显式将 `useTransitions` 设置为 `false`，否则内部页面跳转都会被包裹在 React 的 `startTransition` 中。这可以避免新页面内容的重渲染阻塞用户输入，使页面在导航过程中保持响应和可交互。
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -938,8 +972,8 @@ export default defineConfig({
 
 <VersionBadge version="2.0.17" />
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 默认情况下，Rspress 的 `Link` 组件会在用户 hover 链接时，预请求对应内部路由的资源；在 touch 设备上也会触发同样的行为。这是一个性能优化手段。将该配置设置为 `false` 可禁用这一行为。
 
@@ -951,7 +985,7 @@ export default defineConfig({
 
 示例：
 
-```js title="rspress.config.ts"
+```js filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -963,14 +997,14 @@ export default defineConfig({
 
 ## ssg
 
-- **类型**： `boolean | { experimentalWorker?: boolean; experimentalLoose?: boolean; }`
-- **默认值**： `true`
+- **类型**：`boolean | { experimentalWorker?: boolean; experimentalLoose?: boolean; }`
+- **默认值**：`true`
 
 是否在构建时将页面内容预渲染为 HTML。Rspress 默认开启 SSG。
 
 设置 `ssg: false` 后会生成用于客户端渲染的 HTML 空壳。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -986,7 +1020,7 @@ export default defineConfig({
 
 2. 如果代码不支持 SSR，需要同时设置 `ssg: false` 和 `llms: false`：
 
-   ```ts title="rspress.config.ts"
+   ```ts filename="rspress.config.ts"
    import { defineConfig } from '@rspress/core';
 
    export default defineConfig({
@@ -999,15 +1033,15 @@ export default defineConfig({
 
 ### experimentalWorker
 
-- **类型**： `boolean`
-- **默认值**： `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 开启后可以使用 Worker 来加速 SSG 过程并降低内存占用，适合大型文档站点，底层基于 [tinypool](https://github.com/tinylibs/tinypool)。
 
 ### experimentalExcludeRoutePaths
 
-- **类型**： `(string | RegExp)[]`
-- **默认值**： `[]`
+- **类型**：`(string | RegExp)[]`
+- **默认值**：`[]`
 
 开启后一部分页面将不进行 SSG 渲染，直接使用 CSR 下的 html，适合用于大型文档站点绕过一小部分页面的 SSG 错误，不建议主动开启。
 
@@ -1015,12 +1049,12 @@ export default defineConfig({
 
 ## replaceRules
 
-- **类型**： `{ search: string | RegExp; replace: string; }[]`
-- **默认值**： `[]`
+- **类型**：`{ search: string | RegExp; replace: string; }[]`
+- **默认值**：`[]`
 
 你可以通过 `replaceRules` 来对整个站点设置文本替换规则，规则会作用于包括 `_meta.json` 文件、frontmatter 配置以及文档内容和标题等所有内容。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   replaceRules: [
     {
@@ -1033,18 +1067,19 @@ export default {
 
 ## languageParity
 
-- **类型**： `Object`
+- **类型**：`{ enabled?: boolean; include?: string[]; exclude?: string[] }`
+- **默认值**：`undefined`（不开启语言一致性检查）
 
 对文档根目录的 md 和 mdx 文件进行扫描，检测是否存在某些语言版本缺失的情况，保证语言一致性。
 
 ### languageParity.enabled
 
-- **类型**： `boolean`
-- **默认值**： `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 是否启用语言一致性检查。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -1056,12 +1091,12 @@ export default defineConfig({
 
 ### languageParity.include
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 需要检查的文件夹，默认为文档根目录下所有文件。填写路径时，相对于文档各语言目录。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -1074,12 +1109,12 @@ export default defineConfig({
 
 ### languageParity.exclude
 
-- **类型**： `string[]`
-- **默认值**： `[]`
+- **类型**：`string[]`
+- **默认值**：`[]`
 
 从文档目录排除一些文件夹和文件，不进行检查。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

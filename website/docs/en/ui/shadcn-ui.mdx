@@ -16,7 +16,7 @@ import { PackageManagerTabs, Steps } from '@rspress/core/theme';
 
 Add `paths` to the `compilerOptions` in your `tsconfig.json` so that shadcn/ui components can be resolved correctly:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -33,7 +33,7 @@ Since `shadcn init` cannot automatically detect the Rspress framework, you need 
 
 Create a `components.json` file in your project root to configure the shadcn/ui CLI:
 
-```json title="components.json"
+```json filename="components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
   "style": "new-york",
@@ -67,7 +67,7 @@ Then install the dependencies and create the utility function:
 
 <PackageManagerTabs command="install clsx tailwind-merge class-variance-authority" />
 
-```ts title="src/lib/utils.ts"
+```ts filename="src/lib/utils.ts"
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -86,7 +86,7 @@ Use the `shadcn` CLI to add the components you need. For example, to add a Butto
 
 Import and use components in your MDX files:
 
-```mdx title="doc/index.mdx"
+```mdx filename="doc/index.mdx"
 import { Button } from '@/components/ui/button';
 
 # My page

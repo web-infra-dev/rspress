@@ -82,7 +82,7 @@ docs
 
 When a root-level `_meta.json` exists, Rspress will generate a single sidebar (keyed by `'/'`) for all pages, regardless of which nav item is active. The root `_meta.json` serves as the entry point for the entire sidebar tree, and you can typically organize subdirectories with section headers:
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "dir-section-header",
@@ -103,7 +103,7 @@ To improve editing for `_nav.json` and `_meta.json`, Rspress provides two schema
 
 For example, in VSCode, you can add the following configuration in `.vscode/settings.json`:
 
-```json title=".vscode/settings.json"
+```json filename=".vscode/settings.json"
 {
   //...
   "json.schemas": [
@@ -126,7 +126,7 @@ For example, in VSCode, you can add the following configuration in `.vscode/sett
 
 At the navbar level, `_nav.json` accepts an array with the same type as the default theme's nav config. For details, see [nav config](/api/config/config-theme.html#nav). For example:
 
-```json title="docs/_nav.json"
+```json filename="docs/_nav.json"
 [
   {
     "text": "Guide",
@@ -310,11 +310,11 @@ docs
     └── _meta.json
 ```
 
-```json title="basic/_meta.json"
+```json filename="basic/_meta.json"
 [{ "type": "dir", "name": "guide" }]
 ```
 
-```json title="basic/guide/_meta.json"
+```json filename="basic/guide/_meta.json"
 ["getting-started"]
 ```
 
@@ -328,7 +328,7 @@ import { Tag } from '@rspress/core/theme';
 
 When describing a **directory**, you can also use `dir-section-header`. It behaves like `"type": "dir"` but renders differently in the UI. It is often used at the first level, where the directory title appears as a [section header](#section-header) at the same level as files inside the directory.
 
-Type:
+- **Type**:
 
 ```ts
 export type DirSectionHeaderSideMeta = Omit<DirSideMeta, 'type'> &
@@ -545,13 +545,13 @@ Keep structural settings in `_meta.json`, including item order, `type`, `name`, 
 
 For example, `_meta.json` can define which files appear and in what order:
 
-```json title="docs/guide/_meta.json"
+```json filename="docs/guide/_meta.json"
 ["introduction"]
 ```
 
 Then configure the file item's display metadata in the page frontmatter:
 
-```md title="docs/guide/introduction.mdx"
+```md filename="docs/guide/introduction.mdx"
 ---
 title: Introduction
 icon: /icon.png
@@ -571,7 +571,7 @@ Use `icon` to add an icon before a sidebar title. The recommended and most commo
 
 For example, place a local image at `docs/public/icon.png`, then reference it in `_meta.json`:
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "file",
@@ -585,7 +585,7 @@ For example, place a local image at `docs/public/icon.png`, then reference it in
 
 You can also provide an inline SVG string when you want to embed the icon directly in the configuration:
 
-```json title="docs/_meta.json"
+```json filename="docs/_meta.json"
 [
   {
     "type": "file",

@@ -8,7 +8,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 Theme configuration is defined under `themeConfig`. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -48,7 +48,7 @@ For local icons, place the image in the `public` directory and reference it with
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -84,7 +84,7 @@ interface NavGroup {
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -128,7 +128,8 @@ export default defineConfig({
 
 ## sidebar
 
-- **Type**: `Object`
+- **Type**: `Sidebar`
+- **Default**: `undefined` (automatically generated when neither nav nor sidebar is configured)
 
 Site sidebar configuration. It is an object with the following type:
 
@@ -165,7 +166,7 @@ type SidebarItem = {
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -226,7 +227,7 @@ export interface Footer {
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -246,7 +247,7 @@ export default defineConfig({
 
 Controls whether each doc page shows its last updated time. Rspress reads this value from the file's latest Git commit.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -260,7 +261,7 @@ When deploying in CI, make sure the Git history is available. For example, use `
 
 Set `author` to display the last commit author as well. Pass a function to customize the rendered author text.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -279,7 +280,7 @@ export default defineConfig({
 
 Add related links, such as GitHub or X links. Related links support five modes: `link`, `text`, `img`, `dom`, and `github-stars`. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -419,7 +420,7 @@ Configure the Dark/Light mode behavior:
 
 For example, always use dark mode and hide the toggle button:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -448,7 +449,7 @@ Display a link to edit the page on Git management services such as GitHub, or Gi
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -470,7 +471,7 @@ Controls whether page transitions are animated. This is implemented with the [Vi
 
 > The animation is not configurable for now.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -489,7 +490,7 @@ Controls whether switching between light and dark mode is animated. This is impl
 
 > The animation is not configurable for now.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -506,7 +507,7 @@ export default defineConfig({
 
 Whether to display the search box. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -523,7 +524,7 @@ export default defineConfig({
 
 Enables the scroll-to-top button in docs pages. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -538,7 +539,7 @@ export default defineConfig({
 - **Type**: `'auto' | 'never' | 'only-default-lang'`
 - **Default**: `'auto'`
 
-Controls how first-time visitors are redirected to the closest configured locale based on `window.navigator.language`.
+Controls when Rspress redirects visitors to another language.
 
 :::warning Configuration moved
 
@@ -546,7 +547,7 @@ This option has moved to [`route.localeRedirect`](./config-basic#routelocaleredi
 
 :::
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -563,7 +564,7 @@ export default defineConfig({
 
 Controls whether [`frontmatter.title`](./config-frontmatter#title) is used as a fallback when a document has no H1 heading. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -590,7 +591,8 @@ type LlmsUI =
   | boolean
   | {
       injectLlmsHint?: boolean;
-      viewOptions?: false | Array<'markdownLink' | 'chatgpt' | 'claude'>;
+      viewOptions?:
+        false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>;
       placement?: 'title' | 'outline';
     };
 ```
@@ -607,7 +609,7 @@ SSG-MD only runs during builds, so copying Markdown content does not work in `de
 
 For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -615,7 +617,7 @@ export default defineConfig({
   themeConfig: {
     llmsUI: {
       injectLlmsHint: true,
-      viewOptions: ['markdownLink', 'chatgpt', 'claude'],
+      viewOptions: ['markdownLink', 'viewMarkdown', 'chatgpt', 'claude'],
       placement: 'outline',
     },
   },
@@ -651,7 +653,7 @@ The URLs automatically include the configured `siteOrigin`, [`base`](/api/config
 
 Set `injectLlmsHint` to `false` to disable this behavior:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -666,12 +668,13 @@ export default defineConfig({
 
 ### viewOptions
 
-- **Type**: `false | Array<'markdownLink' | 'chatgpt' | 'claude'>`
-- **Default**: `['markdownLink', 'chatgpt', 'claude']`
+- **Type**: `false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>`
+- **Default**: `['markdownLink', 'viewMarkdown', 'chatgpt', 'claude']`
 
 Options for the LlmsViewOptions dropdown menu. Built-in options include:
 
-- `'markdownLink'`: Copy markdown file link
+- `'markdownLink'`: Copy Markdown file link
+- `'viewMarkdown'`: Open the page's Markdown file in a new tab
 - `'chatgpt'`: Open in ChatGPT
 - `'claude'`: Open in Claude
 
@@ -684,10 +687,10 @@ Set `viewOptions` to `false` or `[]` to hide the view options UI.
 
 Controls where the LLMS UI components are displayed.
 
-- `'title'`: Show as buttons below the H1 title (default behavior)
+- `'title'`: Show as buttons in [DocHeader](/ui/layout-components/doc-header) below the H1 title (default behavior)
 - `'outline'`: Show as separate rows in the right-side outline panel
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

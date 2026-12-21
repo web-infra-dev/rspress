@@ -8,17 +8,13 @@ import { pluginAlgolia } from '@rspress/plugin-algolia';
 import { pluginPlayground } from '@rspress/plugin-playground';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginTwoslash } from '@rspress/plugin-twoslash';
-import {
-  transformerNotationDiff,
-  transformerNotationErrorLevel,
-  transformerNotationFocus,
-  transformerNotationHighlight,
-  transformerRemoveNotationEscape,
-} from '@shikijs/transformers';
 import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
 import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 import pluginFileTree from 'rspress-plugin-file-tree';
 import pluginOg from 'rspress-plugin-og';
+import { imageSizes } from './imageSizes';
+import { pluginThemePreview } from './theme/presets/build/pluginThemePreview';
+import minimalMeta from './themes/minimal/meta';
 
 // import { pluginFontOpenSans } from 'rspress-plugin-font-open-sans';
 
@@ -66,6 +62,9 @@ export default defineConfig({
     },
   ],
   markdown: {
+    image: {
+      addDimensions: { sizes: imageSizes },
+    },
     shiki: {
       // "markdown" and "mdx" can contain any language, so it does not support lazy loading for now
       // @see https://github.com/shikijs/shiki/issues/853#issuecomment-2507237577
@@ -81,20 +80,12 @@ export default defineConfig({
         'css',
         'html',
       ],
-      transformers: [
-        transformerNotationDiff(),
-        transformerNotationErrorLevel(),
-        transformerNotationHighlight(),
-        transformerNotationFocus(),
-        transformerCompatibleMetaHighlight(),
-        transformerRemoveNotationEscape(),
-      ],
+      transformers: [transformerCompatibleMetaHighlight()],
     },
     link: {
       checkDeadLinks: {
         excludes: ['/og-image.png', '/llms-full.txt'],
       },
-      checkAnchors: true,
     },
   },
   plugins: [
@@ -113,13 +104,13 @@ export default defineConfig({
     pluginFileTree(),
     pluginOg({
       domain: siteOrigin,
-      maxTitleSizePerLine: 28,
+      maxTitleSizePerLine: 20,
       async resvgOptions() {
         // fetch font files to og-fonts
         const fontDir = path.join(import.meta.dirname, './og-fonts');
         const fontFile = path.join(fontDir, 'wqy-microhei.ttc');
         const fontUrl =
-          'https://github.com/anthonyfok/fonts-wqy-microhei/raw/cd82defe33ec0e86e628329f1b63049ef562c8e5/wqy-microhei.ttc';
+          'https://raw.githubusercontent.com/SoonIter/fonts-wqy-microhei/cd82defe33ec0e86e628329f1b63049ef562c8e5/wqy-microhei.ttc';
 
         try {
           await fs.access(fontFile);
@@ -147,6 +138,9 @@ export default defineConfig({
     }),
   ],
   builderConfig: {
+    output: {
+      module: true,
+    },
     splitChunks: {
       cacheGroups: {
         // Avoid duplicating the global FileTree component in route chunks.
@@ -160,7 +154,13 @@ export default defineConfig({
     },
     plugins: [
       pluginSass(),
-      pluginGoogleAnalytics({ id: 'G-66B2Z6KG0J' }),
+      pluginThemePreview([
+        {
+          id: minimalMeta.id,
+          directory: path.join(import.meta.dirname, 'themes/minimal'),
+        },
+      ]),
+      pluginGoogleAnalytics({ id: 'G-66B2Z6KG0J', scriptLoading: 'defer' }),
       pluginOpenGraph({
         url: siteOrigin,
         description: 'Rsbuild based static site generator',
@@ -188,7 +188,6 @@ export default defineConfig({
     },
   },
   route: {
-    cleanUrls: true,
     exclude: ['**/fragments/**', 'components/**'],
   },
   themeConfig: {
@@ -232,5 +231,4 @@ export default defineConfig({
   // ssg: {
   //   experimentalWorker: true,
   // },
-  llms: true,
 });

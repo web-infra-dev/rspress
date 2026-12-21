@@ -218,7 +218,8 @@ function CopyablePrompt({
     <div
       {...props}
       ref={cardRef}
-      className={clsx('rp-prompt', className)}
+      // Copyable prompt chrome owns its typography; custom MDX keeps doc styles.
+      className={clsx('rp-prompt', 'rp-not-doc', className)}
       style={
         {
           '--rp-prompt-accent': AGENT_ICONS[iconIndex].color,
@@ -329,6 +330,37 @@ function CopyablePrompt({
 }
 
 export function Prompt({ custom = false, ...props }: PromptProps) {
+  if (import.meta.env.SSG_MD) {
+    const {
+      children,
+      description,
+      eyebrow = 'For your Agent',
+      prompt,
+      title = 'Agent Prompt',
+    } = props;
+
+    if (custom) {
+      return (
+        <>
+          <p>
+            <strong>{eyebrow}</strong>
+          </p>
+          {children}
+        </>
+      );
+    }
+
+    return (
+      <>
+        <p>
+          <strong>{title}</strong>
+        </p>
+        {description ? <p>{description}</p> : null}
+        {prompt ? <pre>{`<prompt>\n${prompt}\n</prompt>`}</pre> : null}
+      </>
+    );
+  }
+
   return custom ? <CustomPrompt {...props} /> : <CopyablePrompt {...props} />;
 }
 

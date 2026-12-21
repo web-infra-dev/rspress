@@ -18,7 +18,7 @@ import { SourceCode, PackageManagerTabs, Tabs, Tab } from '@rspress/core/theme';
 
 首先在配置文件中写入以下的配置：
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 
@@ -31,7 +31,7 @@ export default defineConfig({
 
 在 mdx 文件中使用 ` ```tsx preview ` 的语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx preview
 import { useState } from 'react';
 
@@ -82,13 +82,13 @@ export default App;
 
 除了将组件代码写在 mdx 文件的代码块中，你还可以配合[文件代码块](../../guide/use-mdx/code-blocks.mdx#file-code-block) 一起使用，将示例代码写在其他文件中。
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
 ````
 
-```tsx title="_demo.tsx" file="./_demo.tsx"
+```tsx filename="_demo.tsx" file="./_demo.tsx"
 
 ```
 
@@ -120,7 +120,7 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview
 
 ```
@@ -128,7 +128,7 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 或者
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="internal"
 
 ```
@@ -146,7 +146,7 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-follow"
 
 ```
@@ -164,7 +164,7 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 语法：
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_demo.tsx" preview="iframe-fixed"
 
 ```
@@ -184,7 +184,7 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 - **使用 Tailwind CSS**：因为 iframe 预览环境是独立的 Rsbuild 实例，所以如果你预览的组件依赖 Tailwind CSS v4，需要在 `iframeOptions.builderConfig.plugins` 中配置 `@rsbuild/plugin-tailwindcss`，并通过 `preEntry` 注入你的 Tailwind CSS 入口文件。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 pluginPreview({
@@ -205,6 +205,21 @@ pluginPreview({
 
 :::
 
+## 国际化
+
+该插件通过[插件 API `i18nSource`](../system/plugin-api.mdx#i18nsource) 注入以下国际化文案：
+
+<details>
+<summary>翻译源码</summary>
+
+```ts filename="i18n.ts" file="../../../../../packages/plugin-preview/static/i18n.ts"
+
+```
+
+</details>
+
+可以通过[用户配置 `i18nSource`](../../api/config/config-basic.mdx#i18nsource) 覆盖这些文案。
+
 ## 配置
 
 该插件接受一个配置对象，类型定义如下：
@@ -224,7 +239,7 @@ interface PreviewOptions {
 interface IframeOptions {
   devPort?: number;
   builderConfig?: RsbuildConfig;
-  customEntry?: (meta: CustomEntry) => string;;
+  customEntry?: (meta: CustomEntry) => string;
 }
 ```
 
@@ -257,6 +272,9 @@ interface IframeOptions {
 
 ### iframeOptions
 
+- **类型**：`IframeOptions`
+- **默认值**：`{}`
+
 该插件会启动一个独立的 Rsbuild 实例用于 iframe 模式的开发服务器和构建，编译流程与 Rspress 文档完全隔离。
 
 #### iframeOptions.devPort
@@ -268,13 +286,16 @@ interface IframeOptions {
 
 #### iframeOptions.builderConfig
 
+- **类型**：`RsbuildConfig`
+- **默认值**：`{}`
+
 配置 iframe 的 Rsbuild 构建选项，例如添加全局样式或脚本。
 
 例如，如需在预览中使用 Less 或 Sass，请安装并配置对应的 Rsbuild 插件：
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';
@@ -293,6 +314,9 @@ export default defineConfig({
 ```
 
 #### iframeOptions.customEntry
+
+- **类型**：`(meta: CustomEntry) => string`
+- **默认值**：`undefined`（使用内置入口）
 
 配置自定义入口以支持其他框架（如 Vue）。
 
@@ -388,7 +412,7 @@ return React.createElement(json.type, null, json.children);
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';

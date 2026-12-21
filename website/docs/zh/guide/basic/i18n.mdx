@@ -20,7 +20,7 @@ import { Tabs, Tab } from '@rspress/core/theme';
 - [`locales`](/api/config/config-basic#locales)：站点支持的语言，以及各语言的标题、描述等站点信息。
 - [`lang`](/api/config/config-basic#lang)：站点的默认语言，其值应与 `locales` 中某一项的 `lang` 一致。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -181,7 +181,7 @@ Rspress 支持通过两种方式提供相同的翻译数据。
 
 在 `rspress.config.ts` 同级目录下创建 `i18n.json`。每个 key 下按语言代码填写翻译文本：
 
-```json title="i18n.json"
+```json filename="i18n.json"
 {
   "welcomeMessage": {
     "en": "Welcome",
@@ -195,7 +195,7 @@ Rspress 支持通过两种方式提供相同的翻译数据。
 
 也可以将相同的数据写入 `rspress.config.ts` 的 `i18nSource` 配置项，无需创建 `i18n.json` 文件：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -239,7 +239,7 @@ Rspress 默认主题内置了多种语言的界面文案。缺少对应语言的
 
 上文的翻译配置也可以用来覆盖内置文案，只需使用已有的 key。例如，在你选择的翻译来源中添加 `editLinkText`，修改编辑链接的文案：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -254,7 +254,7 @@ export default defineConfig({
 
 如果使用 `i18n.json`，则在该文件中添加相同的条目：
 
-```json title="i18n.json"
+```json filename="i18n.json"
 {
   "editLinkText": {
     "en": "Edit this page on GitLab",

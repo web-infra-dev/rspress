@@ -7,17 +7,20 @@ description: Customize themes with CSS variables, BEM class names, component wra
 import { Prompt } from '@rspress/core/theme';
 import { SlotPreviewToggle } from '../../../components/SlotPreview';
 
-<Prompt custom>
+<Prompt
+  title="Create your custom theme in one click"
+  description="Send this prompt to your AI agent to help you design and build a custom theme."
+  prompt={`Refer to the official custom theme guide at https://rspress.rs/guide/basic/custom-theme.md and help me create a custom theme for the current Rspress project:
 
-If you are using a coding agent, install the [`rspress-custom-theme` Agent Skill](https://github.com/rstackjs/agent-skills#rspress-custom-theme) to help the agent generate a brand-new theme for you.
+1. Run \`npx skills add rstackjs/agent-skills --skill rspress-custom-theme\` to install the \`rspress-custom-theme\` skill.
+2. Use the \`rspress-custom-theme\` skill to understand the project content and my style preferences, then design and implement the theme.`}
+   />
 
-For more information about AI-assisted development with Rspress, see the [AI page](../start/ai.mdx).
-
-</Prompt>
+{/* Keep this list separate from the numbered steps in the prompt. */}
 
 1. For CSS, Rspress provides [CSS variables](#css-variables) and [BEM class names](#bem-classname) for customization.
 
-2. For JS / React, Rspress provides a runtime interface based on ESM re-exports, so you can modify or replace built-in components for your own homepage, sidebar, search components, and more.
+2. For JS / React, Rspress provides a tree-shakable runtime interface based on ESM re-exports, so you can modify or replace built-in components for your own homepage, sidebar, search components, and more.
 
    On top of this, there are two modes:
    - [**wrap**](#wrap): **Wrap** and enhance Rspress built-in components with props or slots.
@@ -38,14 +41,14 @@ Rspress exposes commonly used CSS variables. Compared with rewriting built-in Re
 └── rspress.config.ts
 ```
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import './index.css';
 export * from '@rspress/core/theme-original';
 ```
 
 Another approach is to use the [globalStyles](/api/config/config-basic#globalstyles) config in `rspress.config.ts`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -97,7 +100,7 @@ By default, create a `theme` directory under the project root, then create an `i
 
 You can write the `theme/index.tsx` file using built-in components from `@rspress/core/theme-original`:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>some content</div>} />;
@@ -181,7 +184,7 @@ Ejecting means fully replacing a built-in Rspress component with your own versio
 
 2. Update `theme/index.tsx` re-export:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 // Assuming you ejected the DocFooter component
 export { DocFooter } from './components/DocFooter';
 export * from '@rspress/core/theme-original';

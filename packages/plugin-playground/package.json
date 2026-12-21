@@ -1,6 +1,6 @@
 {
   "name": "@rspress/plugin-playground",
-  "version": "2.1.0-beta.1",
+  "version": "2.2.0",
   "description": "A plugin for rspress to preview the code block in markdown/mdx file.",
   "bugs": "https://github.com/web-infra-dev/rspress/issues",
   "repository": {
@@ -9,16 +9,16 @@
     "directory": "packages/plugin-preview"
   },
   "license": "MIT",
+  "sideEffects": [
+    "*.css",
+    "*.less",
+    "*.sass",
+    "*.scss"
+  ],
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/cli/index.d.ts",
-      "default": "./dist/cli/index.js"
-    },
-    "./web": {
-      "types": "./dist/web/index.d.ts",
-      "default": "./dist/web/index.js"
-    }
+    ".": "./dist/cli/index.js",
+    "./web": "./dist/web/web.js"
   },
   "module": "./dist/cli/index.js",
   "types": "./dist/cli/index.d.ts",
@@ -34,13 +34,14 @@
   "dependencies": {
     "@mdx-js/mdx": "^3.1.1",
     "@monaco-editor/react": "~4.7.0",
-    "@oxidation-compiler/napi": "^0.2.0",
+    "@swc-next/parser": "^0.9.1",
     "remark-gfm": "^4.0.1",
-    "rspack-plugin-virtual-module": "1.0.1",
+    "rsbuild-plugin-virtual-module": "0.4.5",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
-    "@babel/types": "^7.29.8",
+    "@babel/types": "^7.29.18",
+    "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-react": "~2.1.1",
     "@rspress/plugin-playground": "workspace:*",
     "@types/babel__core": "^7.20.5",
@@ -48,17 +49,17 @@
     "@types/babel__traverse": "^7.28.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.8.1",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "mdast-util-mdx-jsx": "^3.2.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "mdast-util-mdx-jsx": "^3.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rsbuild-plugin-publint": "^1.0.0",
     "typescript": "^6.0.3",
     "unified": "^11.0.5"
   },
   "peerDependencies": {
-    "@rspress/core": "workspace:^2.1.0-beta.1",
+    "@rspress/core": "workspace:^2.1.0-beta.2",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0"
   },

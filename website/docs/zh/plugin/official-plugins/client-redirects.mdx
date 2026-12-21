@@ -22,7 +22,7 @@ import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
 
 在配置文件中写入以下的配置：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginClientRedirects } from '@rspress/plugin-client-redirects';
 import { defineConfig } from '@rspress/core';
 
@@ -55,7 +55,12 @@ type RedirectsOptions = {
 };
 ```
 
-`from` 表示匹配的路径，`to` 表示要重定向的路径，支持传入正则表达式字符串。
+### redirects
+
+- **类型**：`RedirectRule[]`
+- **默认值**：`undefined`（不设置重定向）
+
+每条规则将一个或多个来源路径（`from`）重定向到目标（`to`）。来源路径支持正则表达式字符串。
 
 :::note
 

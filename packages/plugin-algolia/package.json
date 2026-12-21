@@ -1,6 +1,6 @@
 {
   "name": "@rspress/plugin-algolia",
-  "version": "2.1.0-beta.1",
+  "version": "2.2.0",
   "description": "A plugin for rspress to search with algolia in docs.",
   "bugs": "https://github.com/web-infra-dev/rspress/issues",
   "repository": {
@@ -17,14 +17,8 @@
   ],
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./runtime": {
-      "types": "./dist/runtime/index.d.ts",
-      "default": "./dist/runtime/index.js"
-    }
+    ".": "./dist/index.js",
+    "./runtime": "./dist/runtime/index.js"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -43,19 +37,19 @@
     "@docsearch/react": "^4.7.1"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.59.4",
+    "@microsoft/api-extractor": "^7.60.2",
     "@rsbuild/plugin-react": "~2.1.1",
     "@rspress/config": "workspace:*",
     "@types/node": "^22.8.1",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rsbuild-plugin-publint": "^1.0.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "@rspress/core": "workspace:^2.1.0-beta.1",
+    "@rspress/core": "workspace:^2.1.0-beta.2",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0"
   },

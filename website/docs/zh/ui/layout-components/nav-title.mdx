@@ -11,7 +11,7 @@ description: '通过站点图标、标题、Layout 的 navTitle 属性和多语�
 
 通过 [自定义主题](/guide/basic/custom-theme) 使用，组件内部通过 [`useSite`](/ui/hooks/use-site) 从 `rspress.config.ts` 读取配置：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
 
 可以通过 Layout 组件的 `navTitle` 属性自定义 NavTitle：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout navTitle={<MyCustomNavTitle />} />;
@@ -41,7 +41,7 @@ export * from '@rspress/core/theme-original';
 
 或使用 `beforeNavTitle` 和 `afterNavTitle` 属性插入自定义内容：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => (
@@ -61,19 +61,19 @@ export * from '@rspress/core/theme-original';
 
 ### logo
 
-- **类型：** `string | { light: string; dark: string; width?: number; height?: number }`
+- **类型**：`string | { light: string; dark: string; width?: number; height?: number }`
 
 站点 Logo。可以是单个图片路径，或为浅色/深色模式分别配置图片。对象形式可选设置 `width` 和 `height`（单位为像素）作为两张图片的固有尺寸；请使用源图片的实际尺寸以预留宽高比并减少布局偏移。
 
 ### logoText
 
-- **类型：** `string`
+- **类型**：`string`
 
 Logo 旁边显示的文本。
 
 ### title
 
-- **类型：** `string`
+- **类型**：`string`
 
 站点标题。当未配置 `logo` 和 `logoText` 时显示。
 
@@ -81,7 +81,7 @@ Logo 旁边显示的文本。
 
 对于多语言站点，可在每个 locale 中配置 `title`：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({

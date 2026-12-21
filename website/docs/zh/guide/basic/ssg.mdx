@@ -244,7 +244,7 @@ function MyComponent() {
 
 如果你的托管服务支持 `_redirects` 文件，可以使用以下配置示例：
 
-```txt title="docs/public/_redirects"
+```txt filename="docs/public/_redirects"
 /*    /404.html   200
 ```
 
@@ -252,7 +252,7 @@ function MyComponent() {
 
 你可以通过 `ssg` 配置来控制是否启用 SSG：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -262,7 +262,7 @@ export default defineConfig({
 
 如果你的站点有特殊需求，可以禁用 SSG，同时保留 Markdown 生成：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

@@ -10,7 +10,7 @@ Overview 页用于展示某个目录下所有文章的概览，会自动从侧�
 
 在目录的 `index.md` 中配置 `overview: true` 即可开启：
 
-```md title="api/index.md"
+```md filename="api/index.md"
 ---
 overview: true
 title: API Overview
@@ -40,7 +40,7 @@ docs
         └── context.mdx
 ```
 
-```mdx title="api/index.md"
+```mdx filename="api/index.md"
 ---
 overview: true
 title: API Overview
@@ -49,7 +49,7 @@ title: API Overview
 这是 API 的概览页面。
 ```
 
-```json title="api/_meta.json"
+```json filename="api/_meta.json"
 [
   { "type": "file", "name": "index", "label": "API Overview" },
   { "type": "dir", "name": "config", "label": "Config" },
@@ -116,11 +116,14 @@ import { Border } from '../../../components/Border';
 
 ### overviewHeaders
 
-控制在 Overview 页中展示的标题级别，默认为 `[2]`（即只展示 h2 标题）。
+- **类型**：`number[]`
+- **默认值**：`[2]`（只展示 H2 标题）
+
+控制在 Overview 页中展示的标题级别。
 
 可以在 `_meta.json` 中配置：
 
-```json title="_meta.json"
+```json filename="_meta.json"
 [
   {
     "type": "file",
@@ -132,7 +135,7 @@ import { Border } from '../../../components/Border';
 
 也可以在文章的 frontmatter 中配置：
 
-```md title="component.mdx"
+```md filename="component.mdx"
 ---
 overviewHeaders: [2, 3]
 ---
@@ -160,7 +163,7 @@ docs
 
 通过[自定义主题](/guide/basic/custom-theme)来修改 [OverviewGroup](/ui/layout-components/overview-group) 组件的样式，同时继续使用 Overview 页的内置功能：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 overview: true
 ---
@@ -170,7 +173,7 @@ overview: true
 
 使用 [OverviewGroup](/ui/layout-components/overview-group) 组件并通过 `pageType: doc-wide` 调整页面布局，自行定义页面内容：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 pageType: doc-wide
 ---

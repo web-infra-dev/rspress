@@ -12,7 +12,7 @@ Rspress builds docs with [Rsbuild](https://github.com/web-infra-dev/rsbuild).
 
 Rsbuild provides a rich set of build options. Customize them through [builderConfig](/api/config/config-build.html#builderconfig). For example, change the output directory to `doc_dist`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -30,7 +30,7 @@ Rspress also provides [builderConfig.plugins](/api/config/config-build#builderco
 
 For example, add Google Analytics with [rsbuild-plugin-google-analytics](https://github.com/rstackjs/rsbuild-plugin-google-analytics):
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
 
@@ -54,7 +54,7 @@ Learn more in the [Rsbuild - Config](https://rsbuild.rs/config/) documentation.
 
 You can configure Rspack through the [tools.rspack](https://rsbuild.rs/config/tools/rspack) option provided by Rsbuild:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -72,7 +72,7 @@ export default defineConfig({
 
 Rspress compiles MDX with [unified](https://github.com/unifiedjs/unified). Add related compilation plugins through the `markdown` configuration. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

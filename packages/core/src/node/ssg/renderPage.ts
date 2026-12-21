@@ -11,6 +11,7 @@ import picocolors from 'picocolors';
 import { hintSSGFailed } from '../logger/hint';
 import type { RouteChunkAssetsManifest } from '../route/routeChunkAssets';
 import type { AlternateLink } from './alternateLinks';
+import type { HtmlRenderContext } from './htmlRenderContext';
 import { renderHtmlTemplate } from './renderHtmlTemplate';
 
 interface SSRBundleExports {
@@ -25,6 +26,7 @@ export async function renderPage(
   ssrBundlePath: string,
   alternateLinks: AlternateLink[] = [],
   routeChunkAssets?: RouteChunkAssetsManifest,
+  context?: HtmlRenderContext,
 ) {
   let render: SSRBundleExports['render'];
   try {
@@ -71,6 +73,7 @@ ${absolutePath ? picocolors.gray(`    File: ${absolutePath}\n`) : ''}    ${picoc
     appHtml,
     alternateLinks,
     routeChunkAssets,
+    context,
   );
 
   const html = await transformHtmlTemplate(head, replacedHtmlTemplate);

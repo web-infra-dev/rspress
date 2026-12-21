@@ -44,6 +44,11 @@ export async function resolveDepPath(
   }
 }
 
+// `$` is a valid identifier character and paths may contain `(`, `+` or `[`,
+// so neither can be interpolated into a RegExp as-is.
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export async function flattenMdxContent(
   content: string,
   basePath: string,
@@ -110,10 +115,15 @@ export async function flattenMdxContent(
 
       result = result
         .replace(
-          new RegExp(`import\\s+${id}\\s+from\\s+['"](${importPath})['"];?`),
+          new RegExp(
+            `import\\s+${escapeRegExp(id)}\\s+from\\s+['"](${escapeRegExp(importPath)})['"];?`,
+          ),
           '',
         )
-        .replace(new RegExp(`<${id}\\s*/>`, 'g'), () => replacedValue);
+        .replace(
+          new RegExp(`<${escapeRegExp(id)}\\s*/>`, 'g'),
+          () => replacedValue,
+        );
 
       deps.push(...subDeps, absoluteImportPath);
     }

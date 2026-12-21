@@ -12,6 +12,7 @@ export {
   addLeadingSlash,
   addTrailingSlash,
   cleanUrl,
+  getLocaleStorageKey,
   HASH_REGEXP,
   inBrowser,
   isDataUrl,

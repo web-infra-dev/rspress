@@ -8,7 +8,7 @@ description: '创建并注册 Rspress 插件，注入全局 UI 组件和构建�
 
 ### 1. 定义插件
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginExample(slug: string): RspressPlugin {
@@ -31,7 +31,7 @@ export function pluginExample(slug: string): RspressPlugin {
 }
 ```
 
-```tsx title="Example.tsx"
+```tsx filename="Example.tsx"
 import React from 'react';
 
 const Example = () => {
@@ -48,7 +48,7 @@ export default Example;
 
 在 `rspress.config.ts` 中通过 `plugins` 注册插件:
 
-```tsx title="rspress.config.ts"
+```tsx filename="rspress.config.ts"
 import { pluginExample } from './plugin';
 
 export default {

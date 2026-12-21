@@ -14,7 +14,7 @@ The Tag component displays labels in the **sidebar or navbar**. It supports mult
 
 Add it through [frontmatter](../../guide/use-mdx/frontmatter.mdx) to display it in the sidebar or navbar:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 ---
 tag: new
 ---
@@ -40,7 +40,7 @@ tag: new, experimental
 
 You can also use it in `_meta.json`. For example:
 
-```json title="_meta.json"
+```json filename="_meta.json"
 [
   {
     "name": "foo",
@@ -54,7 +54,7 @@ You can also use it in `_meta.json`. For example:
 
 The **sidebar** and **navbar** use the Tag component as the entry point for label rendering. The right-side **outline** is more flexible and supports any React component inside headings.
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 # Foo
 
 ### Bar <MyComponent />
@@ -83,7 +83,7 @@ The Tag component is ejectable. When you want to extend common tags, you can use
 
 Here's an example from this site adding a custom `theme-only` tag through wrap:
 
-```tsx title="theme/components/Tag/index.tsx"
+```tsx filename="theme/components/Tag/index.tsx"
 import {
   Badge as BasicBadge,
   Tag as BasicTag,
@@ -97,7 +97,7 @@ export const Tag = ({ tag }: { tag: string }) => {
 };
 ```
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 tag: new, theme-only
 ---

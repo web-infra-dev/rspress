@@ -1,3 +1,7 @@
+---
+description: 使用 front matter 配置 Rspress 单个页面的标题、描述、页面布局和导航栏可见性。
+---
+
 import { VersionBadge } from '../../../components/VersionBadge';
 
 # Front matter 配置
@@ -8,9 +12,10 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 ## title
 
-- **类型**： `string`
+- **类型**：`string`
+- **默认值**：页面的一级标题（H1）
 
-页面的标题。默认情况下，页面的 h1 标题将用作 HTML 文档的标题。如果你想使用不同的标题，你可以使用 front matter 来指定页面的标题。例如：
+覆盖页面标题，例如：
 
 ```mdx
 ---
@@ -30,11 +35,12 @@ title: 我的主页
 
 ## description
 
-- **类型**： `string`
+- **类型**：`string`
+- **默认值**：开启 [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription) 时，取 H1 标题下第一个有内容的段落
 
 页面的自定义描述，会在页面中生成 `<meta name="description" content="..." />` 标签用于 SEO 优化。
 
-默认情况下，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为描述（参见 [`markdown.extractDescription`](/api/config/config-build#markdownextractdescription)）。如果提取结果不满足需求，可以使用此字段覆盖。详情请参阅[自定义 Head 标签 - description 的获取方式](/guide/advanced/custom-head#description-的获取方式)。
+详情请参阅[自定义 Head 标签 - description 的获取方式](/guide/advanced/custom-head#description-的获取方式)。
 
 ```yaml
 ---
@@ -44,10 +50,10 @@ description: 这是我的主页
 
 ## pageType
 
-- **类型**： `'home' | 'doc' | 'doc-wide' | 'custom' | 'blank' | '404'`
-- **默认值**: `'doc'`
+- **类型**：`'home' | 'doc' | 'doc-wide' | 'custom' | 'blank' | '404'`
+- **默认值**：`'doc'`
 
-页面的类型。默认情况下，页面类型为`doc`。但是如果你想使用不同的页面类型，你可以使用 `pageType` 这个 front matter 字段来指定页面类型。例如：
+设置页面布局。例如，使用首页布局：
 
 ```yaml
 ---
@@ -63,9 +69,10 @@ import PageType from '@zh/fragments/page-type.mdx';
 
 ## titleSuffix
 
-- **类型**： `string`
+- **类型**：`string`
+- **默认值**：站点的 [`title`](/api/config/config-basic#title)
 
-设置页面标题的后缀。未设置 `titleSuffix` 时，默认使用站点的 [title](/api/config/config-basic#title) 作为后缀。
+设置页面标题的后缀。
 
 ```yaml
 ---
@@ -83,8 +90,8 @@ titleSuffix: '| 基于 Rsbuild 的静态站点生成器'
 
 ## sidebar
 
-- **类型**： `boolean | 'placeholder'`
-- **默认值**： `true`
+- **类型**：`boolean | 'placeholder'`
+- **默认值**：`true`
 
 是否展示左侧的目录栏。默认情况下，`doc` 页面会展示左侧的目录栏。但是如果你想隐藏左侧的目录栏，你可以使用以下 front matter 来配置：
 
@@ -118,7 +125,10 @@ sidebar: 'placeholder'
 
 ## outline
 
-是否展示右侧的大纲栏。默认情况下，`doc` 页面会展示右侧的大纲栏。你可以通过下面的配置来隐藏大纲栏：
+- **类型**：`boolean`
+- **默认值**：`true`
+
+控制文档页面是否展示右侧大纲栏。可以通过以下配置隐藏：
 
 ```yaml
 ---
@@ -141,7 +151,10 @@ outline: false
 
 ## footer
 
-是否展示文档底部的组件（如上一页/下一页）。默认情况下，`doc` 页面会展示底部的 footer。你可以通过下面的配置来隐藏 footer：
+- **类型**：`boolean`
+- **默认值**：`true`
+
+控制文档页面是否展示页脚，包括上一页和下一页链接。可以通过以下配置隐藏：
 
 ```yaml
 ---
@@ -151,7 +164,10 @@ footer: false
 
 ## navbar
 
-是否展示顶部导航栏。默认情况下，所有页面都会展示顶部导航栏。但是如果你想隐藏顶部导航栏，你可以使用以下 front matter 来配置：
+- **类型**：`boolean`
+- **默认值**：`true`
+
+控制是否展示顶部导航栏。可以通过以下配置隐藏：
 
 ```yaml
 ---
@@ -163,7 +179,8 @@ navbar: false
 
 <VersionBadge version="2.0.19" />
 
-- **类型**： `string`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 设置自动生成的侧边栏中显示在页面标题之前的图标。使用本地图片时，应将资源放在 `public` 目录中，并通过绝对路径引用：
 
@@ -179,17 +196,18 @@ icon: /icon.png
 
 ## context
 
-- **类型**： `string`
+- **类型**：`string`
+- **默认值**：`undefined`
 
 配置后，在生成侧边栏时会在所在的 DOM 节点添加 `data-context` 属性，值为配置的值。
 
-```yaml title="foo.mdx"
+```yaml filename="foo.mdx"
 ---
 context: 'context-foo'
 ---
 ```
 
-```yaml title="bar.mdx"
+```yaml filename="bar.mdx"
 ---
 context: 'context-bar'
 ---
@@ -206,8 +224,8 @@ context: 'context-bar'
 
 ## search
 
-- **类型**： `boolean`
-- **默认值**： `true`
+- **类型**：`boolean`
+- **默认值**：`true`
 
 是否将当前页面加入内置搜索索引。默认情况下，每个 `doc` 页面都会被加入全文搜索索引。如果想从搜索结果中排除某个页面，可以将 `search` 设置为 `false`：
 
@@ -221,7 +239,8 @@ search: false
 
 ## head
 
-- **类型**： `[string, Record<string, string>][]`
+- **类型**：`[string, Record<string, string>][]`
+- **默认值**：`undefined`（不添加额外标签）
 
 设置为当前页面注入的额外 head 标签，它们将附加在 Rspress 全局注入的 head 标签之后。
 
@@ -257,8 +276,8 @@ head:
 
 ### overview
 
-- **类型**： `boolean`
-- **默认值**: `false`
+- **类型**：`boolean`
+- **默认值**：`false`
 
 在文档页面中启用 Overview 页功能。如果设置为 `true`，意味着当前页面是 [Overview 页](../../guide/advanced/overview-page.mdx)。例如：
 
@@ -270,8 +289,8 @@ overview: true
 
 ### overviewHeaders
 
-- **类型**： `number[]`
-- **默认值**: `[2]`
+- **类型**：`number[]`
+- **默认值**：`[2]`
 
 在 Overview 页中展示的标题级别。默认情况下，展示的标题为 h2。但是如果你想展示不同的标题级别，你可以使用 `overviewHeaders` 这个 front matter 字段来指定。例如：
 
@@ -296,7 +315,8 @@ overviewHeaders: [2, 3]
 
 ### hero
 
-- **类型**： `Object`
+- **类型**：`Hero`
+- **默认值**：`undefined`
 
 `home` 页面的 hero 配置。它有以下类型：
 
@@ -378,8 +398,8 @@ hero:
 
 ### features
 
-- **类型**： `Array`
-- **默认值**: `[]`
+- **类型**：`Feature[]`
+- **默认值**：`[]`
 
 `home` 页面的功能配置。它有以下类型：
 

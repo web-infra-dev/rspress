@@ -68,6 +68,7 @@ async function generate(
 }
 
 const readSitemap = () => readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+const readHtml = () => readFile(path.join(outDir, 'index.html'), 'utf8');
 
 describe('built-in sitemap', () => {
   it('generates one entry per route using siteOrigin and base', async () => {
@@ -89,15 +90,20 @@ describe('built-in sitemap', () => {
   });
 
   it('generates a sitemap by default', async () => {
-    await generate({ siteOrigin: 'https://example.com' });
+    await generate({ siteOrigin: 'https://example.com', base: '/docs/' });
     expect(await readSitemap()).toContain(
-      '<loc>https://example.com/guide</loc>',
+      '<loc>https://example.com/docs/guide</loc>',
+    );
+    const head = (await readHtml()).match(/<head>[\s\S]*?<\/head>/)?.[0];
+    expect(head).toContain(
+      '<link rel="sitemap" type="application/xml" href="https://example.com/docs/sitemap.xml"',
     );
   });
 
   it('does not emit when sitemap is false', async () => {
     await generate({ sitemap: false });
     await expect(readSitemap()).rejects.toThrow('ENOENT');
+    expect(await readHtml()).not.toContain('rel="sitemap"');
   });
 
   it.each([true, { siteUrl: 'invalid' }])(
@@ -105,12 +111,14 @@ describe('built-in sitemap', () => {
     async sitemap => {
       await generate({ sitemap }, false);
       await expect(readSitemap()).rejects.toThrow('ENOENT');
+      expect(await readHtml()).not.toContain('rel="sitemap"');
     },
   );
 
   it('preserves relative URLs when no origin is configured', async () => {
     await generate({ sitemap: {}, base: '/docs/' });
     expect(await readSitemap()).toContain('<loc>/docs/guide</loc>');
+    expect(await readHtml()).toContain('href="/docs/sitemap.xml"');
   });
 
   it.each(['https://custom.example/base', 'https://custom.example/base/'])(
@@ -135,6 +143,9 @@ describe('built-in sitemap', () => {
       });
       const xml = await readSitemap();
       expect(xml).toContain('<loc>https://custom.example/base/guide</loc>');
+      expect(await readHtml()).toContain(
+        'href="https://custom.example/base/sitemap.xml"',
+      );
       expect(xml).toContain(
         '<priority>0.8</priority><changefreq>weekly</changefreq>',
       );
@@ -143,6 +154,29 @@ describe('built-in sitemap', () => {
       );
     },
   );
+
+  it('supports custom sitemap link tag attributes', async () => {
+    await generate({
+      sitemap: {
+        discovery: {
+          linkTag: {
+            rel: 'alternate',
+            type: 'text/xml',
+            href: 'https://custom.example/map.xml',
+          },
+        },
+      },
+    });
+    expect(await readHtml()).toContain(
+      '<link rel="alternate" type="text/xml" href="https://custom.example/map.xml"',
+    );
+  });
+
+  it('can disable the link tag without disabling sitemap generation', async () => {
+    await generate({ sitemap: { discovery: { linkTag: false } } });
+    expect(await readHtml()).not.toContain('rel="sitemap"');
+    expect(await readSitemap()).toContain('<urlset');
+  });
 
   it.each(['string', 'object'])(
     'uses builderConfig.output.distPath as %s',
@@ -280,6 +314,7 @@ describe('built-in sitemap', () => {
     await writeFile(path.join(outDir, 'sitemap.xml'), '<manual-sitemap />');
     await generate();
     expect(await readSitemap()).toBe('<manual-sitemap />');
+    expect(await readHtml()).toContain('href="/sitemap.xml"');
   });
 
   it('preserves public output that replaces a previously generated sitemap', async () => {

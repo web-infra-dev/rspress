@@ -1,24 +1,31 @@
+---
+description: 'Head tags Rspress adds automatically and how to customize them for SEO and social sharing.'
+---
+
 # Customizing head tags / SEO
 
 Adding head tags (such as meta tags) to web pages is crucial for SEO optimization and social media sharing. For example, [Open Graph](https://ogp.me/) is a web metadata protocol that controls how pages appear when shared on social media platforms.
 
 Currently, Rspress automatically injects the following head tags:
 
-| Tag                                                            | Description                                                                                 |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `<meta name="generator" content="Rspress v${version}">`        | Identifies the site generator and version                                                   |
-| `<meta name="description" content="${description}">`           | Page description, see [How description is determined](#how-description-is-determined) below |
-| `<meta property="og:type" content="website">`                  | Open Graph type, fixed as `website`                                                         |
-| `<meta property="og:title" content="${title}">`                | Open Graph title, uses current page title (if available)                                    |
-| `<meta property="og:description" content="${description}">`    | Open Graph description, same as above                                                       |
-| `<link rel="alternate" hreflang="${lang}" href="${url}">`      | Alternate language versions of the current page on multilingual sites                       |
-| `<link rel="preload" href="${currentRouteChunk}" as="script">` | Performance optimization that preloads the current page's async route chunk                 |
+| Tag                                                               | Description                                                                                                                                                                                              |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<meta name="generator" content="Rspress v${version}">`           | Identifies the site generator and version                                                                                                                                                                |
+| `<meta name="description" content="${description}">`              | Page description, see [How description is determined](#how-description-is-determined) below                                                                                                              |
+| `<meta property="og:type" content="website">`                     | Open Graph type, fixed as `website`                                                                                                                                                                      |
+| `<meta property="og:title" content="${title}">`                   | Open Graph title, uses current page title (if available)                                                                                                                                                 |
+| `<meta property="og:description" content="${description}">`       | Open Graph description, same as above                                                                                                                                                                    |
+| `<link rel="alternate" hreflang="${lang}" href="${url}">`         | Alternate language versions of the current page on multilingual sites                                                                                                                                    |
+| `<link rel="sitemap" type="application/xml" href="${url}">`       | Points to `sitemap.xml` in production builds when the built-in sitemap is enabled. To disable or customize the tag, see [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag). |
+| `<link rel="preload" href="${currentRouteChunk}" as="script">`    | Performance optimization that preloads the current page's async route chunk                                                                                                                              |
+| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | Markdown version of the current page, added during builds when [SSG-MD](/api/config/config-agent#llms) is enabled                                                                                        |
+| `<link rel="describedby" href="${llmsTxtUrl}">`                   | Link to the `llms.txt` documentation index, added during builds when [SSG-MD](/api/config/config-agent#llms) is enabled                                                                                  |
 
 ## How description is determined
 
-By default, Rspress extracts the first contentful paragraph below the `h1` heading as the page description (see [`markdown.extractDescription`](/api/config/config-build#markdownextractdescription)). If the extracted result does not meet your needs, you can specify the `description` field in [frontmatter](/api/config/config-frontmatter#description) to override it:
+By default, Rspress extracts the first contentful paragraph below the `h1` heading as the page description (see [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription)). If the extracted result does not meet your needs, you can specify the `description` field in [frontmatter](/api/config/config-frontmatter#description) to override it:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 description: Custom description for this page.
 ---
@@ -38,7 +45,7 @@ In `rspress.config.ts`, you can set HTML metadata (head tags) for all pages. See
 
 You can modify the [title](/api/config/config-frontmatter#title) and [description](/api/config/config-frontmatter#description) fields in frontmatter to change the title and description of individual pages.
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: Custom Page Title
 description: Custom page description for meta description and Open Graph.
@@ -49,7 +56,7 @@ You can also use [frontmatter - head](/api/config/config-frontmatter#head) to cu
 
 For example, if you want to add `<meta property="og:description" content="This is description">` to the `<head>` tag, you can use frontmatter like this:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -63,7 +70,7 @@ head:
 
 You can use the same `head` frontmatter field to add a `<meta name="keywords">` tag:
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 head:
   - - meta
@@ -104,7 +111,7 @@ Compared with `Head`, `useHead` is usually more convenient when the final tags d
 
 Through `builderConfig.html.tags`, you can inject custom content into HTML, such as adding analytics code, scripts, or styles:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

@@ -1,21 +1,27 @@
-import { getCustomMDXComponent, Tab, Tabs } from '@rspress/core/theme';
+import {
+  getCustomMDXComponent,
+  IconBun,
+  IconDeno,
+  IconNpm,
+  IconPnpm,
+  IconVlt,
+  IconYarn,
+  SvgWrapper,
+  Tab,
+  Tabs,
+} from '@rspress/core/theme';
 import { type ReactNode, useMemo } from 'react';
-import { Bun } from './icons/Bun';
-import { Deno } from './icons/Deno';
-import { Npm } from './icons/Npm';
-import { Pnpm } from './icons/Pnpm';
-import { Yarn } from './icons/Yarn';
 
 export type PackageManagerTabProps = (
   | {
       command: string;
       /**
-       * If true, uses local package execution (npx, yarn, pnpm, bun, deno run).
+       * If true, uses local package execution (npx, yarn, pnpm, bun, deno run, vlx).
        * For locally installed packages in node_modules.
        */
       exec?: boolean;
       /**
-       * If true, uses remote package execution (npx, yarn dlx, pnpm dlx, bunx, deno run).
+       * If true, uses remote package execution (npx, yarn dlx, pnpm dlx, bunx, deno run, vlx).
        * For executing packages directly from registry without installing locally.
        * Takes precedence over exec prop.
        */
@@ -28,6 +34,7 @@ export type PackageManagerTabProps = (
         pnpm?: string;
         bun?: string;
         deno?: string;
+        vlt?: string;
       };
       exec?: never;
       dlx?: never;
@@ -35,6 +42,8 @@ export type PackageManagerTabProps = (
 ) & {
   additionalTabs?: {
     tool: string;
+    /** Full command for this tab, rendered as written. */
+    command?: string;
     icon?: ReactNode;
   }[];
 };
@@ -68,6 +77,15 @@ const transformDenoPositional = (cmd: string) => {
 };
 
 function normalizeCommand(command: string): string {
+  // vlt spells commands as npm does, but vlx reads flags as its own options,
+  // so pass them to the package after `--`
+  if (command.startsWith('vlx ') && / -/.test(command)) {
+    return command.replace('vlx ', 'vlx -- ');
+  }
+  if (command.startsWith('vlt ') || command.startsWith('vlx ')) {
+    return command;
+  }
+
   // If command is `yarn create foo@latest`, remove `@latest`
   if (command.startsWith('yarn create')) {
     return command.replace(/(yarn create [^\s]+)@latest/, '$1');
@@ -143,11 +161,12 @@ export function PackageManagerTabs({
   let commandInfo: Record<string, string>;
   // Init Icons
   const packageMangerToIcon: Record<string, ReactNode> = {
-    npm: <Npm />,
-    yarn: <Yarn />,
-    pnpm: <Pnpm />,
-    bun: <Bun />,
-    deno: <Deno />,
+    npm: <SvgWrapper icon={IconNpm} />,
+    yarn: <SvgWrapper icon={IconYarn} />,
+    pnpm: <SvgWrapper icon={IconPnpm} />,
+    bun: <SvgWrapper icon={IconBun} />,
+    deno: <SvgWrapper icon={IconDeno} />,
+    vlt: <SvgWrapper icon={IconVlt} />,
   };
   additionalTabs.forEach(tab => {
     packageMangerToIcon[tab.tool] = tab.icon;
@@ -173,6 +192,8 @@ export function PackageManagerTabs({
             return 'bunx';
           case 'deno':
             return 'deno run -A';
+          case 'vlt':
+            return 'vlx';
           default:
             return packageManager;
         }
@@ -189,6 +210,8 @@ export function PackageManagerTabs({
             return 'bun';
           case 'deno':
             return 'deno run -A';
+          case 'vlt':
+            return 'vlx';
           default:
             return packageManager;
         }
@@ -204,19 +227,27 @@ export function PackageManagerTabs({
       pnpm: `${getPrefix('pnpm')} ${command}`,
       bun: `${getPrefix('bun')} ${command}`,
       deno: `${getPrefix('deno')} ${command}`,
+      vlt: `${getPrefix('vlt')} ${command}`,
     };
     additionalTabs.forEach(tab => {
       commandInfo[tab.tool] = `${tab.tool} ${command}`;
     });
-    // Normalize yarn/pnpm/bun/deno command
+    // Normalize yarn/pnpm/bun/deno/vlt command
     commandInfo.yarn = normalizeCommand(commandInfo.yarn);
     commandInfo.pnpm = normalizeCommand(commandInfo.pnpm);
     commandInfo.bun = normalizeCommand(commandInfo.bun);
     commandInfo.deno = normalizeCommand(commandInfo.deno);
+    commandInfo.vlt = normalizeCommand(commandInfo.vlt);
   } else {
-    // When using { "yarn": "", "pnpm": "", "bun": "", "deno": "" } as command we don't normalize anything
-    commandInfo = command;
+    // When using { "yarn": "", "pnpm": "", "bun": "", "deno": "", "vlt": "" } as command we don't normalize anything
+    commandInfo = { ...command };
   }
+
+  additionalTabs.forEach(tab => {
+    if (tab.command !== undefined) {
+      commandInfo[tab.tool] = tab.command;
+    }
+  });
 
   if (import.meta.env.SSG_MD) {
     return Object.values(commandInfo).reduce((previous, current) => {

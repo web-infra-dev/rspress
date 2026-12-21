@@ -16,7 +16,7 @@ import { SourceCode, PackageManagerTabs, Tabs, Tab } from '@rspress/core/theme';
 
 ### 1. 注册插件
 
-```ts twoslash title="rspress.config.ts"
+```ts twoslash filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginTwoslash } from '@rspress/plugin-twoslash';
 
@@ -143,7 +143,7 @@ const str: string = 1;
 
 ## 配置
 
-该插件接受一个对象,具有以下类型：
+该插件接受以下类型的配置对象：
 
 ```ts twoslash
 import { TwoslashOptions } from 'twoslash';
@@ -157,16 +157,21 @@ export interface PluginTwoslashOptions {
 
 ### explicitTrigger
 
-`explicitTrigger` 用于配置是否显式触发 twoslash 功能。默认值为 `true`。
+- **类型**：`boolean`
+- **默认值**：`true`
 
-- 如果设置为 `false`，默认情况下所有 TypeScript 代码块都将被处理。
-- 如果设置为 `true`，只有带有 `twoslash` 标签的代码块才会被处理。
+控制 Twoslash 处理哪些 TypeScript 代码块。设为 `false` 时处理所有 TypeScript 代码块，设为 `true` 时只处理带有 `twoslash` 标记的代码块。
 
 ### cache
 
-`cache` 用于在 [createTwoslasher](https://twoslash.netlify.app/refs/api#createtwoslasher) 时根据编译器选项缓存 TypeScript 语言服务器。默认值为 `true`。
+- **类型**：`boolean`
+- **默认值**：`true`
+
+调用 [createTwoslasher](https://twoslash.netlify.app/refs/api#createtwoslasher) 时，按编译器选项缓存 TypeScript 语言服务器。
 
 ### twoslashOptions
 
-`twoslashOptions` 用于传递选项到 Twoslash。
-这允许您自定义 Twoslash 的行为,包括 TypeScript 编译器选项和其他设置。
+- **类型**：`TwoslashOptions`
+- **默认值**：`undefined`
+
+向 Twoslash 传递配置，包括 TypeScript 编译器选项。

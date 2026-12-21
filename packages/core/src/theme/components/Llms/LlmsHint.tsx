@@ -4,7 +4,6 @@ import {
   useSite,
   withBase,
   withSiteOrigin,
-  Head,
 } from '@rspress/core/runtime';
 
 import type React from 'react';
@@ -69,14 +68,8 @@ export function LlmsHint() {
   });
 
   return (
-    <>
-      <Head>
-        <link rel="alternate" type="text/markdown" href={pageMdUrl} />
-        <link rel="describedby" href={llmsTxtUrl} />
-      </Head>
-      <div className="rp-llms-hint" style={visuallyHiddenStyle}>
-        {hintText}
-      </div>
-    </>
+    <div className="rp-llms-hint" style={visuallyHiddenStyle}>
+      {hintText}
+    </div>
   );
 }

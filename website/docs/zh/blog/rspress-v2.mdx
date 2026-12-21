@@ -82,7 +82,7 @@ Rspress 1.x 已经解决了文档站框架编译性能的问题，但仍存在�
 
 - **ESM 重导出覆盖**：如果 CSS 上的修改无法满足定制需求，可以通过 JS 进行更深度的定制。在 `theme/index.tsx` 中利用 [ESM 重导出](/zh/guide/basic/custom-theme#reexport)，可以**覆盖**任意一个 Rspress 的内置组件。
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>some content</div>} />;
@@ -350,7 +350,7 @@ export default App;
 
 直接运行 `npm run doc` 启动 Rspress 的开发服务器对 Rslib 组件库进行预览：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib build --watch",
@@ -401,7 +401,7 @@ Rspress 2.0 要求 Node.js 版本 **20+**，React 版本 **18+**。
 
 Rspress 将 `rspress`、`@rspress/runtime`、`@rspress/shared`、`@rspress/theme-default` 都整合进了 `@rspress/core` 中，项目和插件现在均只需安装一个 `@rspress/core` 包即可。
 
-```diff title="package.json"
+```diff filename="package.json"
 {
   "dependencies": {
 -   "rspress": "1.x"
@@ -411,12 +411,12 @@ Rspress 将 `rspress`、`@rspress/runtime`、`@rspress/shared`、`@rspress/theme
 }
 ```
 
-```diff title="rspress.config.ts"
+```diff filename="rspress.config.ts"
 - import { defineConfig } from 'rspress/config';
 + import { defineConfig } from '@rspress/core';
 ```
 
-```diff title="docs/index.mdx"
+```diff filename="docs/index.mdx"
 - import { useDark } from 'rspress/runtime'
 - import { PackageManagerTabs } from 'rspress/theme';
 + import { useDark } from '@rspress/core/runtime'

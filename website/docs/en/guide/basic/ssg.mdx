@@ -244,7 +244,7 @@ function MyComponent() {
 
 If your hosting service supports Netlify-style redirects, you can use a `_redirects` file like this:
 
-```txt title="docs/public/_redirects"
+```txt filename="docs/public/_redirects"
 /*    /404.html   200
 ```
 
@@ -252,7 +252,7 @@ If your hosting service supports Netlify-style redirects, you can use a `_redire
 
 Control whether SSG is enabled with the `ssg` configuration:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -262,7 +262,7 @@ export default defineConfig({
 
 If your site has special requirements, you can disable SSG while keeping Markdown generation enabled:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

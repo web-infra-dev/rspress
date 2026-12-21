@@ -1,3 +1,7 @@
+---
+description: Configure individual Rspress pages with frontmatter options for the title, description, page layout, and navigation visibility.
+---
+
 import { VersionBadge } from '../../../components/VersionBadge';
 
 # Frontmatter config
@@ -9,8 +13,9 @@ See [Frontmatter](/guide/use-mdx/frontmatter) for the frontmatter syntax, and [u
 ## title
 
 - **Type**: `string`
+- **Default**: The page's H1 heading
 
-The page title. By default, Rspress uses the page's H1 heading as the HTML document title. To use a different title, set it in frontmatter:
+Overrides the page title:
 
 ```mdx
 ---
@@ -31,10 +36,11 @@ This is my **homepage content**.
 ## description
 
 - **Type**: `string`
+- **Default**: The first contentful paragraph below the H1 heading when [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription) is enabled
 
 A custom description for the page. Rspress uses it to generate a `<meta name="description" content="..." />` tag on the page for SEO optimization.
 
-By default, Rspress extracts the first contentful paragraph below the `h1` heading as the description (see [`markdown.extractDescription`](/api/config/config-build#markdownextractdescription)). If the extracted result does not meet your needs, you can use this field to override it. For more details, see [Custom Head - How description is determined](/guide/advanced/custom-head#how-description-is-determined).
+For details on how Rspress chooses a description, see [Custom Head - How description is determined](/guide/advanced/custom-head#how-description-is-determined).
 
 ```yaml
 ---
@@ -47,7 +53,7 @@ description: This is my homepage
 - **Type**: `'home' | 'doc' | 'doc-wide' | 'custom' | 'blank' | '404'`
 - **Default**: `'doc'`
 
-The page type. The default is `doc`. To use a different page type, set the `pageType` frontmatter field:
+Sets the page layout. For example, to use the homepage layout:
 
 ```yaml
 ---
@@ -64,8 +70,9 @@ import PageType from '@en/fragments/page-type.mdx';
 ## titleSuffix
 
 - **Type**: `string`
+- **Default**: The site's [`title`](/api/config/config-basic#title)
 
-Set the suffix of the page title. When `titleSuffix` is not set, the site's [title](/api/config/config-basic#title) is used as the suffix by default.
+Sets the suffix of the page title.
 
 ```yaml
 ---
@@ -118,7 +125,10 @@ sidebar: 'placeholder'
 
 ## outline
 
-Controls whether the right-side outline is shown. By default, `doc` pages display the right-side outline. To hide it, use:
+- **Type**: `boolean`
+- **Default**: `true`
+
+Controls whether the right-side outline is shown on documentation pages. To hide it, use:
 
 ```yaml
 ---
@@ -141,7 +151,10 @@ The main content area will then expand into the space normally used by the outli
 
 ## footer
 
-Controls whether footer components, such as previous/next page links, are shown at the bottom of the page. By default, `doc` pages display the footer. To hide it, use:
+- **Type**: `boolean`
+- **Default**: `true`
+
+Controls whether documentation pages show the footer, including the previous and next page links. To hide it, use:
 
 ```yaml
 ---
@@ -151,7 +164,10 @@ footer: false
 
 ## navbar
 
-Controls whether the top navbar is shown. By default, all pages display the top navbar. To hide it, use:
+- **Type**: `boolean`
+- **Default**: `true`
+
+Controls whether the top navbar is shown. To hide it, use:
 
 ```yaml
 ---
@@ -164,6 +180,7 @@ navbar: false
 <VersionBadge version="2.0.19" />
 
 - **Type**: `string`
+- **Default**: `undefined`
 
 Sets the icon displayed before the page title in an automatically generated sidebar. For local images, place the asset in the `public` directory and reference it with an absolute path:
 
@@ -180,16 +197,17 @@ See [Sidebar icons and tags](/guide/basic/auto-nav-sidebar#sidebar-icons-and-tag
 ## context
 
 - **Type**: `string`
+- **Default**: `undefined`
 
 When configured, Rspress adds a `data-context` attribute with this value to the generated sidebar DOM node.
 
-```yaml title="foo.mdx"
+```yaml filename="foo.mdx"
 ---
 context: 'context-foo'
 ---
 ```
 
-```yaml title="bar.mdx"
+```yaml filename="bar.mdx"
 ---
 context: 'context-bar'
 ---
@@ -222,6 +240,7 @@ This only affects the built-in search. Pages with `pageType: home` are always ex
 ## head
 
 - **Type**: `[string, Record<string, string>][]`
+- **Default**: `undefined` (no extra tags)
 
 Specify extra head tags to be injected for the current page. They will be appended after the head tags injected by Rspress globally.
 
@@ -296,7 +315,8 @@ The following options are related to the [homepage](/guide/basic/home-page) feat
 
 ### hero
 
-- **Type**: `Object`
+- **Type**: `Hero`
+- **Default**: `undefined`
 
 Hero configuration for the `home` page. It has the following type:
 
@@ -378,7 +398,7 @@ hero:
 
 ### features
 
-- **Type**: `Array`
+- **Type**: `Feature[]`
 - **Default**: `[]`
 
 Feature configuration for the `home` page. It has the following type:

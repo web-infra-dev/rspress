@@ -8,6 +8,8 @@ import {
   useSite,
   useVersion,
 } from '@rspress/core/runtime';
+import { getLocaleStorageKey } from '@rspress/shared';
+import type { MouseEvent } from 'react';
 
 function replaceLang(
   rawUrl: string,
@@ -76,6 +78,35 @@ export function useLangsMenu() {
   const hasMultiLanguage = localeLanguages.length > 1;
   const { lang: currentLang, pageType } = page;
 
+  const onLocaleSelect = (event: MouseEvent<HTMLElement>) => {
+    const localeRedirect =
+      site.route?.localeRedirect ?? site.themeConfig.localeRedirect ?? 'auto';
+    if (
+      localeRedirect !== 'auto' ||
+      !defaultLang ||
+      event.altKey ||
+      event.button !== (event.type === 'auxclick' ? 1 : 0)
+    ) {
+      return;
+    }
+
+    const target = event.target as Node;
+    const element = target instanceof Element ? target : target.parentElement;
+    const link = element?.closest<HTMLAnchorElement>('a[hreflang]');
+    if (
+      !link ||
+      !localeLanguages.some(locale => locale.lang === link.hreflang)
+    ) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(getLocaleStorageKey(site.base), link.hreflang);
+    } catch {
+      return;
+    }
+  };
+
   const translationMenuData = hasMultiLanguage
     ? {
         items: localeLanguages.map(item => {
@@ -107,7 +138,7 @@ export function useLangsMenu() {
           ?.label,
       }
     : { items: [] };
-  return translationMenuData;
+  return { ...translationMenuData, onLocaleSelect };
 }
 
 function replaceVersion(

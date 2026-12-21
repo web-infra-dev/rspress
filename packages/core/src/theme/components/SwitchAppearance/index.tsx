@@ -13,62 +13,73 @@ const supportAppearanceTransition = () => {
   );
 };
 
-// Toggles the `html.rp-appearance-transition` rule in global.scss — see the
-// comment there and https://github.com/web-infra-dev/rspress/pull/1272
-const removeClipViewTransition = () => {
-  document.documentElement.classList.add('rp-appearance-transition');
-  return () => {
-    document.documentElement.classList.remove('rp-appearance-transition');
-  };
-};
+// Shared by all appearance switches, including the desktop and mobile menus.
+let isAppearanceTransitioning = false;
 
 export function SwitchAppearance({ onClick }: { onClick?: () => void }) {
   const { theme, setTheme = () => {} } = useContext(ThemeContext);
   const { site } = useSite();
 
   const handleClick = (event: MouseEvent) => {
+    if (isAppearanceTransitioning) {
+      return;
+    }
+
     const supported = supportAppearanceTransition();
     const enabled = site?.themeConfig?.enableAppearanceAnimation;
 
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    const isDark = nextTheme === 'dark';
 
     if (supported && enabled) {
+      isAppearanceTransitioning = true;
       const x = event.clientX;
       const y = event.clientY;
-
-      const dispose = removeClipViewTransition();
-      const transition = document.startViewTransition(async () => {
-        flushSync(() => {
-          setTheme(nextTheme);
-          onClick?.();
-        });
-      });
-
       const clipPath = getClipPath({
         height: innerHeight,
         width: innerWidth,
         x,
         y,
       });
-      transition.ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: isDark ? [...clipPath].reverse() : clipPath,
-          },
-          {
-            duration: 400,
-            easing: 'ease-in',
-            fill: 'both',
-            pseudoElement: isDark
-              ? '::view-transition-old(root)'
-              : '::view-transition-new(root)',
+      const root = document.documentElement;
+      root.style.setProperty('--rp-vt-clip-start', clipPath[0]);
+      root.style.setProperty('--rp-vt-clip-end', clipPath[1]);
+      root.classList.add('rp-appearance-transition');
 
-            id: '',
-          },
-        );
-      });
-      transition.finished.then(dispose, dispose);
+      const cleanup = () => {
+        root.classList.remove('rp-appearance-transition');
+        root.style.removeProperty('--rp-vt-clip-start');
+        root.style.removeProperty('--rp-vt-clip-end');
+        isAppearanceTransitioning = false;
+      };
+
+      let updated = false;
+      const updateTheme = () => {
+        updated = true;
+        flushSync(() => {
+          setTheme(nextTheme);
+          onClick?.();
+        });
+      };
+
+      try {
+        const transition = document.startViewTransition(async () => {
+          updateTheme();
+        });
+        transition.updateCallbackDone.catch(() => {
+          transition.skipTransition();
+        });
+        transition.ready.catch(() => {
+          // Skipping still runs the update callback. Keep ownership until
+          // finished settles so a late callback cannot race another switch.
+          transition.skipTransition();
+        });
+        transition.finished.then(cleanup, cleanup);
+      } catch {
+        cleanup();
+        if (!updated) {
+          updateTheme();
+        }
+      }
     } else {
       setTheme(nextTheme);
       onClick?.();

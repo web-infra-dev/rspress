@@ -222,6 +222,9 @@ test.describe('i18n', async () => {
     });
     await englishOption.click();
     await page.waitForURL(/\/en\//);
+    expect(
+      await page.evaluate(() => localStorage.getItem('rspress-locale:/')),
+    ).toBeNull();
 
     const newLanguageSwitcher = page
       .locator('.rp-nav-menu__item')

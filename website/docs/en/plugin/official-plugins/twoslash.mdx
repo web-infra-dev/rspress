@@ -16,7 +16,7 @@ Integrates [Twoslash](https://github.com/twoslashes/twoslash) with Rspress to ge
 
 ### 1. Register the plugin
 
-```ts twoslash title="rspress.config.ts"
+```ts twoslash filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginTwoslash } from '@rspress/plugin-twoslash';
 
@@ -147,16 +147,21 @@ export interface PluginTwoslashOptions {
 
 ### explicitTrigger
 
-`explicitTrigger` is used to configure whether to explicitly trigger the Twoslash feature. Default is `true`.
+- **Type**: `boolean`
+- **Default**: `true`
 
-- If set to `false`, all TypeScript code blocks will be processed by default.
-- If set to `true`, only code blocks with the `twoslash` tag will be processed.
+Controls which TypeScript code blocks Twoslash processes. Set it to `false` to process all TypeScript code blocks, or to `true` to process only blocks marked `twoslash`.
 
 ### cache
 
-`cache` is used to cache the TypeScript language servers based on compiler options when calling [createTwoslasher](https://twoslash.netlify.app/refs/api#createtwoslasher). Default is `true`.
+- **Type**: `boolean`
+- **Default**: `true`
+
+Caches TypeScript language servers by compiler options when calling [createTwoslasher](https://twoslash.netlify.app/refs/api#createtwoslasher).
 
 ### twoslashOptions
 
-`twoslashOptions` is used to pass options to Twoslash.
-This allows you to customize the Twoslash behavior, including TypeScript compiler options and other settings.
+- **Type**: `TwoslashOptions`
+- **Default**: `undefined`
+
+Passes options to Twoslash, including TypeScript compiler options.

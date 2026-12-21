@@ -2,7 +2,7 @@
 
 通过全局组件，你可以完成诸多自定义的功能，比如:
 
-```tsx title="compUi.tsx"
+```tsx filename="compUi.tsx"
 import React from 'react';
 
 // 需要默认导出一个组件
@@ -16,7 +16,7 @@ export default function PluginUI(props?: { foo: string }) {
 
 同时，你也可以通过全局组件来注册全局副作用。比如：
 
-```tsx title="compSideEffect.tsx"
+```tsx filename="compSideEffect.tsx"
 import { useEffect } from 'react';
 import { useLocation } from '@rspress/core/runtime';
 

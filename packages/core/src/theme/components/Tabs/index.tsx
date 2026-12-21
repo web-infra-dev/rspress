@@ -133,20 +133,29 @@ export const Tabs = forwardRef(
     if (import.meta.env.SSG_MD) {
       return (
         <>
-          {tabValues.map(({ label, content }) => {
+          {tabValues.map(({ label, content }, index) => {
             return (
-              <>
-                {`\n**${label}**\n\n`}
+              <div key={index}>
+                {label != null && (
+                  <p>
+                    <strong>{label}</strong>
+                  </p>
+                )}
                 {content}
-                {`\n`}
-              </>
+              </div>
             );
           })}
         </>
       );
     }
 
-    const currentIndex: number = groupId ? Number(storageIndex) : activeIndex;
+    const selectedIndex = groupId ? Number(storageIndex) : activeIndex;
+    const fallbackIndex = tabValues[initialActiveIndex]
+      ? initialActiveIndex
+      : 0;
+    const currentIndex = tabValues[selectedIndex]
+      ? selectedIndex
+      : fallbackIndex;
 
     return (
       <div className={clsx('rp-tabs', className)} ref={ref}>

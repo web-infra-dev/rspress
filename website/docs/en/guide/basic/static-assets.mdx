@@ -20,7 +20,7 @@ This page explains how to use each kind of static asset.
 
 The `docs root` mentioned below refers to the directory specified by the `root` field in `rspress.config.ts`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -59,7 +59,7 @@ You can also use the `img` tag directly in `.mdx` files:
 
 Both usages are transformed into:
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import image from './demo.png';
 
 <img src={image}>
@@ -93,7 +93,7 @@ In the above `index.mdx` file, you can use an absolute path to reference `demo.p
 
 When your site is configured with a `base` path and you use an absolute path in an `img` tag, use `normalizeImagePath` from `@rspress/core/runtime` to add the `base` path to `src`:
 
-```tsx title="guide.mdx"
+```tsx filename="guide.mdx"
 import { normalizeImagePath } from '@rspress/core/runtime';
 
 <img src={normalizeImagePath('/demo.png')} />;
@@ -103,7 +103,7 @@ import { normalizeImagePath } from '@rspress/core/runtime';
 
 In Rspress, specify the upper-left logo image with the `logo` field. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -121,7 +121,7 @@ When `logo` is a string, it supports:
 
 If your site needs different logos for dark and light mode, use the object form:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -138,7 +138,7 @@ Here, `light` is the logo path for light mode, and `dark` is the logo path for d
 
 In Rspress, specify the site's favicon with the `icon` field. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -157,7 +157,7 @@ The `icon` field supports a string or URL:
 
 In the homepage [frontmatter configuration](/api/config/config-frontmatter.html#hero), specify the homepage logo image with `hero.image.src`. For example:
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 pageType: home
 

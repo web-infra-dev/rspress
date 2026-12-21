@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 import {
+  getLocaleStorageKey,
   isExternalUrl,
   normalizeHref,
   normalizePosixPath,
@@ -16,6 +17,14 @@ describe('shared runtime utils', () => {
   test('withoutLang', () => {
     const langs = ['zh', 'en'];
     expect(withoutLang('/zh/guide/', langs)).toBe('/guide/');
+    expect(withoutLang('/zh', langs)).toBe('/');
+
+    // paths that only share a prefix with a lang are not localized
+    expect(withoutLang('/entry/', langs)).toBe('/entry/');
+    expect(withoutLang('/english/guide', langs)).toBe('/english/guide');
+
+    // a lang that is a prefix of another lang
+    expect(withoutLang('/zh-Hans/guide/', ['zh', 'zh-Hans'])).toBe('/guide/');
   });
 
   test('withBase', () => {
@@ -73,6 +82,11 @@ describe('shared runtime utils', () => {
 
     // url that only shares a prefix with the base
     expect(removeBase('/docsify/', '/docs/')).toBe('/docsify/');
+
+    // regexp metacharacters in the base are matched literally
+    expect(removeBase('/c++/guide/', '/c++/')).toBe('/guide/');
+    expect(removeBase('/docs(v2)/guide/', '/docs(v2)')).toBe('/guide/');
+    expect(removeBase('/v1X0/guide/', '/v1.0/')).toBe('/v1X0/guide/');
   });
 
   test('normalizePosix', () => {
@@ -83,6 +97,16 @@ describe('shared runtime utils', () => {
     expect(normalizePosixPath('/usr/./local/../../bin')).toBe('/bin');
     expect(normalizePosixPath('/')).toBe('/');
     expect(normalizePosixPath('')).toBe('');
+  });
+
+  test('normalizes locale preference storage keys for each base path', () => {
+    expect(getLocaleStorageKey()).toBe('rspress-locale:/');
+    expect(getLocaleStorageKey('/')).toBe('rspress-locale:/');
+    expect(getLocaleStorageKey('docs/')).toBe('rspress-locale:/docs/');
+    expect(getLocaleStorageKey('/docs')).toBe('rspress-locale:/docs/');
+    expect(getLocaleStorageKey('/docs//v2/../guide/')).toBe(
+      'rspress-locale:/docs/guide/',
+    );
   });
 
   test('normalizeHref', () => {

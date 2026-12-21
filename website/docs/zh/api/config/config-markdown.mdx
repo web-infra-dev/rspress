@@ -1,0 +1,412 @@
+---
+description: 通过 remark 和 rehype 插件增强 Rspress 的 Markdown 和 MDX 语法，配置 Shiki 代码高亮、链接校验、图片尺寸及全局 MDX 组件。
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# Markdown 配置
+
+使用 `markdown` 增强 Markdown 和 MDX 语法，配置代码高亮、链接和图片检查以及全局 MDX 组件。
+
+## markdown.remarkPlugins
+
+- **类型**：`Array`
+- **默认值**：`[]`
+
+用于增加一些自定义 remark 插件。比如：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import remarkAutolinkHeadings from 'remark-autolink-headings';
+
+export default defineConfig({
+  markdown: {
+    remarkPlugins: [
+      [
+        remarkAutolinkHeadings,
+        {
+          behavior: 'wrap',
+        },
+      ],
+    ],
+  },
+});
+```
+
+## markdown.rehypePlugins
+
+- **类型**：`Array`
+- **默认值**：`[]`
+
+用于增加一些自定义的 rehype 插件。比如：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import rehypeAutoLinkHeadings from 'rehype-autolink-headings';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [
+      [
+        rehypeAutoLinkHeadings,
+        {
+          behavior: 'wrap',
+        },
+      ],
+    ],
+  },
+});
+```
+
+## markdown.shiki
+
+- **类型**：`import('@shikijs/rehype').RehypeShikiOptions`
+- **默认值**：
+
+```ts
+const cssVariablesTheme = createCssVariablesTheme({
+  name: 'css-variables',
+  variablePrefix: '--shiki-',
+  variableDefaults: {},
+  fontStyle: true,
+});
+const shikiOptions = {
+  theme: cssVariablesTheme,
+  defaultLanguage: 'txt',
+  lazy: true,
+  langs: ['tsx', 'ts', 'js'],
+  addLanguageClass: true,
+};
+```
+
+配置 Shiki 相关配置。具体可见 [RehypeShikiOptions](https://github.com/shikijs/shiki/blob/main/packages/rehype/src/types.ts)。
+
+### markdown.shiki.transformers
+
+- **类型**：`import('shiki').ShikiTransformer[]`
+- **默认值**：
+
+```ts
+import {
+  transformerNotationDiff,
+  transformerNotationErrorLevel,
+  transformerNotationFocus,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+  transformerRemoveNotationEscape,
+} from '@shikijs/transformers';
+
+const transformers = [
+  transformerNotationHighlight(),
+  transformerNotationWordHighlight(),
+  transformerNotationDiff(),
+  transformerNotationFocus(),
+  transformerNotationErrorLevel(),
+  transformerRemoveNotationEscape(),
+];
+```
+
+这些默认项也适用于 `CodeBlockRuntime`。使用 `[\!code ...]` 转义注释可按原文显示。
+
+自定义 transformer 会先于默认的注释语法 transformers 执行。与默认项的 `name` 相同时会替换对应项，其他默认项会保留。设置 `transformers: []` 仍会启用默认项。
+
+可直接从 `@rspress/core/shiki-transformers` 导入 transformers，无需单独安装 `@shikijs/transformers`。例如，添加 `transformerMetaWordHighlight` 后，可以通过代码块 meta 属性中的 `/word/` 高亮单词：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { transformerMetaWordHighlight } from '@rspress/core/shiki-transformers';
+
+export default defineConfig({
+  markdown: {
+    shiki: {
+      transformers: [transformerMetaWordHighlight()],
+    },
+  },
+});
+```
+
+````md
+```ts /message/
+const message = 'Hello, Rspress!';
+console.log(message);
+```
+````
+
+注释语法示例和更多 transformers 详见 [Shiki transformers](/zh/guide/use-mdx/code-blocks#shiki-transformers)。
+
+## markdown.link
+
+- **类型**：
+
+```ts
+export type RemarkLinkOptions = {
+  checkDeadLinks?:
+    boolean | { excludes: string[] | ((url: string) => boolean) };
+  checkAnchors?: boolean | { excludes: string[] | ((url: string) => boolean) };
+  autoPrefix?: boolean;
+};
+```
+
+- **默认值**：`{ checkDeadLinks: true, checkAnchors: true, autoPrefix: true }`
+
+配置链接相关的配置。
+
+### markdown.link.checkDeadLinks
+
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`
+
+开启这个配置后，会基于约定式路由对文档中的链接进行检查，若出现无法访问的链接，构建会抛出错误并退出。
+
+如果存在误判链接的情况，可以通过 `excludes` 配置忽略该错误：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkDeadLinks: {
+        excludes: ['/guide/getting-started', '/llms.txt'],
+      },
+    },
+  },
+});
+```
+
+### markdown.link.checkAnchors
+
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`（在 v2.1.0 之前是 `false`）
+
+开启这个配置后，Rspress 会检查站内链接中的锚点是否存在于目标 Markdown 或 MDX 页面中。它会检查当前页面锚点、相对路径链接和绝对路径链接，但会跳过外部 URL 中的锚点。
+
+将此选项设置为 `false` 可关闭锚点检查。
+
+如果存在误判锚点的情况，可以通过 `excludes` 配置忽略该错误：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkAnchors: {
+        excludes: ['/guide/getting-started#custom-anchor'],
+      },
+    },
+  },
+});
+```
+
+### markdown.link.autoPrefix
+
+- **类型**：`boolean`
+- **默认值**：`true`
+
+开启这个配置后，会基于约定式路由对文档中的链接自动增加关于 [国际化](/guide/basic/i18n) 和 [多版本](/guide/basic/multi-version) 前缀。
+
+比如，用户在 `docs/zh/guide/index.md` 中写了一个链接 `[](/guide/getting-started)`，Rspress 会自动将其转换为 `[](/zh/guide/getting-started)`。
+
+## markdown.image
+
+- **类型**：
+
+```ts
+export type RemarkImageOptions = {
+  addDimensions?:
+    | boolean
+    | {
+        remote?: { origins: string[]; timeout?: number };
+        sizes?: Record<string, { width: number; height: number }>;
+      };
+  checkDeadImages?:
+    boolean | { excludes: string[] | ((url: string) => boolean) };
+};
+```
+
+- **默认值**：`{ checkDeadImages: true }`
+
+配置图片校验和尺寸。
+
+### markdown.image.addDimensions
+
+<VersionBadge version="2.2.0" />
+
+- **类型**：`boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
+- **默认值**：`false`
+
+设置 `addDimensions: true`，Rspress 会为本地 Markdown 图片和 `src` 为字面量的 MDX `<img>` 标签添加原始 `width` 和 `height`，让浏览器在图片加载前预留空间。已指定 `width`、`height` 或使用展开属性的 MDX 标签保持不变。
+
+如果构建环境无法访问图片服务器，可以在 `sizes` 中按图片的绝对 URL 提供已知尺寸，Rspress 不会为这些图片发出请求。要探测未登记的图片，请在 `remote.origins` 中配置受信任的来源（协议、主机名和可选端口）。`remote.timeout` 默认是每个请求 `3000` 毫秒。
+
+```ts title="rspress.config.ts"
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress 在编译时只读取识别尺寸所需的图片数据，同一次编译中重复引用会复用结果。远程请求不跟随重定向。无法读取尺寸时，图片保持原样，不影响 `checkDeadImages` 校验。
+
+### markdown.image.checkDeadImages
+
+- **类型**：`boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **默认值**：`true`
+
+开启该配置后，Rspress 会检查文档中的本地图片。如果图片引用了不存在的文件，构建会抛出错误并退出。
+
+对于相对图片路径（例如 `./image.png`），Rspress 会相对于当前文档解析文件；对于绝对图片路径（例如 `/image.png`），Rspress 会从 `public` 目录下解析文件。
+
+如果某些图片被误判，可以通过 `excludes` 配置忽略这些错误：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      checkDeadImages: {
+        excludes: ['/generated-diagram.png'],
+      },
+    },
+  },
+});
+```
+
+## markdown.showLineNumbers
+
+- **类型**：`boolean`
+- **默认值**：`false`
+
+是否显示代码块的行号。
+
+全局启用后，可以在代码块 meta 中使用 `lineNumbers=false` 来为特定代码块禁用行号。反之，全局未启用时，可以使用 `lineNumbers` 或 `lineNumbers=true` 来为特定代码块启用行号。详见[显示代码行号](/guide/use-mdx/code-blocks#显示代码行号)。
+
+## markdown.defaultWrapCode
+
+- **类型**：`boolean`
+- **默认值**：`false`
+
+是否对代码块中的长行启用换行。
+
+全局启用后，可以在代码块 meta 中使用 `wrapCode=false` 来为特定代码块禁用换行。反之，全局未启用时，可以使用 `wrapCode` 或 `wrapCode=true` 来为特定代码块启用换行。详见[代码换行](/guide/use-mdx/code-blocks#代码换行)。
+
+## markdown.defaultCodeOverflow
+
+- **类型**：`{ height?: number; behavior?: 'fold' | 'scroll' }`
+- **默认值**：`undefined`
+
+默认情况下，Rspress 的代码块会完全展开显示，没有 overflow 行为。你可以通过 ` ```tsx fold ` 等 meta 属性控制单个代码块的 overflow 行为。此配置项可以为所有代码块设置全局默认的 overflow 行为，超过指定高度时自动应用。
+
+- `height`：高度阈值，单位为像素。未设置时不应用任何 overflow 行为。
+- `behavior`：超出高度时的处理方式。
+  - **默认值**：`'scroll'`
+  - `'scroll'`：固定高度，显示垂直滚动条。
+  - `'fold'`：可折叠，显示展开/收起按钮。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    defaultCodeOverflow: {
+      height: 400,
+      behavior: 'fold',
+    },
+  },
+});
+```
+
+单个代码块可通过 `height` 或 `fold` meta 属性覆盖默认行为。详见[代码块高度](/guide/use-mdx/code-blocks#代码块高度)。
+
+## markdown.crossCompilerCache
+
+- **类型**：`boolean`
+- **默认值**：`true`
+
+是否在 `rspress build` 时启用跨编译器缓存。启用后，Rspress 会在多个编译器（web 和 node）之间缓存 MDX 解析结果，从而加速生产环境构建，构建时间可减少约 10%。
+
+该选项仅在生产环境构建时生效，灵感来自 [Docusaurus](https://docusaurus.io/)。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    crossCompilerCache: true,
+  },
+});
+```
+
+## markdown.globalComponents
+
+- **类型**：`string[]`
+- **默认值**：`[]`
+
+注册全局组件，无需 import 语句，就可以在每个 MDX 文件中使用。比如：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  markdown: {
+    globalComponents: [path.join(__dirname, 'src/src/components/Alert.tsx')],
+  },
+});
+```
+
+这样你就可以在 MDX 文件中使用 `Alert` 组件了：
+
+```mdx filename="test.mdx"
+<Alert type="info">This is a info alert</Alert>
+```
+
+## markdown.extractDescription
+
+- **类型**：`boolean`
+- **默认值**：`true`
+
+是否自动从 Markdown 内容中提取描述。启用后，Rspress 会提取 `h1` 标题下方第一段有内容的段落作为页面描述。如果在 [frontmatter](/api/config/config-frontmatter#description) 中指定了 `description`，则优先使用，跳过自动提取。
+
+提取的描述用于 `<meta name="description">` 和 Open Graph 的 `<meta property="og:description">` 标签。详情请参阅[自定义 Head 标签 - description 的获取方式](/guide/advanced/custom-head#description-的获取方式)。
+
+## markdown.cjkFriendlyEmphasis
+
+- **类型**：`boolean`
+- **默认值**：`true`
+
+让粗体、斜体和删除线标记可以紧挨中日韩（CJK）字符，即使标记内侧有标点。
+
+```md
+**注意！**请先保存文件。
+```
+
+启用后，「注意！」会显示为粗体；禁用时，受 [CommonMark 的限制](https://github.com/commonmark/commonmark-spec/issues/650)，星号会原样显示。详见 [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly)。
+
+如需禁用：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    cjkFriendlyEmphasis: false,
+  },
+});
+```

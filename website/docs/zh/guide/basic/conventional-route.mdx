@@ -51,7 +51,7 @@ docs
 
 在约定式路由中，除了 `.md(x)` 文件，还可以使用 `.tsx` 文件作为路由组件，在 `.tsx` 中默认导出一个组件，该组件会被自动注册到路由中。例如：
 
-```tsx title="foo.tsx"
+```tsx filename="foo.tsx"
 export default () => {
   return <div>foo</div>;
 };
@@ -59,7 +59,7 @@ export default () => {
 
 当然，如果你想要定制布局，可以添加一个导出，声明布局类型，例如：
 
-```tsx title="foo.tsx"
+```tsx filename="foo.tsx"
 export const frontmatter = {
   // 声明布局类型
   // 这里的 custom 布局中不会出现侧边栏
@@ -73,7 +73,7 @@ export const frontmatter = {
 
 如果要自定义路由行为，可以使用配置文件中的 `route` 字段。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

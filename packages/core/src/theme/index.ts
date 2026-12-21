@@ -4,7 +4,18 @@ export { Badge, type BadgeProps } from './components/Badge/index';
 export { Banner, type BannerProps } from './components/Banner/index';
 export { Button, type ButtonProps } from './components/Button/index';
 export { Callout, type CalloutProps } from './components/Callout/index';
-export { CodeBlock, type CodeBlockProps } from './components/CodeBlock/index';
+export {
+  CdnTabs,
+  type CdnName,
+  type CdnProvider,
+  type CdnTabsProps,
+} from './components/CdnTabs/index';
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeBlockTitleIcon,
+  type CodeBlockTitleIconItem,
+} from './components/CodeBlock/index';
 export {
   CodeBlockRuntime,
   type CodeBlockRuntimeProps,
@@ -18,6 +29,7 @@ export { getCustomMDXComponent } from './components/DocContent/docComponents/ind
 export type { ShikiPreProps } from './components/DocContent/docComponents/pre';
 export { DocContent } from './components/DocContent/index';
 export { DocFooter } from './components/DocFooter/index';
+export { DocHeader, type DocHeaderProps } from './components/DocHeader/index';
 export { EditLink } from './components/EditLink/index';
 export { useEditLink } from './components/EditLink/useEditLink';
 export { FallbackHeading } from './components/FallbackHeading/index';
@@ -133,8 +145,6 @@ export { getCopyableText } from './logic/getCopyableText';
 export { mergeRefs } from './logic/mergeRefs';
 export { useFullTextSearch } from './logic/useFullTextSearch';
 export { usePrevNextPage } from './logic/usePrevNextPage';
-export { useScrollAfterNav } from './logic/useScrollAfterNav';
-export { useScrollReset } from './logic/useScrollReset';
 export { useSetup } from './logic/useSetup';
 export { useStorageValue } from './logic/useStorageValue';
 export { useThemeState } from './logic/useThemeState';

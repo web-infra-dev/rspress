@@ -6,6 +6,7 @@ tag: theme-only
 # Built-in icons
 
 import { SvgWrapper, SourceCode } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 When Rspress uses icons, it uses a `SvgWrapper` component to render icons. It supports icon as a URL or an svgr React component:
 
@@ -25,8 +26,8 @@ import { SvgWrapper, IconGithub } from '@rspress/core/theme';
 
 When you want to replace Rspress built-in icons, use [Custom Theme - Re-export](/guide/basic/custom-theme#reexport) for replacement.
 
-```tsx title="theme/index.tsx"
-export { IconGithub } from './my-icons';
+```tsx filename="theme/index.tsx"
+export { IconGithub, IconCodeTypeScript } from './my-icons';
 export * from '@rspress/core/theme-original';
 ```
 
@@ -37,7 +38,19 @@ All icons used by Rspress are as follows:
 ```tsx preview
 import {
   SvgWrapper,
+  IconGithub,
+  IconGitlab,
   IconAnthropic,
+  IconOpenAI,
+  IconMarkdown,
+  IconNpm,
+  IconYarn,
+  IconPnpm,
+  IconBun,
+  IconDeno,
+  IconVlt,
+  IconJsdelivr,
+  IconUnpkg,
   IconArrowDown,
   IconArrowRight,
   IconClose,
@@ -49,14 +62,12 @@ import {
   IconExperimental,
   IconExternalLink,
   IconFile,
-  IconGithub,
-  IconGitlab,
   IconHeader,
   IconJump,
+  IconLink,
   IconLoading,
   IconMenu,
   IconMoon,
-  IconOpenAI,
   IconOpenInChat,
   IconScrollToTop,
   IconSearch,
@@ -66,47 +77,178 @@ import {
   IconTitle,
   IconWrap,
   IconWrapped,
-  IconLink,
+  IconCodeAstro,
+  IconCodeBiome,
+  IconCodeC,
+  IconCodeCpp,
+  IconCodeCss,
+  IconCodeDocker,
+  IconCodeEnv,
+  IconCodeEslint,
+  IconCodeFile,
+  IconCodeGit,
+  IconCodeGo,
+  IconCodeGraphql,
+  IconCodeHtml,
+  IconCodeJava,
+  IconCodeJavaScript,
+  IconCodeJson,
+  IconCodeLess,
+  IconCodeMarkdown,
+  IconCodeMdx,
+  IconCodeNode,
+  IconCodePrettier,
+  IconCodePython,
+  IconCodeReact,
+  IconCodeReactTs,
+  IconCodeRstack,
+  IconCodeRust,
+  IconCodeSass,
+  IconCodeShell,
+  IconCodeSql,
+  IconCodeSvelte,
+  IconCodeSvg,
+  IconCodeTailwind,
+  IconCodeToml,
+  IconCodeTsConfig,
+  IconCodeTypeScript,
+  IconCodeTypeScriptDef,
+  IconCodeVite,
+  IconCodeVue,
+  IconCodeWebpack,
+  IconCodeXml,
+  IconCodeYaml,
 } from '@rspress/core/theme';
 
 export default () => {
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {[
-        IconAnthropic,
-        IconArrowDown,
-        IconArrowRight,
-        IconClose,
-        IconCopy,
-        IconDeprecated,
-        IconDown,
-        IconEdit,
-        IconEmpty,
-        IconExperimental,
-        IconExternalLink,
-        IconFile,
-        IconGithub,
-        IconGitlab,
-        IconHeader,
-        IconJump,
-        IconLoading,
-        IconMenu,
-        IconMoon,
-        IconOpenAI,
-        IconOpenInChat,
-        IconScrollToTop,
-        IconSearch,
-        IconSmallMenu,
-        IconSuccess,
-        IconSun,
-        IconTitle,
-        IconWrap,
-        IconWrapped,
-        IconLink,
-      ].map((Icon, idx) => (
-        <SvgWrapper icon={Icon} key={idx} width={24} height={24} />
+        {
+          label: 'Brand icons',
+          icons: [
+            IconGithub,
+            IconGitlab,
+            IconAnthropic,
+            IconOpenAI,
+            IconMarkdown,
+            IconNpm,
+            IconYarn,
+            IconPnpm,
+            IconBun,
+            IconDeno,
+            IconVlt,
+            IconJsdelivr,
+            IconUnpkg,
+          ],
+        },
+        {
+          label: 'Interface icons',
+          icons: [
+            IconArrowDown,
+            IconArrowRight,
+            IconClose,
+            IconCopy,
+            IconDeprecated,
+            IconDown,
+            IconEdit,
+            IconEmpty,
+            IconExperimental,
+            IconExternalLink,
+            IconFile,
+            IconHeader,
+            IconJump,
+            IconLink,
+            IconLoading,
+            IconMenu,
+            IconMoon,
+            IconOpenInChat,
+            IconScrollToTop,
+            IconSearch,
+            IconSmallMenu,
+            IconSuccess,
+            IconSun,
+            IconTitle,
+            IconWrap,
+            IconWrapped,
+          ],
+        },
+        {
+          label: 'Code block file icons',
+          icons: [
+            IconCodeFile,
+            IconCodeTypeScript,
+            IconCodeTypeScriptDef,
+            IconCodeJavaScript,
+            IconCodeReact,
+            IconCodeReactTs,
+            IconCodeJson,
+            IconCodeNode,
+            IconCodeTsConfig,
+            IconCodeRstack,
+            IconCodeHtml,
+            IconCodeCss,
+            IconCodeSass,
+            IconCodeLess,
+            IconCodeMarkdown,
+            IconCodeMdx,
+            IconCodeVue,
+            IconCodeSvelte,
+            IconCodeAstro,
+            IconCodeVite,
+            IconCodeWebpack,
+            IconCodeTailwind,
+            IconCodeEslint,
+            IconCodeBiome,
+            IconCodePrettier,
+            IconCodeYaml,
+            IconCodeToml,
+            IconCodeShell,
+            IconCodeRust,
+            IconCodeGo,
+            IconCodePython,
+            IconCodeJava,
+            IconCodeC,
+            IconCodeCpp,
+            IconCodeDocker,
+            IconCodeGit,
+            IconCodeEnv,
+            IconCodeSvg,
+            IconCodeGraphql,
+            IconCodeSql,
+            IconCodeXml,
+          ],
+        },
+      ].map(({ label, icons }) => (
+        <div key={label}>
+          <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 8 }}>
+            {label}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {icons.map((Icon, idx) => (
+              <SvgWrapper icon={Icon} key={idx} width={24} height={24} />
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );
+};
+```
+
+## Add icons for more filenames or extensions
+
+<VersionBadge version="2.2.0" />
+
+When using [`filename`](/guide/use-mdx/code-blocks#filename), you can add icons for filenames or extensions that do not have a dedicated icon by exporting `codeBlockIcons` from `theme/index.tsx`. For example, `justfile` matches a code block with `filename="justfile"`, while `.zig` matches any filename ending in `.zig`, such as `main.zig`.
+
+```tsx filename="theme/index.tsx"
+import IconJust from './assets/just.svg';
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+export const codeBlockIcons = {
+  justfile: IconJust,
+  '.zig': IconZig,
 };
 ```

@@ -12,16 +12,17 @@ A fast Rsbuild-based static site generator.
   <a href="https://npmcharts.com/compare/@rspress/core?minimal=true"><img src="https://img.shields.io/npm/dm/@rspress/core.svg?style=flat-square&colorA=564341&colorB=EDED91" alt="downloads" /></a>
   <a href="https://github.com/web-infra-dev/rspress/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@rspress/core?style=flat-square&colorA=564341&colorB=EDED91" alt="license" /></a>
   <a href="https://deepwiki.com/web-infra-dev/rspress"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
+  <a href="https://midscenejs.com"><img src="https://badge.midscenejs.com/by-midscene" alt="E2E by Midscene.js" /></a>
 </p>
 
 ## 🔥 Features
 
-- **🚀 Fast Startup**: Based on Rsbuild and MDX compiler, the build speed is extremely fast, bringing you the ultimate development experience.
-- **📚 MDX Support**: MDX is a powerful way to write content, allowing you to use React components in Markdown.
-- **📦 Built-in Full Text Search**: Automatically generates a full-text search index for you during building process, providing out-of-the-box full-text search capabilities.
-- **🌈 Static Site Generation**: In production, it automatically builds into static HTML files, which can be easily deployed anywhere.
-- **🔌 Providing Plugin System**: Providing a plugin system, you can customize the build process and theme according to your needs.
-- **📝 Component Document**: Support multi ways to preview your component demo.
+- **⚡ Fast builds**: Built on Rsbuild and the Rust-powered Rspack bundler for fast dev server startup and production builds.
+- **🧩 MDX support**: Use React components in Markdown to add interactive examples and demos.
+- **🔍 Built-in full-text search**: Rspress generates a search index at build time, with no external service required.
+- **🤖 AI-friendly**: Enable SSG-MD to generate Markdown for each page, plus `llms.txt` and `llms-full.txt`.
+- **📄 Static site generation**: Build your site into static HTML that you can deploy to any static host.
+- **🎨 Flexible customization**: Customize the default theme and extend the build with plugins.
 
 ## 📚 Getting started
 
@@ -40,6 +41,7 @@ Rspress is part of Rstack, the fast, unified JavaScript toolchain for developers
 | [Rsdoctor](https://github.com/web-infra-dev/rsdoctor) | Build analyzer           | <a href="https://npmjs.com/package/@rsdoctor/core"><img src="https://img.shields.io/npm/v/@rsdoctor/core?style=flat-square&colorA=564341&colorB=EDED91" alt="npm version" /></a> |
 | [Rstest](https://github.com/web-infra-dev/rstest)     | Testing framework        | <a href="https://npmjs.com/package/@rstest/core"><img src="https://img.shields.io/npm/v/@rstest/core?style=flat-square&colorA=564341&colorB=EDED91" alt="npm version" /></a>     |
 | [Rslint](https://github.com/web-infra-dev/rslint)     | Linter                   | <a href="https://npmjs.com/package/@rslint/core"><img src="https://img.shields.io/npm/v/@rslint/core?style=flat-square&colorA=564341&colorB=EDED91" alt="npm version" /></a>     |
+| [Rstack CLI](https://github.com/rstackjs/rstack-cli)  | Unified CLI              | <a href="https://npmjs.com/package/rstack"><img src="https://img.shields.io/npm/v/rstack?style=flat-square&colorA=564341&colorB=EDED91" alt="npm version" /></a>                 |
 
 ## 🤝 Contribution
 

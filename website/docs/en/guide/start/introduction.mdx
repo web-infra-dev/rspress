@@ -43,7 +43,7 @@ With the rise of large language models, technical documentation needs to serve n
 
 Rspress provides **SSG-MD** capability, which renders pages as Markdown files instead of HTML files and generates index files compliant with the [llms.txt](https://llmstxt.org/) specification.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -106,7 +106,7 @@ For the navbar and sidebar, Rspress supports two configuration methods:
 
 - **Declarative config**. Configure the corresponding data by declaring `_meta.json` in the directory:
 
-```json title="_meta.json"
+```json filename="_meta.json"
 ["introduction", "install", "start"]
 ```
 

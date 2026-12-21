@@ -1,3 +1,4 @@
+import { getShikiTransformers } from '@rspress/core/shiki-transformers';
 import type { CodeBlockProps } from '@rspress/core/theme';
 import { getCustomMDXComponent } from '@rspress/core/theme';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
@@ -48,6 +49,8 @@ const useLatest = <T,>(value: T) => {
 export function CodeBlockRuntime({
   lang,
   title,
+  filename,
+  titleIcon,
   code,
   shikiOptions,
   codeButtonGroupProps,
@@ -66,6 +69,8 @@ export function CodeBlockRuntime({
     () => (
       <ShikiPre
         title={title}
+        filename={filename}
+        titleIcon={titleIcon}
         lang={lang}
         wrapCode={wrapCode}
         lineNumbers={lineNumbers}
@@ -80,6 +85,8 @@ export function CodeBlockRuntime({
     ),
     [
       title,
+      filename,
+      titleIcon,
       lang,
       wrapCode,
       lineNumbers,
@@ -99,6 +106,7 @@ export function CodeBlockRuntime({
         lang,
         theme: cssVariablesTheme,
         ...shikiOptions,
+        transformers: getShikiTransformers(shikiOptions?.transformers),
       });
 
       // 1. for async race condition, only set child if the code is still the same
@@ -116,6 +124,8 @@ export function CodeBlockRuntime({
           pre: props => (
             <ShikiPre
               title={title}
+              filename={filename}
+              titleIcon={titleIcon}
               lang={lang}
               containerElementClassName={containerElementClassName}
               codeButtonGroupProps={codeButtonGroupProps}
@@ -138,12 +148,14 @@ export function CodeBlockRuntime({
     code,
     codeButtonGroupProps,
     containerElementClassName,
+    filename,
     lang,
     lineNumbers,
     fold,
     height,
     shikiOptions,
     title,
+    titleIcon,
     wrapCode,
   ]);
 

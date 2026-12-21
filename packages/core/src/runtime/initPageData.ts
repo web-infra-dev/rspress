@@ -4,12 +4,14 @@ import {
   type FrontMatterMeta,
   type Header,
   MDX_OR_MD_REGEXP,
+  normalizeHref,
   type PageDataLegacy,
+  removeHash,
 } from '@rspress/shared';
 import { pageData } from './hooks/usePages';
-import { pathnameToRouteService } from './route';
 import { siteData } from './hooks/useSite';
-import { isEqualPath } from './utils';
+import { pathnameToRouteService } from './route';
+import { removeBase } from './utils';
 
 type PageMeta = {
   title: string;
@@ -20,17 +22,52 @@ type PageMeta = {
 
 export type Page = PageDataLegacy['page'];
 
+const canonicalizePagePath = (p: string) =>
+  // compat the path that has no / suffix and ignore case
+  removeBase(
+    normalizeHref(removeHash(p.replace(/\/$/, '').toLowerCase()), true),
+  );
+
+let cachedPageInfoMap:
+  | {
+      pages: BaseRuntimePageInfo[];
+      length: number;
+      base: string | undefined;
+      map: Map<string, BaseRuntimePageInfo>;
+    }
+  | undefined;
+
+function getPageInfoMap(): Map<string, BaseRuntimePageInfo> {
+  const { pages } = pageData;
+  const base = siteData?.base;
+  if (
+    cachedPageInfoMap &&
+    cachedPageInfoMap.pages === pages &&
+    cachedPageInfoMap.length === pages.length &&
+    cachedPageInfoMap.base === base
+  ) {
+    return cachedPageInfoMap.map;
+  }
+
+  const map = new Map<string, BaseRuntimePageInfo>();
+  for (const page of pages) {
+    const key = canonicalizePagePath(page.routePath);
+    if (!map.has(key)) {
+      map.set(key, page);
+    }
+  }
+  cachedPageInfoMap = { pages, length: pages.length, base, map };
+  return map;
+}
+
 export async function initPageData(routePath: string): Promise<Page> {
   const matchedRoute = pathnameToRouteService(routePath);
   if (matchedRoute) {
     // Preload route component
     const mod = await matchedRoute.preload();
     const pagePath = cleanUrl(matchedRoute.filePath);
-    const normalize = (p: string) =>
-      // compat the path that has no / suffix and ignore case
-      p.replace(/\/$/, '').toLowerCase();
-    const extractPageInfo: BaseRuntimePageInfo = pageData.pages.find(page =>
-      isEqualPath(normalize(page.routePath), normalize(matchedRoute.path)),
+    const extractPageInfo: BaseRuntimePageInfo = getPageInfoMap().get(
+      canonicalizePagePath(matchedRoute.path),
     )!;
 
     // FIXME: when sidebar item is configured as link string, the sidebar text won't updated when page title changed

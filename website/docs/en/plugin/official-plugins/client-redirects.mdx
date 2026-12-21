@@ -22,7 +22,7 @@ Note: Client-side redirects differ from server-side redirects — the page will 
 
 Write the following configuration in the configuration file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginClientRedirects } from '@rspress/plugin-client-redirects';
 import { defineConfig } from '@rspress/core';
 
@@ -55,7 +55,12 @@ type RedirectsOptions = {
 };
 ```
 
-`from` represents the matching path, `to` represents the path to be redirected, and using regular expression strings is supported.
+### redirects
+
+- **Type**: `RedirectRule[]`
+- **Default**: `undefined` (no redirects)
+
+Each rule maps one or more source paths (`from`) to a destination (`to`). Source paths can be regular expression strings.
 
 :::note
 

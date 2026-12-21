@@ -22,7 +22,7 @@ Use this plugin alongside [@rspress/plugin-preview](./preview). Unlike `plugin-p
 
 First, write the following config in the config file:
 
-```ts title="rspress.config.ts" twoslash
+```ts filename="rspress.config.ts" twoslash
 import { defineConfig } from '@rspress/core';
 import { pluginPlayground } from '@rspress/plugin-playground';
 
@@ -35,7 +35,7 @@ export default defineConfig({
 
 Use the ` ```tsx playground ` syntax in MDX files:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground
 import { useState } from 'react';
 
@@ -87,13 +87,13 @@ export default App;
 
 In addition to writing component code in the code block of the mdx file, you can also use it with [File Code Block](../../guide/use-mdx/code-blocks.mdx#file-code-block) to write the example code in other files.
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx file="./_playgroundDemo.jsx" playground
 
 ```
 ````
 
-```tsx title="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
+```tsx filename="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
 
 ```
 
@@ -113,7 +113,7 @@ Horizontal layout is the default mode, with the editor and preview area arranged
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=horizontal
 
 ```
@@ -125,7 +125,7 @@ Vertical layout mode, with the editor and preview area arranged top to bottom.
 
 Syntax:
 
-````mdx title="example.mdx"
+````mdx filename="example.mdx"
 ```tsx playground direction=vertical
 
 ```
@@ -154,7 +154,7 @@ export default App;
 
 You can write `playgroundDirection` in frontmatter to define the layout of the editor and preview area for the entire page.
 
-```md title="example.mdx"
+```md filename="example.mdx"
 ---
 title: Title
 playgroundDirection: vertical
@@ -182,8 +182,8 @@ interface PlaygroundOptions {
 
 ### defaultRenderMode
 
-- **Type:** `'pure' | 'playground'`
-- **Default:** `'pure'`
+- **Type**: `'pure' | 'playground'`
+- **Default**: `'pure'`
 
 Configures the default rendering behavior for code blocks that don't explicitly declare `pure` or `playground`.
 
@@ -197,26 +197,29 @@ It is not recommended to modify the default value, as it may affect the combined
 
 ### defaultDirection
 
-- **Type:** `'horizontal' | 'vertical'`
-- **Default:** `'horizontal'`
+- **Type**: `'horizontal' | 'vertical'`
+- **Default**: `'horizontal'`
 
 Configures the default [layout direction](#direction) of the editor and preview area.
 
 ### editorPosition
 
-- **Type:** `'left' | 'right'`
-- **Default:** `'left'`
+- **Type**: `'left' | 'right'`
+- **Default**: `'left'`
 
 Configures the position of the editor in horizontal layout (left/right).
 
 ### babelUrl
 
-- **Type:** `string`
-- **Default:** `'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js'`
+- **Type**: `string`
+- **Default**: `'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js'`
 
 Playground uses `@babel/standalone` to compile demo code. You can modify it to a URL provided by other CDNs, such as unpkg, jsdelivr, etc.
 
 ### monacoLoader
+
+- **Type**: `Parameters<typeof loader.config>[0]`
+- **Default**: `{}`
 
 Configures monaco-loader behaviors. Loaded from [cdnjs.com](https://cdnjs.com/libraries/monaco-editor) by default.
 
@@ -226,7 +229,8 @@ The full documentation can be found at [suren-atoyan/monaco-loader](https://gith
 
 ### monacoOptions
 
-- **Type:** [IStandaloneEditorConstructionOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **Type**: [`IStandaloneEditorConstructionOptions`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **Default**: `{}`
 
 Configures Monaco Editor options.
 
@@ -236,7 +240,8 @@ Configures Monaco Editor options.
 
 ### include
 
-- **Type:** `Array<string | [string, string]>`
+- **Type**: `Array<string | [string, string]>`
+- **Default**: `undefined`
 
 By default, this plugin will automatically scan all import statements in demos; packages not used in demos cannot be used in the Playground. If you want to add other packages to the Playground, you can use the `include` parameter:
 
@@ -253,7 +258,8 @@ pluginPlayground({
 
 ### render
 
-- **Type:** `string`
+- **Type**: `string`
+- **Default**: `''` (uses the built-in renderer)
 
 You can customize the render file for rendering Playground. Please note that the file name must be `Playground.(jsx?|tsx?)`.
 

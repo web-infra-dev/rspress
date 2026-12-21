@@ -1,5 +1,5 @@
 ---
-description: Banner notification component for displaying notification messages at the top of the page, with link navigation and close functionality.
+description: Display a dismissible notification at the top of the page with an optional link and customizable background colors.
 overviewHeaders: []
 ---
 
@@ -11,7 +11,7 @@ overviewHeaders: []
 
 Use the Banner component through custom Layout:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout, Banner } from '@rspress/core/theme';
 import { useLang } from '@rspress/core/runtime';
 
@@ -34,6 +34,16 @@ const Layout = () => {
 };
 
 export { Layout };
+```
+
+## Background colors
+
+The default Banner gradient follows `--rp-c-brand`. To replace it with a solid color or a custom gradient, set `--rp-banner-background` in your global CSS:
+
+```css
+:root {
+  --rp-banner-background: linear-gradient(90deg, #0f766e, #1e40af);
+}
 ```
 
 ## Props
@@ -64,39 +74,39 @@ type BannerProps = {
 
 ### display
 
-- **Type:** `boolean`
-- **Default:** `true`
+- **Type**: `boolean`
+- **Default**: `true`
 
 Controls whether the Banner is displayed.
 
 ### storage
 
-- **Type:** `'localStorage' | 'sessionStorage' | false`
-- **Default:** `'localStorage'`
+- **Type**: `'localStorage' | 'sessionStorage' | false`
+- **Default**: `'localStorage'`
 
 How to store the closed state after user closes the Banner. Set to `false` to disable storage.
 
 ### storageKey
 
-- **Type:** `string`
-- **Default:** `'rp-banner-closed'`
+- **Type**: `string`
+- **Default**: `'rp-banner-closed'`
 
 Storage key for the closed state.
 
 ### href
 
-- **Type:** `string`
+- **Type**: `string`
 
 Link to navigate when clicking the Banner.
 
 ### message
 
-- **Type:** `string | ReactNode`
+- **Type**: `string | ReactNode`
 
 Message content displayed in the Banner.
 
 ### customChildren
 
-- **Type:** `ReactNode`
+- **Type**: `ReactNode`
 
 Fully customized Banner content. When using this property, `href` and `message` will be ignored.

@@ -1,8 +1,9 @@
 ---
-description: 使用 Shiki 实现编译时代码高亮，支持行高亮、行号、代码换行、Diff、外部文件引用和 Twoslash 等丰富功能。
+description: 使用 Shiki 实现编译时代码高亮，支持文件名与文件图标、行高亮、行号、Diff、外部文件引用和 Twoslash。
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 # 代码块
 
@@ -31,7 +32,7 @@ console.log('Hello World');
 你可以使用 `title="..."` 属性为代码块添加标题。
 
 ````mdx
-```jsx title="src/components/HelloCodeBlockTitle.tsx"
+```jsx title="React Component Example"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
@@ -40,11 +41,33 @@ const HelloCodeBlockTitle = props => {
 
 它将被渲染为：
 
-```jsx title="src/components/HelloCodeBlockTitle.tsx"
+```jsx title="React Component Example"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
 ```
+
+## 文件名 \{#filename}
+
+<VersionBadge version="2.2.0" />
+
+使用 `filename` 可以在代码块上方显示文件名或路径。
+
+````mdx
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+````
+
+它将被渲染为：
+
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+
+与 `title` 不同，`filename` 还会显示文件图标。Rspress 优先根据文件名或后缀匹配图标，未匹配时再根据代码块语言选择。要引入文件中的代码，请使用 [`file`](#file-code-block)。
+
+通过[自定义图标](/ui/icons/)可替换内置的文件图标。
 
 ## 文件代码块 \{#file-code-block}
 
@@ -111,10 +134,7 @@ const HelloCodeBlockTitle = props => {
 
 ## Notation 行高亮
 
-你可以使用 [Shiki transformers](#shiki-transformers) 中的 `transformerNotationHighlight` 配合 `// [!code highlight]` 注释来高亮代码行。
-
-<Tabs>
-<Tab label="代码">
+使用 `// [!code highlight]` 注释即可高亮代码行。此语法默认启用，无需配置 transformer。
 
 ````mdx
 ```ts
@@ -126,28 +146,9 @@ console.log('Highlighted');
 ```
 ````
 
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationHighlight } from '@shikijs/transformers';
-
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationHighlight()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
-
 它将被渲染为：
 
-```ts title="highlight.ts"
+```ts filename="highlight.ts"
 console.log('Highlighted'); // [!code highlight]
 console.log('Not highlighted');
 // [!code highlight:2]
@@ -223,9 +224,9 @@ function hello() {
 }
 ```
 
-你也可以通过在配置文件中设置 [`showLineNumbers`](/api/config/config-build#markdownshowlinenumbers) 选项来全局启用行号：
+你也可以通过在配置文件中设置 [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) 选项来全局启用行号：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -262,9 +263,9 @@ const longLine = '这是一行很长的代码，当存在 wrapCode meta 属性�
 const longLine = '这是一行很长的代码，当存在 wrapCode meta 属性时会自动换行显示';
 ```
 
-你也可以通过在配置文件中设置 [`defaultWrapCode`](/api/config/config-build#markdowndefaultwrapcode) 选项来全局启用代码换行：
+你也可以通过在配置文件中设置 [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) 选项来全局启用代码换行：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -288,7 +289,7 @@ const longLine = '此代码块不会换行，即使全局启用了 defaultWrapCo
 
 - **`fold`**：可折叠代码块，底部显示展开按钮。高度默认 300px。
 - **`height=X`**：固定高度，显示垂直滚动条。如果同时使用 `fold`，则以指定高度折叠而非滚动。
-- **无 meta**：默认完全展开。可通过 [`markdown.defaultCodeOverflow`](/api/config/config-build#markdowndefaultcodeoverflow) 全局配置默认行为。
+- **无 meta**：默认完全展开。可通过 [`markdown.defaultCodeOverflow`](/api/config/config-markdown#markdowndefaultcodeoverflow) 全局配置默认行为。
 
 ### 折叠
 
@@ -302,7 +303,7 @@ const longLine = '此代码块不会换行，即使全局启用了 defaultWrapCo
 
 它将被渲染为：
 
-```jsx title="fold-demo.tsx" fold height="350"
+```jsx filename="fold-demo.tsx" fold height="350"
 import { useState } from 'react';
 
 export default () => {
@@ -352,7 +353,7 @@ export default () => {
 
 它将被渲染为：
 
-```tsx title="scroll-demo.tsx" height="200"
+```tsx filename="scroll-demo.tsx" height="200"
 const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
 
 export default function ScrollDemo() {
@@ -406,16 +407,31 @@ function test() {
 
 ## Shiki transformers
 
-Rspress 在 V2 中，使用 [Shiki](https://shiki.style) 进行编译时的代码高亮，提供了灵活扩展的代码块能力。
+Rspress 使用 [Shiki](https://shiki.style) 进行编译时的代码高亮，提供了灵活扩展的代码块能力。
 
-通过配置 [`markdown.shiki.transformers`](../../api/config/config-build.mdx#markdownshiki) 添加自定义 [shiki transformers](https://shiki.style/guide/transformers.html) 来实现更加丰富的代码块效果。
+Rspress 内置了来自 [@shikijs/transformers](https://shiki.style/packages/transformers) 的一些 transformers，也可以通过 [`markdown.shiki.transformers`](../../api/config/config-markdown.mdx#markdownshikitransformers) 配置添加自定义 transformers。
 
-除了上文中的 [transformerNotationHighlight](#notation-行高亮)，Rspress 默认支持 [@shikijs/transformers](https://shiki.style/packages/transformers) 中的以下 transformers。
+### transformerNotationWordHighlight
+
+使用 `// [!code word:text]` 高亮匹配的单词：
+
+````mdx
+```ts
+// [\!code word:message]
+const message = 'Hello';
+console.log(message);
+```
+````
+
+渲染效果如下：
+
+```ts
+// [!code word:message]
+const message = 'Hello';
+console.log(message);
+```
 
 ### transformerNotationDiff
-
-<Tabs>
-<Tab label="语法">
 
 ````mdx
 ```ts
@@ -424,24 +440,6 @@ console.log('added'); // [\!code ++]
 console.log('unchanged');
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationDiff } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationDiff()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 它将被渲染为：
 
@@ -453,34 +451,14 @@ console.log('unchanged');
 
 ### transformerNotationErrorLevel
 
-<Tabs>
-<Tab label="语法">
-
 ````mdx
 ```ts
 console.log('No errors or warnings');
 console.error('Error'); // [\!code error]
 console.warn('Warning'); // [\!code warning]
+console.info('Info'); // [\!code info]
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationErrorLevel } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationErrorLevel()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 它将被渲染为：
 
@@ -488,12 +466,10 @@ export default defineConfig({
 console.log('No errors or warnings');
 console.error('Error'); // [!code error]
 console.warn('Warning'); // [!code warning]
+console.info('Info'); // [!code info]
 ```
 
 ### transformerNotationFocus
-
-<Tabs>
-<Tab label="语法">
 
 ````mdx
 ```ts
@@ -502,24 +478,6 @@ console.log('Focused'); // [\!code focus]
 console.log('Not focused');
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationFocus } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationFocus()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 它将被渲染为：
 
@@ -546,9 +504,8 @@ const str: string = 1;
 
 以下是一个示例：
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import { transformerNotationHighlight } from '@shikijs/transformers';
 
 <CodeBlockRuntime
   lang="ts"
@@ -557,14 +514,10 @@ import { transformerNotationHighlight } from '@shikijs/transformers';
 // [\!code highlight:1]
 console.log('Highlighted');
 console.log('Not highlighted');`}
-  shikiOptions={{
-    transformers: [transformerNotationHighlight()],
-  }}
 />
 ```
 
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import { transformerNotationHighlight } from '@shikijs/transformers';
 
 <CodeBlockRuntime
   lang="ts"
@@ -573,9 +526,6 @@ import { transformerNotationHighlight } from '@shikijs/transformers';
 // [!code highlight:1]
 console.log('Highlighted');
 console.log('Not highlighted');`}
-  shikiOptions={{
-    transformers: [transformerNotationHighlight()],
-  }}
 />
 
 :::warning

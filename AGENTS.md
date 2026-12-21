@@ -63,6 +63,7 @@ Examples:
 
 ## Documentation standards
 
+- When documenting individual options, list the type and default before the description: `- **Type**: …` then `- **Default**: …` in English, and `- **类型**：…` then `- **默认值**：…` in Chinese. Use a TypeScript code block for multiline types or values. Mark required options as required instead of assigning a default.
 - Heading case: Run `pnpm format` to format Markdown/MDX heading case before committing documentation changes.
 
 ## Security & configuration tips

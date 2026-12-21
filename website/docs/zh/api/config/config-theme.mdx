@@ -8,7 +8,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 主题配置位于 `doc` 配置中的 `themeConfig` 下。例如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -21,7 +21,7 @@ export default defineConfig({
 ## nav
 
 - **类型**：`Array`
-- **默认值**： `[]`
+- **默认值**：`[]`
 
 网站的导航栏。 `nav` 配置是 `NavItem` 的数组，具有以下类型：
 
@@ -48,7 +48,7 @@ interface NavItem {
 
 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -85,7 +85,7 @@ interface NavGroup {
 
 例如下面的配置:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -115,7 +115,8 @@ export default defineConfig({
 
 ## sidebar
 
-- **类型**：`Object`
+- **类型**：`Sidebar`
+- **默认值**：`undefined`（未配置导航栏和侧边栏时自动生成）
 
 网站的侧边栏。配置为一个对象，类型如下：
 
@@ -152,7 +153,7 @@ type SidebarItem = {
 
 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -197,7 +198,7 @@ export default defineConfig({
 ## footer
 
 - **类型**：`Object`
-- **默认值**： `{}`
+- **默认值**：`{}`
 
 主页的页脚。
 
@@ -213,7 +214,7 @@ export interface Footer {
 
 比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -229,11 +230,11 @@ export default defineConfig({
 ## lastUpdated
 
 - **类型**：`boolean | { author?: boolean | ((info: { name: string; email: string; filePath: string }) => string) }`
-- **默认值**： `false`
+- **默认值**：`false`
 
 是否展示每个文档页面的最后更新时间。Rspress 会从文件最新一次 Git 提交中读取该时间。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -247,7 +248,7 @@ export default defineConfig({
 
 设置 `author` 可以同时展示最后一次提交的作者，也可以传入函数来自定义展示的作者文本。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -262,12 +263,12 @@ export default defineConfig({
 ## socialLinks
 
 - **类型**：`Array`
-- **默认值**： `[]`
+- **默认值**：`[]`
 
 你可以通过如下的配置添加相关链接，比如 `github` 链接、`x` 链接等。
 相关链接支持五种模式：`link` `text` `img` `dom` `github-stars`，相关例子如下：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -359,7 +360,7 @@ export default defineConfig({
 ## locales
 
 - **类型**：`Array<LocaleConfig>`
-- **默认值**： `undefined`
+- **默认值**：`undefined`
 
 国际化配置。此配置为一个数组，数组中的每一项都是一个 `LocaleConfig` 对象，它具有以下类型：
 
@@ -384,7 +385,7 @@ export interface LocaleConfig {
 ## darkMode
 
 - **类型**：`boolean | 'dark' | 'light' | 'auto' | 'force-light' | 'force-dark' | 'force-auto'`
-- **默认值**： `true`
+- **默认值**：`true`
 
 暗黑模式启用时，Rspress 会在 `<html>` 元素上添加 `dark` class。你可以使用 `html.dark` 选择器来自定义暗黑模式样式：
 
@@ -407,7 +408,7 @@ html.dark .custom-content {
 
 比如，始终使用暗黑模式，并隐藏切换按钮：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -430,13 +431,13 @@ interface EditLink {
 }
 ```
 
-- **默认值**： `undefined`
+- **默认值**：`undefined`
 
 用于配置编辑链接，以在 GitHub 或 GitLab 等 Git 管理服务上编辑页面。该链接会同时显示在文档底部和右侧大纲面板中。
 
 比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -452,13 +453,13 @@ export default defineConfig({
 ## enableContentAnimation
 
 - **类型**：`boolean`
-- **默认值**： `false`
+- **默认值**：`false`
 
 在页面切换的时候是否显示转场动画，使用 [View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API) 实现。例如：
 
 > 转场动画暂时不能配置。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -471,13 +472,13 @@ export default defineConfig({
 ## enableAppearanceAnimation
 
 - **类型**：`boolean`
-- **默认值**： `false`
+- **默认值**：`false`
 
 在浅色和深色主题之间切换时是否有动画效果，使用 [View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API) 实现。例如：
 
 > 切换动画暂时不能配置。
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -490,11 +491,11 @@ export default defineConfig({
 ## search
 
 - **类型**：`boolean`
-- **默认值**： `true`
+- **默认值**：`true`
 
 是否显示搜索框。比如：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -507,11 +508,11 @@ export default defineConfig({
 ## enableScrollToTop
 
 - **类型**：`boolean`
-- **默认值**： `true`
+- **默认值**：`true`
 
 启用文档上的滚动到顶部按钮. 比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -524,9 +525,9 @@ export default defineConfig({
 ## ~~localeRedirect~~
 
 - **类型**：`'auto' | 'never' | 'only-default-lang'`
-- **默认值**： `'auto'`
+- **默认值**：`'auto'`
 
-控制如何根据 `window.navigator.language` 将首次访问的用户重定向到最匹配的已配置语言。
+控制 Rspress 何时将访客重定向到其他语言。
 
 :::warning 配置已迁移
 
@@ -534,7 +535,7 @@ export default defineConfig({
 
 :::
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -547,11 +548,11 @@ export default defineConfig({
 ## fallbackHeadingTitle
 
 - **类型**：`boolean`
-- **默认值**： `true`
+- **默认值**：`true`
 
 是否在文档不书写 H1 时将 [`frontmatter.title`](./config-frontmatter#title) 作为后备内容。比如:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -578,7 +579,8 @@ type LlmsUI =
   | boolean
   | {
       injectLlmsHint?: boolean;
-      viewOptions?: false | Array<'markdownLink' | 'chatgpt' | 'claude'>;
+      viewOptions?:
+        false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>;
       placement?: 'title' | 'outline';
     };
 ```
@@ -595,7 +597,7 @@ ssg-md 仅在构建过程中生效，因此在 `dev` 模式下复制 Markdown �
 
 示例：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -603,7 +605,7 @@ export default defineConfig({
   themeConfig: {
     llmsUI: {
       injectLlmsHint: true,
-      viewOptions: ['markdownLink', 'chatgpt', 'claude'],
+      viewOptions: ['markdownLink', 'viewMarkdown', 'chatgpt', 'claude'],
       placement: 'outline',
     },
   },
@@ -639,7 +641,7 @@ export default defineConfig({
 
 将 `injectLlmsHint` 设置为 `false`，可以禁用这一行为：
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -654,12 +656,13 @@ export default defineConfig({
 
 ### viewOptions
 
-- **类型**：`false | Array<'markdownLink' | 'chatgpt' | 'claude'>`
-- **默认值**：`['markdownLink', 'chatgpt', 'claude']`
+- **类型**：`false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>`
+- **默认值**：`['markdownLink', 'viewMarkdown', 'chatgpt', 'claude']`
 
 LlmsViewOptions 下拉菜单的选项。内置选项包括：
 
-- `'markdownLink'`: 复制 markdown 文件链接
+- `'markdownLink'`: 复制 Markdown 文件链接
+- `'viewMarkdown'`: 在新标签页中查看当前页面的 Markdown 文件
 - `'chatgpt'`: 在 ChatGPT 中打开
 - `'claude'`: 在 Claude 中打开
 
@@ -672,10 +675,10 @@ LlmsViewOptions 下拉菜单的选项。内置选项包括：
 
 控制 LLMS UI 组件的显示位置。
 
-- `'title'`：在 H1 标题下方以按钮形式显示（默认行为）
+- `'title'`：在 [DocHeader](/ui/layout-components/doc-header) 中 H1 标题下方以按钮形式显示（默认行为）
 - `'outline'`：在右侧大纲面板中以独立行形式显示
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

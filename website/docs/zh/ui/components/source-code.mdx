@@ -9,7 +9,7 @@ overviewHeaders: []
 
 ## 用法
 
-```mdx title="index.mdx" preview
+```mdx filename="index.mdx" preview
 import { SourceCode } from '@rspress/core/theme';
 
 <SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/core/src/theme/components/SourceCode/index.tsx" />
@@ -34,4 +34,16 @@ interface SourceCodeProps {
 }
 ```
 
-通过 `platform` 切换 GitHub/GitLab 图标，默认为 `'github'`。
+### href
+
+- **类型**：`string`
+- **必填**
+
+源码链接。
+
+### platform
+
+- **类型**：`'github' | 'gitlab'`
+- **默认值**：`'github'`
+
+切换 GitHub 和 GitLab 图标。

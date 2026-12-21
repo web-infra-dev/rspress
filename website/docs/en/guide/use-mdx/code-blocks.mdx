@@ -1,8 +1,9 @@
 ---
-description: Use Shiki for syntax highlighting with support for line highlighting, code titles, line numbers, word highlighting, diff display, and code folding.
+description: Use Shiki for syntax highlighting with support for filenames and file icons, code titles, line numbers, diffs, and code folding.
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
 
 # Code blocks
 
@@ -31,7 +32,7 @@ console.log('Hello World');
 You can use the `title="..."` attribute to add a title to a code block.
 
 ````mdx
-```jsx title="src/components/HelloCodeBlockTitle.tsx"
+```jsx title="React Component Example"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
@@ -40,11 +41,33 @@ const HelloCodeBlockTitle = props => {
 
 It renders as:
 
-```jsx title="src/components/HelloCodeBlockTitle.tsx"
+```jsx title="React Component Example"
 const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
 ```
+
+## Filename
+
+<VersionBadge version="2.2.0" />
+
+Use `filename` to show a file name or path above a code block.
+
+````mdx
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+````
+
+It renders as:
+
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+
+Unlike `title`, `filename` also adds a file icon. Rspress matches the file name or extension first, then falls back to the code block language. To load code from a file, use [`file`](#file-code-block).
+
+See [Customizing icons](/ui/icons/) to replace built-in file icons.
 
 ## File code block \{#file-code-block}
 
@@ -111,10 +134,7 @@ When using external file code blocks, it's common to use them together with [rou
 
 ## Notation line highlight
 
-You can use [Shiki transformers](#shiki-transformers) with the `transformerNotationHighlight` and `// [!code highlight]` comments to highlight code lines.
-
-<Tabs>
-<Tab label="Code">
+Use `// [!code highlight]` comments to highlight code lines. This syntax is enabled by default; no transformer configuration is required.
 
 ````mdx
 ```ts
@@ -126,28 +146,9 @@ console.log('Highlighted');
 ```
 ````
 
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationHighlight } from '@shikijs/transformers';
-
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationHighlight()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
-
 It renders as:
 
-```ts title="highlight.ts"
+```ts filename="highlight.ts"
 console.log('Highlighted'); // [!code highlight]
 console.log('Not highlighted');
 // [!code highlight:2]
@@ -223,9 +224,9 @@ function hello() {
 }
 ```
 
-You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-build#markdownshowlinenumbers) option in the config file:
+You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -262,9 +263,9 @@ It renders as:
 const longLine = 'This is a very long line of code that will wrap when the wrapCode meta attribute is present';
 ```
 
-You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-build#markdowndefaultwrapcode) option in the config file:
+You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -288,7 +289,7 @@ You can control the height behavior of code blocks using the `height` and `fold`
 
 - **`fold`**: Collapsible code block with an expand button. Height defaults to 300px.
 - **`height=X`**: Fixed height with vertical scrollbar. If combined with `fold`, the code block will be collapsible at the specified height instead.
-- **No meta**: Fully expanded by default. You can change this globally via [`markdown.defaultCodeOverflow`](/api/config/config-build#markdowndefaultcodeoverflow).
+- **No meta**: Fully expanded by default. You can change this globally via [`markdown.defaultCodeOverflow`](/api/config/config-markdown#markdowndefaultcodeoverflow).
 
 ### Fold
 
@@ -302,7 +303,7 @@ Use the `fold` attribute to enable expand/collapse functionality. You can also c
 
 It renders as:
 
-```jsx title="fold-demo.tsx" fold height="350"
+```jsx filename="fold-demo.tsx" fold height="350"
 import { useState } from 'react';
 
 export default () => {
@@ -352,7 +353,7 @@ Use the `height` attribute alone (without `fold`) to set a fixed height with a v
 
 It renders as:
 
-```tsx title="scroll-demo.tsx" height="200"
+```tsx filename="scroll-demo.tsx" height="200"
 const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
 
 export default function ScrollDemo() {
@@ -408,14 +409,29 @@ function test() {
 
 Rspress uses [Shiki](https://shiki.style) for compile-time code highlighting, providing flexible code block capabilities.
 
-You can add custom [shiki transformers](https://shiki.style/guide/transformers.html) via [`markdown.shiki.transformers`](../../api/config/config-build.mdx#markdownshiki) for richer code block effects.
+Rspress includes several built-in transformers from [@shikijs/transformers](https://shiki.style/packages/transformers). You can also add custom transformers via [`markdown.shiki.transformers`](../../api/config/config-markdown.mdx#markdownshikitransformers).
 
-In addition to the [transformerNotationHighlight](#notation-line-highlight) mentioned above, Rspress defaults to supporting the following transformers from [@shikijs/transformers](https://shiki.style/packages/transformers).
+### transformerNotationWordHighlight
+
+Use `// [!code word:text]` to highlight matching words:
+
+````mdx
+```ts
+// [\!code word:message]
+const message = 'Hello';
+console.log(message);
+```
+````
+
+It renders as:
+
+```ts
+// [!code word:message]
+const message = 'Hello';
+console.log(message);
+```
 
 ### transformerNotationDiff
-
-<Tabs>
-<Tab label="Syntax">
 
 ````mdx
 ```ts
@@ -424,24 +440,6 @@ console.log('added'); // [\!code ++]
 console.log('unchanged');
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationDiff } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationDiff()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 It renders as:
 
@@ -453,34 +451,14 @@ console.log('unchanged');
 
 ### transformerNotationErrorLevel
 
-<Tabs>
-<Tab label="Syntax">
-
 ````mdx
 ```ts
 console.log('No errors or warnings');
 console.error('Error'); // [\!code error]
 console.warn('Warning'); // [\!code warning]
+console.info('Info'); // [\!code info]
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationErrorLevel } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationErrorLevel()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 It renders as:
 
@@ -488,12 +466,10 @@ It renders as:
 console.log('No errors or warnings');
 console.error('Error'); // [!code error]
 console.warn('Warning'); // [!code warning]
+console.info('Info'); // [!code info]
 ```
 
 ### transformerNotationFocus
-
-<Tabs>
-<Tab label="Syntax">
 
 ````mdx
 ```ts
@@ -502,24 +478,6 @@ console.log('Focused'); // [\!code focus]
 console.log('Not focused');
 ```
 ````
-
-</Tab>
-<Tab label="rspress.config.ts">
-
-```ts
-import { defineConfig } from '@rspress/core';
-import { transformerNotationFocus } from '@shikijs/transformers';
-export default defineConfig({
-  markdown: {
-    shiki: {
-      transformers: [transformerNotationFocus()],
-    },
-  },
-});
-```
-
-</Tab>
-</Tabs>
 
 It renders as:
 
@@ -546,9 +504,8 @@ When you need to render code blocks dynamically at runtime, such as in interacti
 
 Here is an example:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import { transformerNotationHighlight } from '@shikijs/transformers';
 
 <CodeBlockRuntime
   lang="ts"
@@ -557,14 +514,10 @@ import { transformerNotationHighlight } from '@shikijs/transformers';
 // [\!code highlight:1]
 console.log('Highlighted');
 console.log('Not highlighted');`}
-  shikiOptions={{
-    transformers: [transformerNotationHighlight()],
-  }}
 />
 ```
 
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import { transformerNotationHighlight } from '@shikijs/transformers';
 
 <CodeBlockRuntime
   lang="ts"
@@ -573,9 +526,6 @@ import { transformerNotationHighlight } from '@shikijs/transformers';
 // [!code highlight:1]
 console.log('Highlighted');
 console.log('Not highlighted');`}
-  shikiOptions={{
-    transformers: [transformerNotationHighlight()],
-  }}
 />
 
 :::warning

@@ -15,7 +15,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 在[自定义主题](/guide/basic/custom-theme)中，将 `NavList` 传入导航项插槽：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout, NavList } from '@rspress/core/theme-original';
 
 const customItems = [
@@ -39,7 +39,7 @@ export * from '@rspress/core/theme-original';
 
 ### items
 
-- **类型：** `NavItem[]`
+- **类型**：`NavItem[]`
 
 要渲染的导航项。数据结构与 [`themeConfig.nav`](/api/config/config-theme#nav) 相同，支持 `text`、`link` 和嵌套的 `items`。
 

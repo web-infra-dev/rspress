@@ -14,7 +14,7 @@ import { VersionBadge } from '../../../components/VersionBadge';
 
 Use the Layout component through [custom theme](/guide/basic/custom-theme):
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>some content</div>} />;
@@ -33,7 +33,7 @@ Click below to preview slot locations on the page.
 
 <details>
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import {
   Layout as BasicLayout,
   getCustomMDXComponent as basicGetCustomMDXComponent,
@@ -122,7 +122,7 @@ export * from '@rspress/core/theme-original';
 
 Use `beforeLeftNavItems` / `afterLeftNavItems` and `beforeRightNavItems` / `afterRightNavItems` to insert items before or after the left and right navigation lists. `NavList` automatically adapts to desktop and mobile.
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout, NavList } from '@rspress/core/theme-original';
 
 const customItems = [{ text: 'Community', link: '/community' }];

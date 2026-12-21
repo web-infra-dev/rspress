@@ -26,7 +26,7 @@ import ContainerSyntax from '../../fragments/container-syntax.mdx';
 
 你也可以在 MDX 文件中直接使用 Callout 组件：
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 import { Callout } from '@rspress/core/theme';
 
 <Callout type="tip">这是一个 tip callout</Callout>
@@ -54,7 +54,7 @@ npx rspress eject Callout
 
 这会将组件复制到 `theme/components/Callout`。自定义后，在 `theme/index.tsx` 中重新导出：
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 export { Callout } from './components/Callout';
 export * from '@rspress/core/theme-original';
 ```

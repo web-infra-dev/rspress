@@ -8,11 +8,11 @@ The previous section introduced the basic plugin structure. This page explains t
 
 ### globalStyles
 
-- **Type**：`string`
+- **Type**: `string`
 
 Adds a global style file. Pass the absolute path of the style file:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 import path from 'path';
 
@@ -29,7 +29,7 @@ export function pluginForDoc(): RspressPlugin {
 
 For example, if you want to modify the theme color, you can do so by adding a global style:
 
-```css title="global.css"
+```css filename="global.css"
 :root {
   --rp-c-brand: #ffa500;
   --rp-c-brand-dark: #ffa500;
@@ -41,11 +41,11 @@ For example, if you want to modify the theme color, you can do so by adding a gl
 
 ### globalUIComponents
 
-- **Type**：`(string | [string, object])[]`
+- **Type**: `(string | [string, object])[]`
 
 Adds global components. Pass an array where each item is the absolute path of a component:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -62,7 +62,7 @@ export function pluginForDoc(): RspressPlugin {
 
 Each `globalUIComponents` item can be either a component file path string or a tuple. In the tuple form, the first item is the component file path and the second item is the component props. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import type { RspressPlugin } from '@rspress/core';
 
@@ -90,13 +90,13 @@ import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
 
 ### builderConfig
 
-- **Type**：`RsbuildConfig`
+- **Type**: `RsbuildConfig`
 
 Rspress uses [Rsbuild](https://github.com/web-infra-dev/rsbuild) as its build tool. Configure Rsbuild through `builderConfig`. For specific configuration options, see [Rsbuild](https://rsbuild.rs/config/).
 
 > To configure Rspack directly, use `builderConfig.tools.rspack`.
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(slug: string): RspressPlugin {
@@ -123,7 +123,7 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 ### config
 
-- **Type**：`(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
+- **Type**: `(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
 
 The type of `ConfigUtils` is as follows:
 
@@ -136,7 +136,7 @@ interface ConfigUtils {
 
 Modifies or extends the Rspress config itself. For example, use `config` to change the site title:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -156,7 +156,7 @@ export function pluginForDoc(): RspressPlugin {
 
 To add or remove plugins, use `addPlugin` and `removePlugin`:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -180,11 +180,11 @@ export function pluginForDoc(): RspressPlugin {
 
 ### beforeBuild/afterBuild
 
-- **Type**：`(config: DocConfig, isProd: boolean) => void | Promise<void>`
+- **Type**: `(config: DocConfig, isProd: boolean) => void | Promise<void>`
 
 Runs operations before or after the docs are built. The first parameter is the resolved docs config, and the second parameter indicates whether the current build is production:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -208,11 +208,11 @@ When `beforeBuild` runs, all plugins' `config` hooks have already been processed
 
 ### markdown
 
-- **Type**：`{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
+- **Type**: `{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
 
 Extends Markdown/MDX compilation. Use `markdown` to add custom remark/rehype plugins or MDX `globalComponents`:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -237,7 +237,7 @@ export function pluginForDoc(): RspressPlugin {
 
 - **Type**: `(pageData: PageData) => void | Promise<void>`
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -309,7 +309,7 @@ export function docPluginDemo(): RspressPlugin {
 
 ### routeGenerated
 
-- **Type**：`(routeMeta: RouteMeta[]) => void | Promise<void>`
+- **Type**: `(routeMeta: RouteMeta[]) => void | Promise<void>`
 
 This hook receives all route metadata. Each route metadata item has the following structure:
 
@@ -328,7 +328,7 @@ export interface RouteMeta {
 
 Example:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -349,7 +349,7 @@ export function pluginForDoc(): RspressPlugin {
 
 Adds additional runtime modules. For example, use `addRuntimeModules` to expose compile-time information to docs:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
@@ -407,7 +407,7 @@ The first-level `textKey` is the text key, the second-level `locale` is the lang
 
 Usage example:
 
-```tsx title="plugin.ts"
+```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {

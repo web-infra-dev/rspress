@@ -20,7 +20,7 @@ Edit `rspress.config.ts` to configure:
 - [`locales`](/api/config/config-basic#locales): The supported languages and site-level information for each language, such as `title` and `description`.
 - [`lang`](/api/config/config-basic#lang): The default site language. Its value should match a `lang` entry in `locales`.
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -181,7 +181,7 @@ Choose either `i18n.json` or `i18nSource`; you do not need both.
 
 Create `i18n.json` next to `rspress.config.ts`. Each key maps language codes to translated text:
 
-```json title="i18n.json"
+```json filename="i18n.json"
 {
   "welcomeMessage": {
     "en": "Welcome",
@@ -195,7 +195,7 @@ Create `i18n.json` next to `rspress.config.ts`. Each key maps language codes to 
 
 Alternatively, put the same data in the `i18nSource` option in `rspress.config.ts`. This does not require an `i18n.json` file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -237,7 +237,7 @@ Rspress's default theme includes UI translations for several languages. Missing 
 
 The translation sources described above can also override built-in text: use an existing key instead of defining a new one. For example, add `editLinkText` to your chosen source to customize the edit link text:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -252,7 +252,7 @@ export default defineConfig({
 
 If you use `i18n.json`, add the same entry there instead:
 
-```json title="i18n.json"
+```json filename="i18n.json"
 {
   "editLinkText": {
     "en": "Edit this page on GitLab",

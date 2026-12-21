@@ -49,7 +49,7 @@ Rspress V2 consolidates multiple packages into `@rspress/core`. The original `rs
 
 - before:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "dependencies": {
     "rspress": "^1.x",
@@ -60,7 +60,7 @@ Rspress V2 consolidates multiple packages into `@rspress/core`. The original `rs
 
 - after:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "dependencies": {
     "@rspress/core": "^2.0.0"
@@ -70,7 +70,7 @@ Rspress V2 consolidates multiple packages into `@rspress/core`. The original `rs
 
 If you developed an Rspress plugin, change the plugin's peerDependencies from `rspress` to `@rspress/core`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "peerDependencies": {
     "@rspress/core": "^2.0.0"
@@ -124,7 +124,7 @@ Custom themes no longer use default exports. Use named exports instead.
 
 - before:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import Theme from 'rspress/theme';
 
 const Layout = () => <Theme.Layout beforeNavTitle={<div>content</div>} />;
@@ -136,7 +136,7 @@ export * from 'rspress/theme';
 
 - after:
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>content</div>} />;
@@ -155,7 +155,7 @@ export * from '@rspress/core/theme-original';
 
 Using theme components in MDX files within the `docs` directory:
 
-```tsx title="docs/guide/index.mdx"
+```tsx filename="docs/guide/index.mdx"
 import { PackageManagerTabs } from '@rspress/core/theme';
 // Or use alias
 import { PackageManagerTabs } from '@theme';
@@ -163,7 +163,7 @@ import { PackageManagerTabs } from '@theme';
 
 If using the `@theme` alias, add path mapping in `tsconfig.json` for type hints:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -199,7 +199,7 @@ For the list of languages supported by Shiki, see [Shiki Languages](https://shik
 
 Configure language aliases via highlightLanguages:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -211,9 +211,9 @@ export default defineConfig({
 
 - after:
 
-Configure `langAlias` and other Shiki options via [markdown.shiki](/api/config/config-build.md#markdownshiki):
+Configure `langAlias` and other Shiki options via [markdown.shiki](/api/config/config-markdown#markdownshiki):
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -236,7 +236,7 @@ V2 no longer includes the `{1,3-4}` meta line highlighting syntax by default. Ch
 
 To maintain compatibility with V1's meta line highlighting syntax, add the following configuration:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { transformerCompatibleMetaHighlight } from '@rspress/core/shiki-transformers';
 
@@ -279,7 +279,7 @@ SSG is now in strict mode by default. On failure, the build exits immediately in
 
 If your code is incompatible with SSR, set both `ssg: false` and `llms: false` to skip SSG and SSG-MD. Since v2.1.0, `llms` is enabled by default:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -305,7 +305,7 @@ If you encounter dead link errors, try to fix the broken links rather than disab
 
 To disable lazy compilation:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -339,7 +339,7 @@ When `cleanUrls: true`, generated links no longer include the `/index` suffix.
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -349,7 +349,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -367,7 +367,7 @@ Leaving this option in your configuration will cause TypeScript type checking er
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -380,7 +380,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -405,7 +405,7 @@ npm add @rsbuild/plugin-less -D
 
 Then register in configuration:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginSass } from '@rsbuild/plugin-sass';
 
@@ -497,7 +497,7 @@ The following `themeConfig.locales` text configurations have been removed. Pleas
 
 - before:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from 'rspress/config';
 
 export default defineConfig({
@@ -520,7 +520,7 @@ export default defineConfig({
 
 - after:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -550,7 +550,7 @@ export default defineConfig({
 
 <PackageManagerTabs command="add @rsbuild/plugin-less -D" />
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginPreview } from '@rspress/plugin-preview';
 import { pluginLess } from '@rsbuild/plugin-less';

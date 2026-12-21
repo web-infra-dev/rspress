@@ -16,7 +16,7 @@ import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
 
 修改 `rspress.config.ts` 引入插件
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import { pluginRss } from '@rspress/plugin-rss';
 
@@ -153,7 +153,7 @@ export interface PluginRssOptions {
 
 #### `siteUrl`
 
-- **类型**： `string`
+- **类型**：`string`
 - **默认值**：[`siteOrigin`](/zh/api/config/config-basic#siteorigin) + [`base`](/zh/api/config/config-basic#base)，未配置 `siteOrigin` 时使用 `base`
 
 当前文档站点的站点 URL。将在 RSS 文件中使用。
@@ -342,7 +342,7 @@ RSS 文件的输出文件夹，相对于 `doc_build` 的相对位置。
 - **类型**：`"atom" | "rss" | "json"`
 - **默认值**：`atom`
 
-修改 RSS 文件的输出格式，默认为 `atom`。不同类型的说明如下：
+修改 RSS 文件的输出格式：
 
 | 值     | 格式                                                   | 默认后缀名 | MIME Type              |
 | ------ | ------------------------------------------------------ | ---------- | ---------------------- |
@@ -366,13 +366,15 @@ RSS 文件 URL 的前缀。一个 RSS URL 由 `publicPath` 、`dir`、`filename`
 
 #### `sorting`
 
-- **类型**：`sorting?: (left: FeedItem, right: FeedItem) => number;`
+- **类型**：`(left: FeedItem, right: FeedItem) => number`
+- **默认值**：按时间从新到旧排序，除非配置了插件级别的 `output.sorting`
 
-可以对 RSS 文件中的文章进行排序。默认情况下是新的文章在前，旧的文章在后。
+调整订阅源中的文章顺序。
 
 #### `transform`
 
 - **类型**：`(content: string, context: { type: 'atom' | 'rss' | 'json'; feed: Feed; channel: FeedChannel }) => string | PromiseLike<string>`
+- **默认值**：`undefined`（未配置插件级别的 `output.transform` 时不做转换）
 
 在最终的 Feed 内容写入磁盘前对其进行转换。这个钩子同时支持插件级别的 `output` 配置和单个 feed 的 `output` 配置，因此可以用同一套自定义方式处理 Atom、RSS 和 JSON Feed 输出。
 

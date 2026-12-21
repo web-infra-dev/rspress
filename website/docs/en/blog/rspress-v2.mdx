@@ -82,7 +82,7 @@ From low to high levels of customization, there are four [custom theme](/guide/b
 
 - **ESM Re-export Overrides**: If CSS modifications cannot meet your customization needs, you can perform deeper customization through JS. Using [ESM re-exports](/guide/basic/custom-theme#reexport) in `theme/index.tsx`, you can **override** any built-in Rspress component.
 
-```tsx title="theme/index.tsx"
+```tsx filename="theme/index.tsx"
 import { Layout as BasicLayout } from '@rspress/core/theme-original';
 
 const Layout = () => <BasicLayout beforeNavTitle={<div>some content</div>} />;
@@ -350,7 +350,7 @@ The template includes the [rsbuild-plugin-workspace-dev](https://github.com/rsta
 
 Simply run `npm run doc` to start the Rspress development server and preview your Rslib component library:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "rslib build --watch",
@@ -401,7 +401,7 @@ Rspress 2.0 requires Node.js version **20+** and React version **18+**.
 
 Rspress has consolidated `rspress`, `@rspress/runtime`, `@rspress/shared`, and `@rspress/theme-default` into `@rspress/core`. Projects and plugins now only need to install a single `@rspress/core` package.
 
-```diff title="package.json"
+```diff filename="package.json"
 {
   "dependencies": {
 -   "rspress": "1.x"
@@ -411,12 +411,12 @@ Rspress has consolidated `rspress`, `@rspress/runtime`, `@rspress/shared`, and `
 }
 ```
 
-```diff title="rspress.config.ts"
+```diff filename="rspress.config.ts"
 - import { defineConfig } from 'rspress/config';
 + import { defineConfig } from '@rspress/core';
 ```
 
-```diff title="docs/index.mdx"
+```diff filename="docs/index.mdx"
 - import { useDark } from 'rspress/runtime'
 - import { PackageManagerTabs } from 'rspress/theme';
 + import { useDark } from '@rspress/core/runtime'

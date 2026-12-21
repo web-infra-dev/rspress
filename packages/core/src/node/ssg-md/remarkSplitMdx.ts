@@ -1,16 +1,18 @@
-import type { Root, RootContent } from 'mdast';
-import type {
-  MdxFlowExpression,
-  MdxJsxFlowElement,
-  MdxJsxTextElement,
-  MdxjsEsm,
-  MdxTextExpression,
+import type { Paragraph, Root, RootContent } from 'mdast';
+import { gfmToMarkdown } from 'mdast-util-gfm';
+import {
+  mdxToMarkdown,
+  type MdxFlowExpression,
+  type MdxJsxFlowElement,
+  type MdxJsxTextElement,
+  type MdxjsEsm,
+  type MdxTextExpression,
 } from 'mdast-util-mdx';
-import remarkGfm from 'remark-gfm';
-import remarkMdx from 'remark-mdx';
-import remarkStringify from 'remark-stringify';
-import { unified } from 'unified';
-import { visit } from 'unist-util-visit';
+import {
+  toMarkdown,
+  type Handle,
+  type Options as StringifyOptions,
+} from 'mdast-util-to-markdown';
 
 /**
  * Filter rule format: [specifiers, source]
@@ -48,395 +50,393 @@ export interface RemarkSplitMdxOptions {
   excludes?: FilterRule[];
 }
 
-/**
- * Custom remark plugin that wraps markdown content in React Fragment
- * Only processes top-level markdown nodes, keeps JSX elements and their children intact
- */
-export function remarkSplitMdx(
-  options: RemarkSplitMdxOptions = {},
-): (tree: Root) => void {
+type JsxNode = MdxJsxFlowElement | MdxJsxTextElement;
+type MdxNode = JsxNode | MdxFlowExpression | MdxTextExpression;
+
+interface TransformContext {
+  importMap: Map<string, string>;
+  esmNodes: Set<MdxjsEsm>;
+  options: RemarkSplitMdxOptions;
+  sentinelStart: string;
+  sentinelEnd: string;
+}
+
+const inlinePhrasingTypes = new Set<RootContent['type']>([
+  'break',
+  'delete',
+  'emphasis',
+  'footnoteReference',
+  'image',
+  'imageReference',
+  'inlineCode',
+  'link',
+  'linkReference',
+  'mdxJsxTextElement',
+  'mdxTextExpression',
+  'strong',
+  'text',
+]);
+
+const inlineSlotConstructs = new Set([
+  'phrasing',
+  'listItem',
+  'blockquote',
+  'footnoteDefinition',
+]);
+
+// Unicode General Category P (punctuation): never escaped by safe() and never
+// encoded by containerPhrasing's encodeInfo() around emphasis/strong markers.
+const SENTINEL_START_CHAR = '\u2E2A';
+const SENTINEL_END_CHAR = '\u2E2B';
+
+const mdxExtension = mdxToMarkdown();
+const gfmExtension = gfmToMarkdown({ tablePipeAlign: false });
+const mdxJsxHandlers = mdxExtension.extensions?.find(
+  ext => ext.handlers?.mdxJsxFlowElement && ext.handlers?.mdxJsxTextElement,
+)?.handlers;
+
+const baseOptions: StringifyOptions = {
+  bullet: '-',
+  emphasis: '_',
+  fences: true,
+  incrementListMarker: true,
+  extensions: [mdxExtension, gfmExtension],
+};
+
+export function remarkSplitMdx(options: RemarkSplitMdxOptions = {}) {
   return (tree: Root) => {
-    const newChildren: RootContent[] = [];
-    const { importMap, esmNodes } = collectEsmMetadata(tree);
+    const { importMap, esmNodes, sentinelStart, sentinelEnd } =
+      prepareTree(tree);
+    const context: TransformContext = {
+      importMap,
+      esmNodes,
+      options,
+      sentinelStart,
+      sentinelEnd,
+    };
 
-    // Keep ESM declarations available to the MDX compiler. They are omitted
-    // only when content is stringified to Markdown.
-    newChildren.push(...esmNodes);
-
-    for (const node of tree.children) {
-      if (node.type === 'mdxjsEsm') {
-        continue;
-      }
-
-      // Preserve MDX expressions as-is (e.g., {window.foo})
-      if (
-        node.type === 'mdxFlowExpression' ||
-        node.type === 'mdxTextExpression'
-      ) {
-        newChildren.push(node);
-        continue;
-      }
-
-      // Process JSX elements
-      if (
-        node.type === 'mdxJsxFlowElement' ||
-        node.type === 'mdxJsxTextElement'
-      ) {
-        newChildren.push(processJsxElement(node, importMap, options));
-        continue;
-      }
-
-      // For any other markdown node (heading, paragraph, blockquote, list, code, etc.)
-      // Check if it has JSX children that need to be extracted
-      const hasJsxChildren = (node as any).children?.some(
-        (child: any) =>
-          child.type === 'mdxJsxFlowElement' ||
-          child.type === 'mdxJsxTextElement' ||
-          child.type === 'mdxFlowExpression' ||
-          child.type === 'mdxTextExpression',
-      );
-
-      if (hasJsxChildren) {
-        // Process mixed content nodes (e.g., heading with JSX)
-        const processedChildren = processMixedContent(
-          node,
-          (node as any).children || [],
-          importMap,
-          options,
-        );
-
-        newChildren.push({
-          type: 'mdxJsxFlowElement',
-          name: null, // Fragment
-          attributes: [],
-          // @ts-expect-error mdxJsxFlowElement children type
-          children: processedChildren,
-        });
-      } else {
-        // Pure markdown node - serialize to text
-        newChildren.push(buildMdxFlowExpressionFragment(node));
-      }
-    }
-
-    tree.children = newChildren as any;
+    const children = serializeContainer(tree.children, 'flow', context, {
+      isRoot: true,
+    });
+    tree.children = [
+      ...esmNodes,
+      {
+        type: 'mdxJsxFlowElement',
+        name: null,
+        attributes: [],
+        children: children as MdxJsxFlowElement['children'],
+      },
+    ];
   };
 }
 
-/**
- * Process a single JSX element - recursively handle children and decide whether to keep or convert
- */
-function processJsxElement(
-  node: MdxJsxFlowElement | MdxJsxTextElement,
-  importMap: Map<string, string>,
-  options: RemarkSplitMdxOptions,
-):
-  | MdxJsxFlowElement
-  | MdxJsxTextElement
-  | MdxFlowExpression
-  | MdxJsxFlowElement {
-  // Recursively process children first
-  const processedNode = processJsxChildren(node, importMap, options);
-
-  // Determine if this element should be kept
-  const componentName = getComponentName((node as any).name);
-  const isMdxFragment =
-    componentName && importMap.get(componentName)?.endsWith('.mdx');
-
-  // MDX fragments are always kept, otherwise check filtering rules
-  if (
-    isMdxFragment ||
-    shouldKeepJsxElement((node as any).name, importMap, options)
-  ) {
-    return processedNode;
-  }
-
-  // Not kept - convert to text (preserving any JSX children that were kept)
-  return buildMdxFlowExpressionFragment(processedNode);
-}
-
-/**
- * Recursively process children of JSX elements
- */
-function processJsxChildren(
-  node: MdxJsxFlowElement | MdxJsxTextElement,
-  importMap: Map<string, string>,
-  options: RemarkSplitMdxOptions,
-): MdxJsxFlowElement | MdxJsxTextElement {
-  if (!node.children || node.children.length === 0) {
-    return node;
-  }
-
-  const processedChildren: RootContent[] = [];
-  let textBuffer: RootContent[] = [];
-
-  const flushTextBuffer = () => {
-    if (textBuffer.length === 0) return;
-
-    // Serialize all accumulated non-JSX content to markdown string
-    const combined = textBuffer
-      .map(child => serializeNodeToMarkdown(child))
-      .join('');
-
-    if (combined) {
-      processedChildren.push(createTextExpression(combined) as any);
-    }
-    textBuffer = [];
-  };
-
-  for (const child of node.children) {
-    if (
-      child.type === 'mdxJsxFlowElement' ||
-      child.type === 'mdxJsxTextElement'
-    ) {
-      // Flush any accumulated text before the JSX element
-      flushTextBuffer();
-      processedChildren.push(processJsxElement(child, importMap, options));
-    } else if (
-      child.type === 'mdxFlowExpression' ||
-      child.type === 'mdxTextExpression'
-    ) {
-      // Preserve MDX expressions as-is
-      flushTextBuffer();
-      processedChildren.push(child as any);
-    } else {
-      // Accumulate non-JSX content to be serialized as string
-      textBuffer.push(child);
-    }
-  }
-
-  // Flush any remaining text
-  flushTextBuffer();
-
-  return { ...node, children: processedChildren as any };
-}
-
-/**
- * Get component name from MDX JSX name field
- * Handles both simple strings and member expressions (e.g., PlatformTabs.Tab)
- */
-function getComponentName(name: string | null | any): string | null {
-  if (!name) {
-    return null;
-  }
-
-  if (typeof name === 'string') {
-    // Handle member expression in string form (e.g., "PlatformTabs.Tab")
-    // Extract the root component name before the first dot
-    const dotIndex = name.indexOf('.');
-    if (dotIndex > 0) {
-      return name.substring(0, dotIndex);
-    }
-    return name;
-  }
-
-  // Handle member expression as object (in case MDX AST uses object format)
-  if (typeof name === 'object') {
-    if (
-      name.type === 'mdxJsxMemberExpression' ||
-      name.type === 'mdxJsxNamespacedName'
-    ) {
-      // Get the root object name (e.g., 'PlatformTabs' from 'PlatformTabs.Tab')
-      return getComponentName(name.object);
-    }
-  }
-
-  return null;
-}
-
-/**
- * Process mixed content that contains both markdown and JSX elements
- * Returns an array of children suitable for a Fragment
- */
-function processMixedContent(
-  parentNode: RootContent,
+function serializeContainer(
   children: RootContent[],
-  importMap: Map<string, string>,
-  options: RemarkSplitMdxOptions,
-): (
-  MdxJsxFlowElement | MdxJsxTextElement | MdxFlowExpression | MdxTextExpression
-)[] {
-  const result: (
-    | MdxJsxFlowElement
-    | MdxJsxTextElement
-    | MdxFlowExpression
-    | MdxTextExpression
-  )[] = [];
-  let textBuffer: string[] = [];
-
-  // Get markdown prefix for certain node types (e.g., heading)
-  const prefix =
-    parentNode.type === 'heading'
-      ? `${'#'.repeat(parentNode.depth || 1)} `
-      : '';
-  let prefixAdded = false;
-
-  const flushTextBuffer = () => {
-    if (textBuffer.length > 0) {
-      let combined = textBuffer.join('');
-      if (!prefixAdded && prefix) {
-        combined = prefix + combined;
-        prefixAdded = true;
-      }
-      if (combined) {
-        result.push(createTextExpression(combined));
-      }
-      textBuffer = [];
-    } else if (!prefixAdded && prefix) {
-      result.push(createTextExpression(prefix.trimEnd()));
-      prefixAdded = true;
-    }
-  };
-
-  for (const child of children) {
-    if (
-      child.type === 'mdxJsxFlowElement' ||
-      child.type === 'mdxJsxTextElement'
-    ) {
-      flushTextBuffer();
-      result.push(processJsxElement(child, importMap, options));
-    } else if (
-      child.type === 'mdxFlowExpression' ||
-      child.type === 'mdxTextExpression'
-    ) {
-      flushTextBuffer();
-      result.push(child as MdxFlowExpression | MdxTextExpression);
-    } else if (child.type === 'text') {
-      textBuffer.push(child.value || '');
-    } else {
-      const serialized = serializeNodeToMarkdown(child);
-      if (serialized) {
-        textBuffer.push(serialized);
-      }
-    }
+  mode: 'flow' | 'phrasing' | 'literal',
+  context: TransformContext,
+  options: { isRoot?: boolean; atLineStart?: boolean } = {},
+): RootContent[] {
+  if (mode === 'literal') {
+    return serializeLiteral(children, context);
   }
 
-  flushTextBuffer();
+  const normalized =
+    mode === 'flow' ? normalizeFlowChildren(children) : children;
+  const slots: { node: MdxNode; isInline: boolean }[] = [];
+  const { sentinelStart, sentinelEnd } = context;
+
+  const registerMdx = (
+    node: MdxNode,
+    parent: any,
+    state: any,
+    info: any,
+  ): string => {
+    if (isEmptyMdxExpression(node)) {
+      return '';
+    }
+    if (
+      isJsxNode(node) &&
+      !shouldKeepJsxElement(node.name, context.importMap, context.options)
+    ) {
+      if (node.type === 'mdxJsxFlowElement' && hasInlineChildren(node)) {
+        const inlineJsx: MdxJsxTextElement = {
+          ...node,
+          type: 'mdxJsxTextElement',
+          children: node.children as MdxJsxTextElement['children'],
+        };
+        return mdxJsxHandlers!.mdxJsxTextElement!(
+          inlineJsx,
+          parent,
+          state,
+          info,
+        );
+      }
+      return mdxJsxHandlers![node.type]!(node, parent, state, info);
+    }
+
+    let processed: MdxNode = node;
+    if (isJsxNode(node) && node.children.length > 0) {
+      const childMode =
+        node.name === 'code' || node.name === 'pre'
+          ? 'literal'
+          : hasInlineChildren(node)
+            ? 'phrasing'
+            : 'flow';
+      processed = {
+        ...node,
+        children: serializeContainer(
+          node.children as RootContent[],
+          childMode,
+          context,
+          {
+            atLineStart:
+              node.type === 'mdxJsxFlowElement' &&
+              !state.stack.includes('phrasing'),
+          },
+        ),
+      } as JsxNode;
+    }
+
+    const isInline =
+      state.stack.some((construct: string) =>
+        inlineSlotConstructs.has(construct),
+      ) ||
+      node.type === 'mdxJsxTextElement' ||
+      node.type === 'mdxTextExpression';
+    const id = slots.length;
+    slots.push({
+      node: isInline ? inlineNode(processed) : processed,
+      isInline,
+    });
+    return `${sentinelStart}${id}${sentinelEnd}`;
+  };
+
+  const mdxHandler: Handle = Object.assign(
+    (node: any, parent: any, state: any, info: any) =>
+      registerMdx(node, parent, state, info),
+    { peek: () => sentinelStart },
+  );
+
+  let serialized = '';
+  toMarkdown(
+    { type: 'root', children: normalized },
+    {
+      ...baseOptions,
+      handlers: {
+        mdxjsEsm: () => '',
+        mdxJsxFlowElement: mdxHandler,
+        mdxJsxTextElement: mdxHandler,
+        mdxFlowExpression: mdxHandler,
+        mdxTextExpression: mdxHandler,
+        root(node, _, state, info) {
+          if (mode === 'phrasing') {
+            const first = node.children[0];
+            const startsWithWhitespace =
+              first?.type === 'text' &&
+              (first.value.startsWith(' ') ||
+                first.value.startsWith('\t') ||
+                first.value.startsWith('\n') ||
+                first.value.startsWith('\r'));
+            const exit = state.enter('phrasing');
+            serialized = state.containerPhrasing(node as any, {
+              ...info,
+              before: options.atLineStart && !startsWithWhitespace ? '\n' : '>',
+              after: '<',
+            });
+            exit();
+          } else {
+            serialized = state.containerFlow(node, info);
+          }
+          return serialized;
+        },
+      },
+    },
+  );
+
+  const endsWithFlowSlot =
+    slots.length > 0 &&
+    !slots[slots.length - 1].isInline &&
+    serialized.endsWith(`${sentinelStart}${slots.length - 1}${sentinelEnd}`);
+  if (
+    options.isRoot &&
+    serialized &&
+    !serialized.endsWith('\n') &&
+    !endsWithFlowSlot
+  ) {
+    serialized += '\n';
+  }
+
+  return splitSlots(serialized, slots, sentinelStart, sentinelEnd);
+}
+
+function serializeLiteral(
+  children: RootContent[],
+  context: TransformContext,
+): RootContent[] {
+  const output: RootContent[] = [];
+  let text = '';
+  const flush = () => {
+    if (text) {
+      output.push(createTextExpression(text));
+      text = '';
+    }
+  };
+  const visit = (nodes: RootContent[]) => {
+    for (const node of nodes) {
+      if (node.type === 'mdxjsEsm' || isEmptyMdxExpression(node)) continue;
+      if (node.type === 'text') {
+        text += node.value;
+      } else if (node.type === 'paragraph') {
+        visit(node.children);
+      } else if (isMdxNode(node)) {
+        flush();
+        const processed =
+          isJsxNode(node) && node.children.length > 0
+            ? ({
+                ...node,
+                children: serializeLiteral(
+                  node.children as RootContent[],
+                  context,
+                ),
+              } as JsxNode)
+            : node;
+        output.push(inlineNode(processed));
+      } else {
+        const md = toMarkdown({ type: 'root', children: [node] }, baseOptions);
+        text += md.endsWith('\n') ? md.slice(0, -1) : md;
+      }
+    }
+  };
+  visit(children);
+  flush();
+  return output;
+}
+
+// Normalize MDX-specific AST shapes so mdast-util-to-markdown sees valid flow/task structures:
+// 1. Bare phrasing runs inside a flow container -> wrapped in a paragraph.
+// 2. Task list items whose first child was unwrapped from a paragraph by MDX -> re-wrapped in a paragraph.
+function normalizeFlowChildren(children: RootContent[]): RootContent[] {
+  const result: RootContent[] = [];
+  let phrasingRun: RootContent[] = [];
+
+  const flushPhrasing = () => {
+    if (!phrasingRun.length) return;
+    result.push({
+      type: 'paragraph',
+      children: phrasingRun as Paragraph['children'],
+    });
+    phrasingRun = [];
+  };
+
+  for (const node of children) {
+    if (node.type === 'mdxjsEsm' || isEmptyMdxExpression(node)) continue;
+    if (inlinePhrasingTypes.has(node.type)) {
+      phrasingRun.push(node);
+      continue;
+    }
+    flushPhrasing();
+    result.push(normalizeFlowNode(node));
+  }
+  flushPhrasing();
   return result;
 }
 
-/**
- * Convert a markdown node to an MDX Fragment containing a Flow Expression
- * If the node contains JSX children (after processing), returns a Fragment with mixed content
- * @example
- * input
- *
- * ```mdx
- * # Heading
- * Some **bold** text.
- * ```
- *
- * output
- *
- * ```jsx
- * <>{"# Heading\nSome **bold** text."}</>
- * ```
- */
-function buildMdxFlowExpressionFragment(
-  node: RootContent,
-): MdxFlowExpression | MdxJsxFlowElement {
-  // Check if node has children that are JSX elements (after processing)
-  const children = (node as any).children;
-  const hasJsxChildren = children?.some(
-    (child: any) =>
-      child.type === 'mdxJsxFlowElement' ||
-      child.type === 'mdxJsxTextElement' ||
-      child.type === 'mdxFlowExpression' ||
-      child.type === 'mdxTextExpression',
-  );
-
-  if (
-    hasJsxChildren &&
-    (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement')
-  ) {
-    // Build a Fragment with mixed content
-    return buildMixedContentFragment(node, children);
-  }
-
-  // Simple case: no JSX children, just serialize to string
-  const textContent = serializeNodeToMarkdown(node);
-  // <>{"string"}</>
-  const stringified = JSON.stringify(textContent);
-
-  const fragment: MdxFlowExpression = {
-    type: 'mdxFlowExpression',
-    value: stringified,
-    data: {
-      estree: {
-        type: 'Program',
-        body: [
-          {
-            type: 'ExpressionStatement',
-            expression: {
-              type: 'Literal',
-              value: textContent,
-              raw: stringified,
+function normalizeFlowNode(node: RootContent): RootContent {
+  if (node.type === 'list') {
+    return {
+      ...node,
+      children: node.children.map(item => {
+        let itemChildren = normalizeFlowChildren(
+          item.children as RootContent[],
+        );
+        if (
+          typeof item.checked === 'boolean' &&
+          itemChildren.length > 0 &&
+          itemChildren[0].type !== 'paragraph' &&
+          isMdxNode(itemChildren[0])
+        ) {
+          itemChildren = [
+            {
+              type: 'paragraph',
+              children: [
+                itemChildren[0] as unknown as Paragraph['children'][number],
+              ],
             },
-          },
-        ],
-        sourceType: 'module',
-      },
-    },
-  };
-
-  return fragment;
+            ...itemChildren.slice(1),
+          ];
+        }
+        return {
+          ...item,
+          children: itemChildren as typeof item.children,
+        };
+      }),
+    };
+  }
+  if (node.type === 'blockquote' || node.type === 'footnoteDefinition') {
+    return {
+      ...node,
+      children: normalizeFlowChildren(node.children as RootContent[]) as any,
+    };
+  }
+  return node;
 }
 
-/**
- * Build a Fragment with mixed content (text strings and JSX components)
- * Used when converting a JSX element to markdown but preserving nested JSX components
- */
-function buildMixedContentFragment(
-  node: MdxJsxFlowElement | MdxJsxTextElement,
-  children: RootContent[],
-): MdxJsxFlowElement {
-  const result: (
-    | MdxFlowExpression
-    | MdxTextExpression
-    | MdxJsxFlowElement
-    | MdxJsxTextElement
-  )[] = [];
-
-  // Add opening tag
-  const openingTag = serializeOpeningTag(node);
-  if (openingTag) {
-    result.push(createTextExpression(openingTag));
+function splitSlots(
+  markdown: string,
+  slots: { node: MdxNode; isInline: boolean }[],
+  sentinelStart: string,
+  sentinelEnd: string,
+): RootContent[] {
+  if (!slots.length) {
+    return markdown ? [createTextExpression(markdown)] : [];
   }
+  const output: RootContent[] = [];
+  let cursor = 0;
 
-  // Process children
-  for (const child of children) {
-    const isJsxOrExpression =
-      child.type === 'mdxJsxFlowElement' ||
-      child.type === 'mdxJsxTextElement' ||
-      child.type === 'mdxFlowExpression' ||
-      child.type === 'mdxTextExpression';
-
-    if (isJsxOrExpression) {
-      result.push(child as any);
-    } else {
-      const text = serializeNodeToMarkdown(child);
-      if (text) {
-        result.push(createTextExpression(text));
-      }
+  while (cursor < markdown.length) {
+    const start = markdown.indexOf(sentinelStart, cursor);
+    if (start === -1) {
+      output.push(createTextExpression(markdown.slice(cursor)));
+      break;
     }
+    if (start > cursor) {
+      output.push(createTextExpression(markdown.slice(cursor, start)));
+    }
+    const idStart = start + sentinelStart.length;
+    const end = markdown.indexOf(sentinelEnd, idStart);
+    const id = Number(markdown.slice(idStart, end));
+    output.push(slots[id].node);
+    cursor = end + sentinelEnd.length;
   }
 
-  // Add closing tag
-  const closingTag = serializeClosingTag(node);
-  if (closingTag) {
-    result.push(createTextExpression(closingTag));
-  }
+  return output;
+}
 
+function hasInlineChildren(node: JsxNode): boolean {
+  return (
+    node.type === 'mdxJsxTextElement' ||
+    node.children.every(
+      child => child.type === 'html' || inlinePhrasingTypes.has(child.type),
+    )
+  );
+}
+
+function inlineNode(node: MdxNode): MdxJsxTextElement {
   return {
-    type: 'mdxJsxFlowElement',
-    name: null, // Fragment
+    type: 'mdxJsxTextElement',
+    name: 'span',
     attributes: [],
-    children: result as any,
+    data: { _mdxExplicitJsx: true } as MdxJsxTextElement['data'],
+    children: [node] as MdxJsxTextElement['children'],
   };
 }
 
-/**
- * Create a text expression node
- */
+function getComponentName(name: string | null): string | null {
+  if (!name) return null;
+  const dot = name.indexOf('.');
+  return dot === -1 ? name : name.slice(0, dot);
+}
+
 function createTextExpression(text: string): MdxTextExpression {
   const stringified = JSON.stringify(text);
   return {
@@ -461,136 +461,109 @@ function createTextExpression(text: string): MdxTextExpression {
   };
 }
 
-/**
- * Serialize opening tag of a JSX element
- */
-function serializeOpeningTag(
-  node: MdxJsxFlowElement | MdxJsxTextElement,
-): string {
-  const name = typeof node.name === 'string' ? node.name : '';
-  if (!name) return '';
-
-  const attrs = node.attributes
-    ?.map((attr: any) => {
-      if (attr.type !== 'mdxJsxAttribute') return '';
-
-      const attrName = attr.name;
-      if (attr.value === null || attr.value === undefined) {
-        return attrName;
-      }
-      if (typeof attr.value === 'string') {
-        return `${attrName}="${attr.value}"`;
-      }
-      if (attr.value.type === 'mdxJsxAttributeValueExpression') {
-        return `${attrName}={${attr.value.value || ''}}`;
-      }
-      return '';
-    })
-    .filter(Boolean)
-    .join(' ');
-
-  return `<${name}${attrs ? ` ${attrs}` : ''}>`;
-}
-
-/**
- * Serialize closing tag of a JSX element
- */
-function serializeClosingTag(
-  node: MdxJsxFlowElement | MdxJsxTextElement,
-): string {
-  const name = typeof node.name === 'string' ? node.name : '';
-  if (!name) return '';
-  return `</${name}>`;
-}
-
-// Use unified with remark-stringify to convert the node back to markdown
-const processor = unified()
-  .use(remarkMdx)
-  .use(remarkGfm)
-  .use(remarkStringify, {
-    bullet: '-',
-    emphasis: '_',
-    fences: true,
-    incrementListMarker: true,
-    handlers: {
-      mdxjsEsm: () => '',
-    },
-  });
-
-/**
- * Serialize a markdown node back to its markdown text representation
- * Uses remark-stringify for proper serialization of all node types
- */
-function serializeNodeToMarkdown(node: RootContent): string {
-  // Create a temporary root node containing only this node
-  const tempRoot: Root = {
-    type: 'root',
-    children: [node],
-  };
-
-  const result = processor.stringify(tempRoot);
-
-  return result;
-}
-
-/**
- * Build a map of component names to their import sources
- * Example: { Table: '@lynx', Button: 'react' }
- */
-function collectEsmMetadata(tree: Root): {
-  importMap: Map<string, string>;
-  esmNodes: Set<MdxjsEsm>;
-} {
+function prepareTree(tree: Root): Omit<TransformContext, 'options'> {
   const importMap = new Map<string, string>();
   const esmNodes = new Set<MdxjsEsm>();
+  let maxStartRun = 0;
 
-  visit(tree, 'mdxjsEsm', node => {
-    esmNodes.add(node);
-
-    const estree = node.data?.estree;
-    if (!estree) {
+  const trackSentinel = (value: unknown) => {
+    if (typeof value !== 'string' || !value.includes(SENTINEL_START_CHAR)) {
       return;
     }
+    let run = 0;
+    for (let i = 0; i < value.length; i++) {
+      if (value[i] === SENTINEL_START_CHAR) {
+        run++;
+        if (run > maxStartRun) maxStartRun = run;
+      } else {
+        run = 0;
+      }
+    }
+  };
 
-    for (const statement of estree.body) {
-      if (statement.type !== 'ImportDeclaration') continue;
-
-      const source = statement.source.value;
-      for (const specifier of statement.specifiers) {
-        const localName = specifier.local?.name;
-        if (localName) {
-          importMap.set(localName, source as string);
+  const scan = (node: Root | RootContent) => {
+    if (node.type === 'mdxjsEsm') {
+      esmNodes.add(node);
+      for (const statement of node.data?.estree?.body ?? []) {
+        if (statement.type !== 'ImportDeclaration') continue;
+        for (const specifier of statement.specifiers) {
+          importMap.set(specifier.local.name, String(statement.source.value));
+        }
+      }
+      return;
+    }
+    if ('value' in node) trackSentinel(node.value);
+    if ('url' in node) trackSentinel(node.url);
+    if ('title' in node) trackSentinel(node.title);
+    if ('alt' in node) trackSentinel(node.alt);
+    if ('label' in node) trackSentinel(node.label);
+    if ('lang' in node) trackSentinel(node.lang);
+    if ('meta' in node) trackSentinel(node.meta);
+    if ('attributes' in node && Array.isArray(node.attributes)) {
+      for (const attr of node.attributes) {
+        if (attr.type === 'mdxJsxAttribute') {
+          trackSentinel(
+            typeof attr.value === 'string' ? attr.value : attr.value?.value,
+          );
+        } else if (attr.type === 'mdxJsxExpressionAttribute') {
+          trackSentinel(attr.value);
         }
       }
     }
-  });
+    if ('children' in node) {
+      for (const child of node.children) {
+        scan(child as RootContent);
+      }
+    }
+  };
+  scan(tree);
 
-  return { importMap, esmNodes };
+  return {
+    importMap,
+    esmNodes,
+    sentinelStart: SENTINEL_START_CHAR.repeat(maxStartRun + 1),
+    sentinelEnd: SENTINEL_END_CHAR,
+  };
 }
 
-/**
- * Check if a JSX element should be kept based on its component name and import filters
- */
+function isEmptyMdxExpression(node: Root | RootContent): boolean {
+  return (
+    (node.type === 'mdxFlowExpression' || node.type === 'mdxTextExpression') &&
+    node.data?.estree?.body.length === 0
+  );
+}
+
+function isJsxNode(node: Root | RootContent): node is JsxNode {
+  return node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
+}
+
+function isMdxNode(node: Root | RootContent): node is MdxNode {
+  return (
+    isJsxNode(node) ||
+    node.type === 'mdxFlowExpression' ||
+    node.type === 'mdxTextExpression'
+  );
+}
+
 function shouldKeepJsxElement(
-  nameField: string | null | any,
+  nameField: string | null,
   importMap: Map<string, string>,
   options: RemarkSplitMdxOptions,
 ): boolean {
   const componentName = getComponentName(nameField);
 
-  if (!componentName) {
-    return true; // Keep fragments and elements without names
+  if (!componentName || importMap.get(componentName)?.endsWith('.mdx')) {
+    return true; // Keep fragments, including imported MDX fragments
   }
 
   const { includes, excludes } = options;
   const importSource = importMap.get(componentName);
 
-  // If no filters specified, keep all JSX elements
   if (!includes && !excludes) {
     return true;
   }
 
-  // Check excludes first (takes precedence over includes)
+  // Excludes take precedence.
   if (excludes) {
     for (const [excludeSpecifiers, excludeSource] of excludes) {
       if (
@@ -602,7 +575,6 @@ function shouldKeepJsxElement(
     }
   }
 
-  // Check includes
   if (includes) {
     for (const [includeSpecifiers, includeSource] of includes) {
       if (
@@ -612,7 +584,6 @@ function shouldKeepJsxElement(
         return true;
       }
     }
-    // If includes are specified but nothing matches, exclude
     return false;
   }
 

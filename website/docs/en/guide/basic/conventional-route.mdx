@@ -51,7 +51,7 @@ docs
 
 In conventional routing, `.tsx` files can also act as route components in addition to `.md(x)` files. By default, the component exported from a `.tsx` file is automatically registered as a route. For example:
 
-```tsx title="foo.tsx"
+```tsx filename="foo.tsx"
 export default () => {
   return <div>foo</div>;
 };
@@ -59,7 +59,7 @@ export default () => {
 
 To customize the layout, export `frontmatter` and declare the layout type:
 
-```tsx title="foo.tsx"
+```tsx filename="foo.tsx"
 export const frontmatter = {
   // Declare layout type
   // The custom layout here will not have a sidebar
@@ -73,7 +73,7 @@ For the meaning of each `pageType`, see the [API documentation](/api/config/conf
 
 If you want to customize the routing behavior, you can use the `route` field in the configuration file. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

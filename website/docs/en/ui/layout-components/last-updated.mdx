@@ -23,7 +23,7 @@ This component doesn't accept any props and automatically reads the last updated
 
 Enable `lastUpdated` in `rspress.config.ts`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -39,7 +39,7 @@ When `lastUpdated` is enabled, the component automatically reads and formats the
 
 Configure `lastUpdated.author` to display the last commit author:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default defineConfig({
   themeConfig: {
     lastUpdated: {

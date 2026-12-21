@@ -38,7 +38,7 @@ Deployment output can be divided into two parts: HTML files and static assets. H
 
 Static assets live in the `static` directory in the output directory. This directory contains the JavaScript, CSS, images, and other assets required by the site. If you want to serve these assets from a CDN instead of the same server as the HTML files, configure the static asset prefix so the HTML references the CDN URLs correctly. Use `builderConfig.output.assetPrefix`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -60,7 +60,7 @@ Then Rspress automatically prefixes static asset references in HTML:
 
 When deploying to a subpath, configure `base`. For example, if your site will be deployed to `https://foo.github.io/bar/`, set `base` to `"/bar/"`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -72,7 +72,7 @@ For more details, see the [`base` config reference](/api/config/config-basic#bas
 
 ## Deployment platforms
 
-After completing the configuration above, deploy the output to a hosting platform. Common choices include Zephyr, GitHub Pages, Netlify, Vercel, Kinsta, and Zeabur. The following sections show several examples.
+After completing the configuration above, deploy the output to a hosting platform. Common choices include Zephyr, GitHub Pages, Netlify, Vercel, and Kinsta. The following sections show several examples.
 
 ### Deploy with Zephyr Cloud
 
@@ -198,18 +198,6 @@ You can deploy your Rspress site on [Kinsta](https://kinsta.com/static-site-host
    - Publish directory: `doc_build`
 
 6. Click **Create site**.
-
-### Deploy to Zeabur
-
-[Zeabur](https://zeabur.com) is a platform for deploying services quickly. It can deploy a Rspress site without additional configuration.
-
-#### How to deploy
-
-First, [create a Zeabur account](https://zeabur.com). Then follow the instructions to create a project and install the GitHub app so Zeabur can access your Rspress repository.
-
-Click `Deploy New Service` and import your Rspress repository. Deployment starts automatically, and Zeabur recognizes that the site is built with Rspress.
-
-Deployment usually finishes within a minute. You can also bind a free Zeabur subdomain or your own domain to the site.
 
 ## Troubleshooting
 

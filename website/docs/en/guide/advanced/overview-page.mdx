@@ -10,7 +10,7 @@ The Overview page displays an overview of all articles in a directory, automatic
 
 Configure `overview: true` in the directory's `index.md` to enable it:
 
-```md title="api/index.md"
+```md filename="api/index.md"
 ---
 overview: true
 title: API Overview
@@ -40,7 +40,7 @@ docs
         └── context.mdx
 ```
 
-```mdx title="api/index.md"
+```mdx filename="api/index.md"
 ---
 overview: true
 title: API Overview
@@ -49,7 +49,7 @@ title: API Overview
 This is the API overview page.
 ```
 
-```json title="api/_meta.json"
+```json filename="api/_meta.json"
 [
   { "type": "file", "name": "index", "label": "API Overview" },
   { "type": "dir", "name": "config", "label": "Config" },
@@ -116,11 +116,14 @@ import { Border } from '../../../components/Border';
 
 ### overviewHeaders
 
-Controls the heading levels displayed in the Overview page, defaults to `[2]` (only h2 headings).
+- **Type**: `number[]`
+- **Default**: `[2]` (only H2 headings)
+
+Controls which heading levels appear on the Overview page.
 
 Can be configured in `_meta.json`:
 
-```json title="_meta.json"
+```json filename="_meta.json"
 [
   {
     "type": "file",
@@ -132,7 +135,7 @@ Can be configured in `_meta.json`:
 
 Or in the article's frontmatter:
 
-```md title="component.mdx"
+```md filename="component.mdx"
 ---
 overviewHeaders: [2, 3]
 ---
@@ -160,7 +163,7 @@ If you need to fully customize the Overview page content, there are two approach
 
 Use a [custom theme](/guide/basic/custom-theme) to modify the styles of the [OverviewGroup](/ui/layout-components/overview-group) component, while continuing to use the built-in Overview page functionality:
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 overview: true
 ---
@@ -170,7 +173,7 @@ overview: true
 
 Use the [OverviewGroup](/ui/layout-components/overview-group) component with `pageType: doc-wide` to adjust the page layout and define content yourself:
 
-```mdx title="index.mdx"
+```mdx filename="index.mdx"
 ---
 pageType: doc-wide
 ---

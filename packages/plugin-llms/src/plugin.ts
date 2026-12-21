@@ -152,6 +152,12 @@ const rsbuildPluginLlms = ({
         const pageArray: PageIndexInfo[][] = new Array(navList.length)
           .fill(0)
           .map(() => []);
+        const navMatchers = navList.map(
+          navItem =>
+            new RegExp(
+              (navItem.activeMatch ?? navItem.link).replace(/\.html$/, ''),
+            ),
+        );
 
         versionPages.forEach(pageData => {
           const { routePath, lang } = pageData;
@@ -159,12 +165,7 @@ const rsbuildPluginLlms = ({
           for (let i = 0; i < pageArray.length; i++) {
             const pageArrayItem = pageArray[i];
             const navItem = navList[i];
-            if (
-              lang === navItem.lang &&
-              new RegExp(
-                (navItem.activeMatch ?? navItem.link).replace(/\.html$/, ''),
-              ).test(routePath)
-            ) {
+            if (lang === navItem.lang && navMatchers[i].test(routePath)) {
               pageArrayItem.push(pageData);
               return;
             }
@@ -303,36 +304,70 @@ function flatSidebar(
     .filter(Boolean) as string[];
 }
 
+const DYNAMIC_ROUTE_PATTERN = /\*$|\/:[\w-]+|\/[\w-]+\?(?:\/|$)/;
+
+// Normalize a sidebar link for comparison:
+// - Remove .html suffix (added by normalizeThemeConfig with cleanUrls=false)
+// - Normalize /index suffix → / (RouteService represents index pages as /parent/)
+const normalizeOrderLink = (p: string) =>
+  p.replace(/\.html$/, '').replace(/\/index$/, '/');
+
+const toStaticPatternKey = (p: string) =>
+  p.replace(/\/+$/, '').replace(/^\/*/, '/').toLowerCase();
+
+const toStaticRouteKey = (routePath: string) =>
+  (routePath.length > 1 && routePath.endsWith('/')
+    ? routePath.slice(0, -1)
+    : routePath
+  ).toLowerCase();
+
+function createSidebarOrderLookup(orderList: string[]) {
+  const staticOrderMap = new Map<string, number>();
+  const dynamicOrders: Array<{ index: number; pattern: string }> = [];
+
+  for (let i = 0; i < orderList.length; i++) {
+    const normalized = normalizeOrderLink(orderList[i]);
+    if (DYNAMIC_ROUTE_PATTERN.test(normalized)) {
+      dynamicOrders.push({ index: i, pattern: normalized });
+    } else {
+      const key = toStaticPatternKey(normalized);
+      if (!staticOrderMap.has(key)) {
+        staticOrderMap.set(key, i);
+      }
+    }
+  }
+
+  return (routePath: string): number => {
+    const staticIndex = routePath.startsWith('/')
+      ? (staticOrderMap.get(toStaticRouteKey(routePath)) ??
+        Number.MAX_SAFE_INTEGER)
+      : Number.MAX_SAFE_INTEGER;
+
+    for (const dynamicOrder of dynamicOrders) {
+      if (dynamicOrder.index >= staticIndex) {
+        break;
+      }
+      if (matchPath(dynamicOrder.pattern, routePath)) {
+        return dynamicOrder.index;
+      }
+    }
+
+    return staticIndex;
+  };
+}
+
 function organizeBySidebar(sidebar: Sidebar, pages: PageIndexInfo[]) {
   if (pages.length === 0) {
     return;
   }
-  const pageItem = pages[0];
-  const currSidebar = getSidebarDataGroup(sidebar as any, pageItem.routePath);
-
+  const currSidebar = getSidebarDataGroup(sidebar as any, pages[0].routePath);
   if (currSidebar.length === 0) {
     return;
   }
-  const orderList = flatSidebar(currSidebar);
 
-  // Normalize a path for comparison:
-  // - Remove .html suffix (added by normalizeThemeConfig with cleanUrls=false)
-  // - Normalize /index suffix → / (RouteService represents index pages as /parent/)
-  const normalizeLink = (p: string) =>
-    p.replace(/\.html$/, '').replace(/\/index$/, '/');
-
-  pages.sort((a, b) => {
-    const aIndex = orderList.findIndex(order =>
-      matchPath(normalizeLink(order), a.routePath),
-    );
-    const bIndex = orderList.findIndex(order =>
-      matchPath(normalizeLink(order), b.routePath),
-    );
-    return (
-      (aIndex === -1 ? Number.MAX_SAFE_INTEGER : aIndex) -
-      (bIndex === -1 ? Number.MAX_SAFE_INTEGER : bIndex)
-    );
-  });
+  const getOrderIndex = createSidebarOrderLookup(flatSidebar(currSidebar));
+  const pageOrder = new Map(pages.map(p => [p, getOrderIndex(p.routePath)]));
+  pages.sort((a, b) => pageOrder.get(a)! - pageOrder.get(b)!);
 }
 
 function getDefaultOptions(

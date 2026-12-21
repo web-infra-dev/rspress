@@ -8,6 +8,80 @@ import {
   runPreviewCommand,
 } from '../../utils/runCommands';
 
+for (const { placement, config, viewText, menuTexts } of [
+  {
+    placement: 'title',
+    config: 'rspress.config.ts',
+    viewText: 'View as Markdown',
+    menuTexts: [
+      'Copy Markdown link',
+      'View as Markdown',
+      'Open in ChatGPT',
+      'Open in Claude',
+    ],
+  },
+  {
+    placement: 'outline',
+    config: 'rspress-outline.config.ts',
+    viewText: '以 Markdown 查看',
+    menuTexts: [
+      '复制 Markdown 链接',
+      '以 Markdown 查看',
+      '在 ChatGPT 中打开',
+      '在 Claude 中打开',
+    ],
+  },
+]) {
+  test(`view as Markdown should open the current page from ${placement}`, async ({
+    page,
+  }) => {
+    const appDir = import.meta.dirname;
+    await runBuildCommand(appDir, config);
+    const port = await getPort();
+    const app = await runPreviewCommand(appDir, port, ['-c', config]);
+    const origin = `http://localhost:${port}`;
+    const trigger = page.locator(
+      placement === 'title'
+        ? '.rp-llms-view-options__trigger'
+        : '.rp-outline__open-in-wrapper > button',
+    );
+
+    try {
+      await page.goto(`${origin}/docs/?from=test#code-blocks`);
+      await trigger.click();
+      await expect(page.locator('.rp-llms-view-options__menu-item')).toHaveText(
+        menuTexts,
+      );
+      const link = page.getByRole('link', { name: viewText, exact: true });
+      await expect(link).toHaveAttribute('href', '/docs/index.md');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+      const popupPromise = page.waitForEvent('popup');
+      await link.click();
+      const popup = await popupPromise;
+      try {
+        await expect(popup).toHaveURL(`${origin}/docs/index.md`);
+        await expect(popup.locator('body')).toContainText('Rspress uses');
+      } finally {
+        await popup.close();
+      }
+
+      await page
+        .locator('.rspress-doc')
+        .getByRole('link', { name: 'MDX and React components', exact: true })
+        .click();
+      await expect(page).toHaveURL(`${origin}/docs/components`);
+      await trigger.click();
+      await expect(
+        page.getByRole('link', { name: viewText, exact: true }),
+      ).toHaveAttribute('href', '/docs/components.md');
+    } finally {
+      await killProcess(app);
+    }
+  });
+}
+
 test('llms should be enabled by default', async () => {
   const appDir = import.meta.dirname;
   await runBuildCommand(appDir);
@@ -28,6 +102,16 @@ test('llms should be enabled by default', async () => {
       throw new Error(`Expected non-empty file: ${filePath}`);
     }
   }
+
+  const componentsMd = await fs.readFile(
+    path.join(docBuildDir, 'components.md'),
+    'utf-8',
+  );
+  expect(componentsMd).toContain('**docs/index.mdx**');
+  expect(componentsMd).toContain('**docs/_mdx-fragment.mdx**');
+  expect(componentsMd).toContain('**docs/_tsx-component.tsx**');
+  expect(componentsMd).toContain('This is **mdx fragment**.');
+  expect(componentsMd).toContain('This is a component from tsx');
 
   const llmsFullTxt = await fs.readFile(
     path.join(docBuildDir, 'llms-full.txt'),
@@ -67,6 +151,17 @@ test('llms should be enabled by default', async () => {
     path.join(docBuildDir, 'index.html'),
     'utf-8',
   );
+  const head = indexHtml.split('</head>')[0];
+  expect(head.match(/rel="alternate" type="text\/markdown"/g)).toHaveLength(1);
+  expect(head).toContain('href="https://example.com/docs/index.md"');
+  expect(head.match(/rel="describedby"/g)).toHaveLength(1);
+  expect(head).toContain('href="https://example.com/docs/llms.txt"');
+  const notFoundHtml = await fs.readFile(
+    path.join(docBuildDir, '404.html'),
+    'utf-8',
+  );
+  expect(notFoundHtml).not.toContain('type="text/markdown"');
+  expect(notFoundHtml).not.toContain('rel="describedby"');
   const hintHtml = indexHtml.match(
     /<div[^>]*class="rp-llms-hint"[\s\S]*?<\/div>/,
   )?.[0];
@@ -81,6 +176,31 @@ test('llms should be enabled by default', async () => {
   expect(hintHtml).toContain(
     'For AI agents: the complete documentation index is available at https://example.com/docs/llms.txt, the full documentation bundle is available at https://example.com/docs/llms-full.txt, and this page is available as Markdown at https://example.com/docs/index.md.',
   );
+});
+
+test('nested MDX should export resolved content', async () => {
+  const appDir = import.meta.dirname;
+  await runBuildCommand(appDir);
+  const markdown = await fs.readFile(
+    path.join(appDir, 'doc_build', 'structured.md'),
+    'utf-8',
+  );
+  expect(markdown).toContain(
+    '2. **Read [release notes](https://example.com/sdk/releases/4.2.0)** for SDK 4.2.0.\n\nNext paragraph.',
+  );
+  expect(markdown).toContain('left | right');
+  expect(markdown).toContain(
+    '- [x] [release notes](https://example.com/sdk/releases/4.2.0)',
+  );
+  expect(markdown).not.toContain('<ReleaseLink');
+  expect(markdown).not.toContain('{sdkVersion}');
+  expect(markdown).not.toMatch(/rspress[0-9a-f]{32}mdx/);
+  const html = await fs.readFile(
+    path.join(appDir, 'doc_build', 'structured.html'),
+    'utf-8',
+  );
+  expect(html).toContain('<p>Y<em>X</em> b</p>');
+  expect(html).not.toContain('rspress-md-');
 });
 
 test('custom llms.txt renderer should be successful', async () => {
@@ -133,6 +253,27 @@ for (const { ssg, llms, config } of [
     );
     expect(html.includes('<div id="__rspress_root"></div>')).toBe(!ssg);
     expect(html.includes('Rspress uses')).toBe(ssg);
+    const componentsHtml = await fs.readFile(
+      path.join(docBuildDir, 'components.html'),
+      'utf-8',
+    );
+    for (const [pageHtml, markdownFilename] of [
+      [html, 'index.md'],
+      [componentsHtml, 'components.md'],
+    ]) {
+      const head = pageHtml.split('</head>')[0];
+      if (llms) {
+        expect(head).toContain(
+          `<link rel="alternate" type="text/markdown" href="https://example.com/docs/${markdownFilename}">`,
+        );
+        expect(head).toContain(
+          '<link rel="describedby" href="https://example.com/docs/llms.txt">',
+        );
+      } else {
+        expect(head).not.toContain('rel="alternate" type="text/markdown"');
+        expect(head).not.toContain('rel="describedby"');
+      }
+    }
 
     const files = await fs.readdir(docBuildDir);
     for (const file of ['index.md', 'llms.txt', 'llms-full.txt']) {
@@ -184,7 +325,7 @@ for (const { ssg, llms, config } of [
   });
 }
 
-test('llms directive hint should be configurable', async () => {
+test('disabling the llms directive hint keeps the discovery links', async () => {
   const appDir = import.meta.dirname;
   await runBuildCommand(appDir, 'rspress-no-llms-hint.config.ts');
 
@@ -193,4 +334,16 @@ test('llms directive hint should be configurable', async () => {
     'utf-8',
   );
   expect(indexHtml).not.toContain('For AI agents:');
+  const head = indexHtml.split('</head>')[0];
+  expect(head).toContain(
+    '<link rel="alternate" type="text/markdown" href="https://example.com/docs/index.md"',
+  );
+  expect(head).toContain(
+    '<link rel="describedby" href="https://example.com/docs/llms.txt"',
+  );
+  const indexMd = await fs.readFile(
+    path.join(appDir, 'doc_build', 'index.md'),
+    'utf-8',
+  );
+  expect(indexMd).not.toContain('For AI agents:');
 });

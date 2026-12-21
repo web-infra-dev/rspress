@@ -18,7 +18,7 @@ In some scenarios, you may need custom global components on every page. Use the 
 
 Add the following configuration in `rspress.config.ts`:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 import path from 'path';
 
@@ -29,7 +29,7 @@ export default defineConfig({
 
 Each `globalUIComponents` item can be either a component file path string or a tuple. In the tuple form, the first item is the component file path and the second item is the component props. For example:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
@@ -58,7 +58,7 @@ Rspress convention-based routing supports two route types: document routes, writ
 
 For document routes, add the `pageType` field in frontmatter to specify the page layout:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 ---
 pageType: custom
 ---
@@ -66,7 +66,7 @@ pageType: custom
 
 For component routes, export `frontmatter` to specify `pageType`:
 
-```tsx title="foo.tsx"
+```tsx filename="foo.tsx"
 export const frontmatter = {
   // Declare layout type
   pageType: 'custom',
@@ -91,7 +91,7 @@ In addition to page-level `pageType` configuration, Rspress provides fine-graine
 
 Example:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 ---
 navbar: false
 sidebar: false
