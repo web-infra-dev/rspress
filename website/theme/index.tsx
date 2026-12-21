@@ -25,6 +25,7 @@ import type { PropsWithChildren } from 'react';
 import { CssModificationProvider } from '../docs/components/CssModificationContext';
 import { CssStyleSync } from '../docs/components/CssStyleSync';
 import { SlotPreview, SlotPreviewLayout } from '../docs/components/SlotPreview';
+import { AskRspress } from './components/AskRspress';
 import { BlogBackButton } from './components/BlogBackButton';
 import { HeroInteractive } from './components/HeroInteractive';
 import { HomeInstall } from './components/HomeInstall';
@@ -111,17 +112,20 @@ const DocLayout = (props: DocLayoutProps) => {
 const Search = () => {
   const lang = useLang();
   return (
-    <PluginAlgoliaSearch
-      docSearchProps={{
-        appId: 'DIDX9ZTSBM', // cspell:disable-line
-        apiKey: 'd33cfed9ffae0e79412cfc3785d3a67f', // cspell:disable-line
-        indexName: 'rspress-v2-crawler-doc_search_rspress_v2_pages',
-        searchParameters: {
-          facetFilters: [`lang:${lang}`],
-        },
-      }}
-      locales={ZH_LOCALES}
-    />
+    <>
+      <AskRspress />
+      <PluginAlgoliaSearch
+        docSearchProps={{
+          appId: 'DIDX9ZTSBM', // cspell:disable-line
+          apiKey: 'd33cfed9ffae0e79412cfc3785d3a67f', // cspell:disable-line
+          indexName: 'rspress-v2-crawler-doc_search_rspress_v2_pages',
+          searchParameters: {
+            facetFilters: [`lang:${lang}`],
+          },
+        }}
+        locales={ZH_LOCALES}
+      />
+    </>
   );
 };
 

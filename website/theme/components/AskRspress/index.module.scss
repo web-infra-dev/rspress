@@ -1,0 +1,188 @@
+.trigger,
+.dialog button {
+  background: transparent;
+  cursor: pointer;
+}
+.trigger:focus-visible,
+.dialog :is(button, a):focus-visible {
+  outline: 2px solid var(--rp-c-brand);
+  outline-offset: 2px;
+}
+.trigger {
+  padding: 0 8px;
+  margin-inline: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--rp-c-link);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  min-width: 32px;
+  height: 38px;
+  border-radius: var(--rp-radius-small);
+  &:hover {
+    background: var(--rp-c-brand-tint);
+  }
+  @media (max-width: 1140px) {
+    padding: 0;
+    margin-inline: 0;
+    span {
+      display: none;
+    }
+  }
+}
+
+.dialog {
+  margin: auto;
+  padding: 0;
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  background: var(--rp-c-bg);
+  color: var(--rp-c-text-1);
+  border: 1px solid var(--rp-c-divider-light);
+  border-radius: var(--rp-radius);
+  box-shadow: var(--rp-shadow-5);
+  white-space: normal;
+  text-align: left;
+  &::backdrop {
+    background: rgb(13 21 36 / 38%);
+  }
+
+  header,
+  form,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header {
+    padding: 18px 20px 14px;
+    font-size: 17px;
+    > svg {
+      color: var(--rp-c-link);
+      width: 21px;
+      height: 21px;
+    }
+    button {
+      margin-left: auto;
+      color: var(--rp-c-text-2);
+      &:hover {
+        background: var(--rp-c-bg-mute);
+      }
+    }
+  }
+  header button,
+  form button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--rp-radius-small);
+  }
+  form {
+    margin: 0 20px;
+    padding: 8px 9px 8px 14px;
+    background: var(--rp-c-bg-soft);
+    border: 1px solid var(--rp-c-divider-light);
+    border-radius: 12px;
+    &:focus-within {
+      border-color: var(--rp-c-brand);
+      box-shadow: 0 0 0 3px var(--rp-c-brand-tint);
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      background: transparent;
+      color: inherit;
+      outline: none;
+      border: none;
+    }
+    button {
+      background: var(--rp-c-brand-darker);
+      color: white;
+      &:disabled {
+        background: var(--rp-c-bg-mute);
+        color: var(--rp-c-text-3);
+        cursor: default;
+      }
+    }
+  }
+  footer {
+    color: var(--rp-c-text-2);
+    border-top: 1px solid var(--rp-c-divider-light);
+    padding: 12px 20px;
+    font-size: 12px;
+    background: var(--rp-c-bg-soft);
+  }
+}
+
+.content {
+  padding: 20px 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  p {
+    margin: 0 10px 6px;
+    font-size: 13px;
+    color: var(--rp-c-text-2);
+  }
+  .retry {
+    color: var(--rp-c-link);
+    text-decoration: underline;
+  }
+  .suggestion,
+  .result {
+    display: flex;
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--rp-radius-small);
+    text-align: left;
+    color: inherit;
+    gap: 8px;
+    &:hover,
+    &:focus-visible {
+      background: var(--rp-c-brand-tint);
+      text-decoration: none;
+    }
+  }
+  .suggestion {
+    align-items: center;
+    justify-content: space-between;
+    span:last-child {
+      color: var(--rp-c-text-2);
+    }
+  }
+  .result {
+    flex-direction: column;
+    gap: 4px;
+    overflow-wrap: anywhere;
+    strong {
+      color: var(--rp-c-link);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    > span {
+      color: var(--rp-c-text-2);
+    }
+  }
+}
+
+// Keep both search actions accessible before the desktop menu collapses.
+@media (min-width: 768px) and (max-width: 880px) {
+  .trigger ~ :global(.DocSearch-Button) {
+    min-width: 0;
+    width: 38px;
+    :global(.DocSearch-Button-Placeholder),
+    :global(.DocSearch-Button-Keys) {
+      display: none;
+    }
+  }
+}
+@media (max-width: 340px) {
+  .trigger {
+    margin-inline: -4px;
+  }
+}
