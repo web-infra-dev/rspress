@@ -1,4 +1,5 @@
-import mintlifyMeta from '../../themes/mintlify/meta';
+import sequoiaMeta from '../../themes/sequoia/meta';
+import mintMeta from '../../themes/mint/meta';
 import minimalMeta from '../../themes/minimal/meta';
 import type { ThemePreset } from './types';
 
@@ -37,8 +38,12 @@ export const themePresets: readonly ThemePreset[] = [
     load: () => import('../../themes/minimal/index?theme-preview'),
   },
   {
-    ...mintlifyMeta,
-    load: () => import('../../themes/mintlify/index?theme-preview'),
+    ...sequoiaMeta,
+    load: () => import('../../themes/sequoia/index?theme-preview'),
+  },
+  {
+    ...mintMeta,
+    load: () => import('../../themes/mint/index?theme-preview'),
   },
 ];
 

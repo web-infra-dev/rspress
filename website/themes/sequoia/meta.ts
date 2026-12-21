@@ -1,9 +1,9 @@
 export default {
-  id: 'mintlify',
-  name: 'Mintlify',
+  id: 'sequoia',
+  name: 'Sequoia',
   description: {
-    en: 'Ruled section tabs, green accents, and a numbered page outline.',
-    zh: '分栏式导航、绿色高亮与带编号的页内目录。',
+    en: 'Mintlify-inspired grid, square corners, and a numbered outline.',
+    zh: '参考 Mintlify，采用方角、细分隔线与编号目录。',
   },
   palette: ['#136e3c', '#e3efe7', '#f1f2f1', '#202020'],
   preview: {
@@ -29,6 +29,6 @@ export default {
   source: {
     repository: 'https://github.com/web-infra-dev/rspress',
     ref: 'main',
-    directory: 'website/themes/mintlify',
+    directory: 'website/themes/sequoia',
   },
 } as const;

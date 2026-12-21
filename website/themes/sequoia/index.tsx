@@ -36,7 +36,7 @@ function SectionNav() {
 
   return (
     <nav
-      className="rp-mintlify-sections"
+      className="rp-sequoia-sections"
       aria-label={lang.startsWith('zh') ? '文档栏目' : 'Documentation sections'}
     >
       <NavList items={sections} />
@@ -52,7 +52,7 @@ function beforeItems(slot: LayoutProps['beforeLeftNavItems']) {
   ) : (
     <>
       {slot}
-      <template className="rp-mintlify-before" />
+      <template className="rp-sequoia-before" />
     </>
   );
 }
@@ -62,7 +62,7 @@ function afterItems(slot: LayoutProps['afterLeftNavItems']) {
     slot
   ) : (
     <>
-      <template className="rp-mintlify-after" />
+      <template className="rp-sequoia-after" />
       {slot}
     </>
   );
@@ -87,14 +87,14 @@ function PageTools() {
   if (!section && !showContents) return null;
 
   return (
-    <div className="rp-mintlify-page-tools">
+    <div className="rp-sequoia-page-tools">
       {section && 'link' in section && (
-        <Link href={section.link} className="rp-mintlify-section-link">
+        <Link href={section.link} className="rp-sequoia-section-link">
           {section.text}
         </Link>
       )}
       {showContents && (
-        <details key={pathname} className="rp-mintlify-toc">
+        <details key={pathname} className="rp-sequoia-toc">
           <summary>{t('outlineTitle')}</summary>
           <nav
             onClick={event => {
@@ -120,13 +120,13 @@ export function Layout(props: LayoutProps) {
       {...props}
       afterNavMenu={
         <>
-          <div className="rp-mintlify-menu">
+          <div className="rp-sequoia-menu">
             <NavHamburger
               beforeLeftNavItems={
                 <>
                   {frontmatter.sidebar !== false &&
                     frontmatter.sidebar !== 'placeholder' && (
-                      <nav className="rp-mintlify-menu-sidebar">
+                      <nav className="rp-sequoia-menu-sidebar">
                         <Sidebar />
                       </nav>
                     )}
