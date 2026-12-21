@@ -142,6 +142,12 @@ describe('shared runtime utils', () => {
     );
   });
 
+  test('normalizeHref preserves a query inside a parameter value', () => {
+    expect(normalizeHref('/guide?next=/search?q=api#examples')).toBe(
+      '/guide.html?next=/search?q=api#examples',
+    );
+  });
+
   test('isExternalUrl', () => {
     expect(isExternalUrl('https://example.com/foo')).toBe(true);
     expect(isExternalUrl('mailto:bluth@example.com')).toBe(true);
@@ -239,6 +245,16 @@ describe('shared runtime utils', () => {
   });
 
   test('parseUrl', () => {
+    expect(parseUrl('/guide?next=/search?q=api#section#part')).toEqual({
+      url: '/guide',
+      search: 'next=/search?q=api',
+      hash: 'section#part',
+    });
+    expect(parseUrl('/guide#section?tab=api')).toEqual({
+      url: '/guide',
+      search: '',
+      hash: 'section?tab=api',
+    });
     expect(parseUrl('/guide/')).toEqual({
       url: '/guide/',
       search: '',
