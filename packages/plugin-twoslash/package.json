@@ -32,7 +32,7 @@
     "reset": "rimraf ./**/node_modules"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@shikijs/twoslash": "^4.2.0",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",
