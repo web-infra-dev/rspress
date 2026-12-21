@@ -1,4 +1,6 @@
-import minimalMeta from '../../themes/minimal/meta';
+import ruixenMeta from '../../themes/ruixen/meta';
+import mintMeta from '../../themes/mint/meta';
+import sequoiaMeta from '../../themes/sequoia/meta';
 import type { ThemePreset } from './types';
 
 export const themePresets: readonly ThemePreset[] = [
@@ -32,8 +34,16 @@ export const themePresets: readonly ThemePreset[] = [
     },
   },
   {
-    ...minimalMeta,
-    load: () => import('../../themes/minimal/index?theme-preview'),
+    ...ruixenMeta,
+    load: () => import('../../themes/ruixen/index?theme-preview'),
+  },
+  {
+    ...mintMeta,
+    load: () => import('../../themes/mint/index?theme-preview'),
+  },
+  {
+    ...sequoiaMeta,
+    load: () => import('../../themes/sequoia/index?theme-preview'),
   },
 ];
 

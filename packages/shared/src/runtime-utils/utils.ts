@@ -202,12 +202,13 @@ export const parseUrl = (
   hash: string;
   search: string;
 } => {
-  const [withoutHash, hash = ''] = url.split('#');
-  const [withoutSearch, search = ''] = withoutHash.split('?');
+  const hashIndex = url.indexOf('#');
+  const withoutHash = hashIndex === -1 ? url : url.slice(0, hashIndex);
+  const searchIndex = withoutHash.indexOf('?');
   return {
-    url: withoutSearch,
-    search,
-    hash,
+    url: searchIndex === -1 ? withoutHash : withoutHash.slice(0, searchIndex),
+    search: searchIndex === -1 ? '' : withoutHash.slice(searchIndex + 1),
+    hash: hashIndex === -1 ? '' : url.slice(hashIndex + 1),
   };
 };
 

@@ -1,7 +1,7 @@
 // This file is portable metadata, not a dependency on the website preview runtime.
 export default {
-  id: 'minimal',
-  name: 'Minimal',
+  id: 'ruixen',
+  name: 'Ruixen',
   description: {
     en: 'Neutral colors and soft corners. Inspired by Ruixen UI.',
     zh: '黑白灰、细边框与柔和圆角。灵感来自 Ruixen UI。',
@@ -30,7 +30,7 @@ export default {
   },
   source: {
     repository: 'https://github.com/web-infra-dev/rspress',
-    ref: 'soon-codex/website-theme-presets',
-    directory: 'website/themes/minimal',
+    ref: 'main',
+    directory: 'website/themes/ruixen',
   },
 } as const;
