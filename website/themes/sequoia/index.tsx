@@ -106,10 +106,10 @@ function PageTools() {
                 key={header.id}
                 href={`#${header.id}`}
                 className="rp-toc-item"
+                data-depth={header.depth - 2}
                 aria-current={
                   activeAnchorId === header.id ? 'location' : undefined
                 }
-                style={{ paddingInlineStart: (header.depth - 2) * 12 }}
                 onClick={event =>
                   event.currentTarget
                     .closest('details')

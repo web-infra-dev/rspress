@@ -248,7 +248,9 @@ html:root .rp-sidebar-item--active .rp-sidebar-item__left::before {
 }
 html:root .rp-outline__title {
   height: auto;
-  font: 500 12px/22px var(--rp-font-family-base);
+  padding-inline: 0;
+  font: 500 11px/22px var(--rp-font-family-mono);
+  letter-spacing: 0.08em;
   color: var(--rp-c-text-2);
 }
 .rp-outline__title svg {
@@ -266,21 +268,36 @@ html:root .rp-outline__toc {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  counter-increment: sequoia-heading;
   margin: 0;
   padding-block: 4px;
   color: var(--rp-c-text-1);
-  font: 500 13px/20px var(--rp-font-family-base);
+  font: 400 14px/20px var(--rp-font-family-base);
+}
+/* The built-in TocItem sets a per-depth left padding inline. */
+.rp-outline__toc .rp-toc-item {
+  padding-left: 0 !important;
+}
+:is(.rp-sequoia-toc, .rp-outline__toc) .rp-toc-item__text {
+  min-width: 0;
+  color: inherit;
+  font: inherit;
 }
 :is(.rp-sequoia-toc, .rp-outline__toc) .rp-toc-item::before {
-  content: counter(sequoia-heading, decimal-leading-zero);
+  content: '';
   position: static;
   background: transparent;
-  flex: none;
-  width: 1.8em;
+  flex: 0 0 18px;
   height: auto;
-  font: 400 11px/1 var(--rp-font-family-mono);
+  font: 400 11px/1.5 var(--rp-font-family-mono);
+  text-align: center;
   color: var(--rp-c-text-2);
+}
+:is(.rp-sequoia-toc, .rp-outline__toc) .rp-toc-item[data-depth='0'] {
+  counter-increment: sequoia-heading;
+  font-weight: 500;
+}
+:is(.rp-sequoia-toc, .rp-outline__toc) .rp-toc-item[data-depth='0']::before {
+  content: counter(sequoia-heading, decimal-leading-zero);
 }
 .rp-sequoia-toc [aria-current='location'] .rp-toc-item__text,
 .rp-outline__toc .rp-toc-item--active .rp-toc-item__text {
