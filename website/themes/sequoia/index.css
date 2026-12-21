@@ -28,8 +28,8 @@ html:root {
   --rp-outline-width: 256px;
   --rp-content-padding-x: 32px;
   --rp-content-padding-y: 20px;
-  --rp-sequoia-frame: 1600px;
-  --rp-sequoia-edge: max(0px, calc((100% - var(--rp-sequoia-frame)) / 2));
+  --rp-sidebar-margin-left: 0px;
+  --rp-outline-margin-right: 0px;
 }
 html:root.rp-dark {
   --rp-c-bg: #171a18;
@@ -60,9 +60,14 @@ html:root:has(.rp-sequoia-menu) {
 html:root:has(.rp-sequoia-sections) {
   --rp-nav-height: 98px;
 }
+html:root :is(.rp-nav, .rp-sequoia-sections, .rp-doc-layout__container) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
 html:root .rp-nav {
   height: 49px;
-  padding-inline: max(16px, calc(var(--rp-sequoia-edge) + 16px));
+  padding-inline: 16px;
   background: var(--rp-c-bg);
   border-bottom: 1px solid var(--rp-c-divider);
 }
@@ -88,7 +93,6 @@ html:has(.rp-sequoia-sections)
   top: 49px;
   z-index: var(--rp-z-index-nav);
   height: 49px;
-  padding-inline: var(--rp-sequoia-edge);
   overflow: auto hidden;
   scrollbar-width: none;
   background: var(--rp-c-bg);
@@ -188,13 +192,8 @@ html:has(.rp-sequoia-menu) .rp-doc-layout__menu {
   background: var(--rp-c-bg);
   border: 1px solid var(--rp-c-divider);
 }
-html:root .rp-doc-layout__container {
-  max-width: var(--rp-sequoia-frame);
-  margin-inline: auto;
-}
 html:root .rp-doc-layout__sidebar {
   padding: 20px 10px;
-  margin-left: 0;
 }
 html:root .rp-doc-layout__doc {
   flex: 1;
@@ -212,7 +211,6 @@ html:root .rp-doc-layout__doc--wide .rp-doc-layout__doc-container {
 html:root .rp-doc-layout__outline {
   flex: none;
   padding: 20px 20px 24px 24px;
-  margin-inline-end: 0;
   border-inline-start: 1px solid var(--rp-c-divider);
   box-shadow: none;
 }
@@ -414,9 +412,6 @@ html:root .rp-outline__toc {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-  }
-  html:root .rp-doc-layout__outline-placeholder {
-    margin-inline-end: 0;
   }
   .rp-sequoia-page-tools:not(:has(.rp-sequoia-section-link)) {
     display: none;

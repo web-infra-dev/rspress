@@ -25,6 +25,8 @@ html:root {
   --rp-sidebar-width: 272px;
   --rp-outline-width: 272px;
   --rp-content-max-width: 912px;
+  --rp-sidebar-margin-left: 0px;
+  --rp-outline-margin-right: 0px;
   --rp-content-padding-x: clamp(32px, 5.6vw, 88px);
   --rp-content-padding-y: 40px;
   --rp-banner-background: var(--rp-c-brand-dark);
@@ -48,9 +50,14 @@ html:root.rp-dark {
   --rp-c-text-2: #a6afaa;
 }
 
+html:root :is(.rp-nav, .rp-doc-layout__container) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
 html:root .rp-nav {
   background: var(--rp-c-bg);
-  --rp-nav-padding-x: max(16px, calc((100% - 1440px) / 2 + 16px));
+  --rp-nav-padding-x: 16px;
 }
 html:root .rp-nav-menu__divider {
   display: none;
