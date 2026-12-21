@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 const useTopArrived = () => {
-  const [scrollY, setScrollY] = useState(0);
-  const topArrived = scrollY < 100;
+  const [topArrived, setTopArrived] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      setTopArrived(window.scrollY < 100);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, {
