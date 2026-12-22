@@ -108,7 +108,7 @@
     "vfile": "^6.0.3"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.60.2",
+    "@microsoft/api-extractor": "^7.61.2",
     "@rsbuild/plugin-sass": "~2.1.0",
     "@rsbuild/plugin-svgr": "^2.0.7",
     "@rspress/config": "workspace:*",
