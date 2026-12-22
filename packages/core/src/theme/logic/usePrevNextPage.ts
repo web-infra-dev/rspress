@@ -42,6 +42,11 @@ export function usePrevNextPage(): {
     isEqualPath(item.link, pathname),
   );
 
+  // A page missing from the sidebar must not fall back to its first item as "next".
+  if (pageIndex === -1) {
+    return { prevPage: null, nextPage: null };
+  }
+
   const prevPage = flattenTitles[pageIndex - 1] || null;
   const nextPage = flattenTitles[pageIndex + 1] || null;
 
