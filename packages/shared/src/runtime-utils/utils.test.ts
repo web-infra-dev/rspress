@@ -97,6 +97,9 @@ describe('shared runtime utils', () => {
     expect(normalizePosixPath('/usr/./local/../../bin')).toBe('/bin');
     expect(normalizePosixPath('/')).toBe('/');
     expect(normalizePosixPath('')).toBe('');
+    expect(normalizePosixPath('../guide')).toBe('../guide');
+    expect(normalizePosixPath('guide/../../start')).toBe('../start');
+    expect(normalizePosixPath('/../guide')).toBe('/guide');
   });
 
   test('normalizes locale preference storage keys for each base path', () => {
