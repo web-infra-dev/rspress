@@ -26,6 +26,31 @@ export async function readJson<T = unknown>(path: string): Promise<T> {
   }
 }
 
+/**
+ * Find the text of the first h1 in Markdown content, ignoring `#` comments in
+ * fenced code blocks. The last line is skipped, as it may still be incomplete.
+ */
+function findH1(content: string): string | undefined {
+  let fence = '';
+  for (const line of content.split('\n').slice(0, -1)) {
+    const [, marker = '', info = ''] =
+      line.match(/^\s*(`{3,}(?!.*`)|~{3,})(.*)/) ?? [];
+    if (fence) {
+      if (marker.startsWith(fence) && !info.trim()) {
+        fence = '';
+      }
+    } else if (marker) {
+      fence = marker;
+    } else {
+      const h1 = line.match(/^#\s+(.*)/)?.[1].trim();
+      if (h1) {
+        return h1;
+      }
+    }
+  }
+  return undefined;
+}
+
 export async function extractInfoFromFrontmatterWithAbsolutePath(
   absolutePath: string,
   rootDir: string,
@@ -44,7 +69,7 @@ export async function extractInfoFromFrontmatterWithAbsolutePath(
     let bytesRead = 0;
     let hasFrontmatter = false;
     let frontmatterEnd = -1;
-    let h1Match: RegExpMatchArray | null = null;
+    let h1: string | undefined;
     let frontmatter: any = {};
 
     // Read file in chunks
@@ -75,19 +100,16 @@ export async function extractInfoFromFrontmatterWithAbsolutePath(
       }
 
       // Look for h1 header
-      if (!h1Match) {
-        const searchStart =
-          hasFrontmatter && frontmatterEnd > -1 ? frontmatterEnd : 0;
-        const h1RegExp = /^#\s+(.*?)\n$/m;
-        h1Match = content.slice(searchStart).match(h1RegExp);
+      if (!h1 && (!hasFrontmatter || frontmatterEnd > -1)) {
+        h1 = findH1(content.slice(Math.max(frontmatterEnd, 0)));
       }
 
       // For Perf, early return conditions
-      if (hasFrontmatter && frontmatterEnd > -1 && h1Match) {
+      if (hasFrontmatter && frontmatterEnd > -1 && h1) {
         // Found both frontmatter and h1
         break;
       }
-      if (!hasFrontmatter && h1Match) {
+      if (!hasFrontmatter && h1) {
         // No frontmatter but found h1
         break;
       }
@@ -97,19 +119,21 @@ export async function extractInfoFromFrontmatterWithAbsolutePath(
       }
     } while (bytesRead < 65536); // Max 64KB search limit
 
+    let body = content.slice(Math.max(frontmatterEnd, 0));
+
     // If we still don't have frontmatter but expected it, parse what we have
     if (hasFrontmatter && frontmatterEnd === -1) {
-      const { frontmatter: fm } = loadFrontMatter(
+      const { frontmatter: fm, emptyLinesSource } = loadFrontMatter(
         content,
         absolutePath,
         rootDir,
       );
       frontmatter = fm;
+      body = emptyLinesSource;
     }
 
-    if (!h1Match) {
-      const h1RegExp = /^#\s+(.*)$/m;
-      h1Match = content.match(h1RegExp);
+    if (!h1) {
+      h1 = findH1(`${body}\n`);
     }
 
     const fileNameWithoutExt = path.basename(
@@ -118,9 +142,7 @@ export async function extractInfoFromFrontmatterWithAbsolutePath(
     );
 
     return {
-      title: extractTextAndId(
-        frontmatter.title || h1Match?.[1] || fileNameWithoutExt,
-      )[0],
+      title: extractTextAndId(frontmatter.title || h1 || fileNameWithoutExt)[0],
       overviewHeaders: frontmatter.overviewHeaders,
       context: frontmatter.context,
       icon: frontmatter.icon,
