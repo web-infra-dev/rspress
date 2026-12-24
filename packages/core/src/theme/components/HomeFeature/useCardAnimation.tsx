@@ -100,6 +100,7 @@ export const useCardAnimation = () => {
     onMouseMove: handleMove,
     onTouchMove: handleTouchMove,
     onTouchEnd: handleLeave,
+    onTouchCancel: handleLeave,
   };
   const outerRef = ref;
 
