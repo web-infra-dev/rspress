@@ -148,6 +148,19 @@ describe('shared runtime utils', () => {
     );
   });
 
+  test('normalizeHref decodes only the path of an internal link', () => {
+    const suffix = '?topic=C%2B%2B%20%26%20Rust&next=docs%2F1%23api#part%201';
+    expect(normalizeHref(`/user%20guide${suffix}`)).toBe(
+      `/user guide.html${suffix}`,
+    );
+    expect(normalizeHref(`/guide.html${suffix}`, true)).toBe(`/guide${suffix}`);
+  });
+
+  test('normalizeHref keeps encoded delimiters in the path', () => {
+    expect(normalizeHref('/FAQ%231')).toBe('/FAQ%231.html');
+    expect(normalizeHref('/what%3F1.html', true)).toBe('/what%3F1');
+  });
+
   test('isExternalUrl', () => {
     expect(isExternalUrl('https://example.com/foo')).toBe(true);
     expect(isExternalUrl('mailto:bluth@example.com')).toBe(true);
