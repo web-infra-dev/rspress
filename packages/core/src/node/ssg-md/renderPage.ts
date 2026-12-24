@@ -40,14 +40,13 @@ export async function renderPage(route: RouteMeta, ssrBundlePath: string) {
     try {
       ({ appMd } = await render(routePath, head));
     } catch (e) {
-      if (e instanceof Error) {
-        logger.error(
-          `Page "${picocolors.yellow(routePath)}" SSG-MD rendering failed.
-${absolutePath ? picocolors.gray(`    File: ${absolutePath}\n`) : ''}    ${picocolors.gray(e.toString())}`,
-        );
-        hintSSGMDFailed();
-        throw e;
-      }
+      logger.error(
+        `Page "${picocolors.yellow(routePath)}" SSG-MD rendering failed.
+${absolutePath ? picocolors.gray(`    File: ${absolutePath}\n`) : ''}    ${picocolors.gray(String(e))}`,
+      );
+      logger.debug(e);
+      hintSSGMDFailed();
+      throw e;
     }
   }
 
