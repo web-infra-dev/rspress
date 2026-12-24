@@ -230,8 +230,8 @@ export function normalizeHref(
     return url;
   }
 
-  // eslint-disable-next-line prefer-const
-  let { url: cleanUrl, hash, search } = parseUrl(decodeURIComponent(url));
+  const { url: pathname, hash, search } = parseUrl(url);
+  let cleanUrl = decodeURI(pathname);
 
   // 1. cleanUrls: false
   if (!cleanUrls) {
