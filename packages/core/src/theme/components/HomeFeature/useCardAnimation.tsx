@@ -1,9 +1,8 @@
-import { type HTMLAttributes, type Ref, useRef, useState } from 'react';
+import { type HTMLAttributes, type Ref, useRef } from 'react';
 
 export const useCardAnimation = () => {
   const pageXRef = useRef<null | number>(null);
   const pageYRef = useRef<null | number>(null);
-  const [, setIsHovering] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const shineRef = useRef<HTMLDivElement>(null);
@@ -87,12 +86,7 @@ export const useCardAnimation = () => {
     handleMove({ pageX, pageY });
   };
 
-  const handleEnter = () => {
-    setIsHovering(true);
-  };
-
   const handleLeave = () => {
-    setIsHovering(false);
     pageXRef.current = null;
     pageYRef.current = null;
     resetStyles();
@@ -102,11 +96,9 @@ export const useCardAnimation = () => {
     style: {
       transformStyle: 'preserve-3d',
     },
-    onMouseEnter: handleEnter,
     onMouseLeave: handleLeave,
     onMouseMove: handleMove,
     onTouchMove: handleTouchMove,
-    onTouchStart: handleEnter,
     onTouchEnd: handleLeave,
   };
   const outerRef = ref;
