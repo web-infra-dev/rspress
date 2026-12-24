@@ -7,4 +7,5 @@ cases:
       - aiAssert: The Basic section contains Hello world.
       - fixture.update: { part: article }
       - aiAct: Wait for the Basic paragraph to change to Hello hmr world. Do not reload the page or navigate elsewhere.
-      - aiAssert: The Basic section contains Hello hmr world without any user navigation.
+      - aiAssert: The Basic section now contains Hello hmr world.
+      - app.expectLocation: { path: /guide/test, heading: Test }
