@@ -1,0 +1,131 @@
+:global(.DocSearch-Hits):has(.suggestion) {
+  --accent: var(--docsearch-highlight-color);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--accent) 6%, var(--rp-c-bg)),
+    var(--rp-c-bg)
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--rp-c-bg));
+  border-radius: 12px;
+  margin: var(--docsearch-spacing) 0 4px;
+  padding: 10px 6px 6px;
+
+  :global(.DocSearch-Hit-source) {
+    position: static;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    padding: 0 10px 4px;
+    margin: 0;
+    color: color-mix(in srgb, var(--accent) 65%, var(--rp-c-text-1));
+    background: none;
+    font-size: 13px;
+    line-height: 22px;
+
+    &::before {
+      content: '';
+      width: 17px;
+      height: 17px;
+      background: var(--accent);
+      clip-path: path(
+        'M7 2 Q8 9 14 10 Q8 11 7 17 Q6 11 0 10 Q6 9 7 2 M14 0 Q14.5 3 17 3.5 Q14.5 4 14 7 Q13.5 4 11 3.5 Q13.5 3 14 0'
+      );
+    }
+  }
+
+  :global(.DocSearch-Hit) {
+    margin: 0;
+    padding: 0;
+  }
+
+  a.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 7px;
+    padding: 9px 10px;
+    color: var(--rp-c-text-1);
+    background: transparent;
+    line-height: 1.5;
+
+    svg {
+      flex: none;
+      color: var(--rp-c-text-2);
+    }
+  }
+
+  :global(.DocSearch-Hit[aria-selected='true']) a.suggestion {
+    background: var(--docsearch-hit-highlight-color);
+
+    svg {
+      color: var(--accent);
+    }
+  }
+
+  li + li .copy {
+    strong {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    span {
+      display: none;
+    }
+  }
+}
+
+.copy {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  strong {
+    font-weight: 600;
+  }
+  span {
+    font-size: 13px;
+    color: var(--rp-c-text-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suggestion {
+    transition: background-color 120ms ease;
+  }
+}
+
+// Keep the original category alongside the search provider when both appear.
+:global(.DocSearch-Hits):has(.suggestion)
+  + :global(.DocSearch-Hits)
+  :global(.DocSearch-Hit-source) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rp-c-text-2);
+  font-size: 13px;
+  font-weight: 500;
+
+  &::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='6.75' cy='6.75' r='5'/%3E%3Cpath d='m10.5 10.5 4 4'/%3E%3C/svg%3E");
+  }
+
+  &::after {
+    content: 'Full-text search · Algolia';
+    order: -1;
+    margin-right: auto;
+    color: var(--rp-c-text-1);
+    font-weight: 600;
+  }
+
+  &:lang(zh)::after {
+    content: '全文搜索 · Algolia';
+  }
+
+  &::before {
+    order: -2;
+  }
+}
