@@ -3,6 +3,7 @@ import {
   useI18n,
   useLang,
   useLocation,
+  usePage,
 } from '@rspress/core/runtime';
 import {
   Banner,
@@ -21,7 +22,7 @@ import {
   ZH_LOCALES,
 } from '@rspress/plugin-algolia/runtime';
 import { NavIcon } from '@rstackjs/doc-ui/nav-icon';
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, useState } from 'react';
 import { CssModificationProvider } from '../docs/components/CssModificationContext';
 import { CssStyleSync } from '../docs/components/CssStyleSync';
 import { SlotPreview, SlotPreviewLayout } from '../docs/components/SlotPreview';
@@ -71,6 +72,44 @@ const Layout = () => (
   </CssModificationProvider>
 );
 
+function SidebarToggle() {
+  const [expanded, setExpanded] = useState(true);
+  const t = useI18n<typeof import('i18n')>();
+  const { page } = usePage();
+  const { frontmatter } = useFrontmatter();
+  if (
+    (page.pageType !== 'doc' && page.pageType !== 'doc-wide') ||
+    (frontmatter.sidebar ?? true) !== true
+  ) {
+    return null;
+  }
+  const label = t(expanded ? 'hideSidebar' : 'showSidebar');
+
+  return (
+    <button
+      type="button"
+      className="website-sidebar-toggle"
+      aria-label={label}
+      title={label}
+      aria-expanded={expanded}
+      onClick={() => setExpanded(value => !value)}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d={frontmatter.dir === 'rtl' ? 'M15 4v16' : 'M9 4v16'} />
+      </svg>
+    </button>
+  );
+}
+
 function WebsiteLayout() {
   const t = useI18n<typeof import('i18n')>();
   const { pathname } = useLocation();
@@ -90,12 +129,14 @@ function WebsiteLayout() {
         ) : null
       }
       beforeNavTitle={<NavIcon />}
+      afterNavTitle={<SidebarToggle />}
     />
   );
 }
 
 const DocLayout = (props: DocLayoutProps) => {
-  return (
+  const { frontmatter } = useFrontmatter();
+  const layout = (
     <BasicDocLayout
       {...props}
       beforeDocContent={
@@ -105,6 +146,13 @@ const DocLayout = (props: DocLayoutProps) => {
         </SlotPreview>
       }
     />
+  );
+  return frontmatter.dir === 'rtl' && !import.meta.env.SSG_MD ? (
+    <div className="website-rtl" dir="rtl">
+      {layout}
+    </div>
+  ) : (
+    layout
   );
 };
 
