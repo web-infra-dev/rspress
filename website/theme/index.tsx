@@ -1,8 +1,11 @@
 import {
+  pathnameToRouteService,
   useFrontmatter,
+  useHead,
   useI18n,
   useLang,
   useLocation,
+  usePage,
 } from '@rspress/core/runtime';
 import {
   Banner,
@@ -14,14 +17,12 @@ import {
   type DocLayoutProps,
   type HomeHeroProps,
   type HomeLayoutProps,
-  Link,
+  Link as BasicLink,
+  type LinkProps,
 } from '@rspress/core/theme-original';
-import {
-  Search as PluginAlgoliaSearch,
-  ZH_LOCALES,
-} from '@rspress/plugin-algolia/runtime';
+import { Search as PluginAlgoliaSearch } from '@rspress/plugin-algolia/runtime';
 import { NavIcon } from '@rstackjs/doc-ui/nav-icon';
-import type { PropsWithChildren } from 'react';
+import { forwardRef, type PropsWithChildren, useState } from 'react';
 import { CssModificationProvider } from '../docs/components/CssModificationContext';
 import { CssStyleSync } from '../docs/components/CssStyleSync';
 import { SlotPreview, SlotPreviewLayout } from '../docs/components/SlotPreview';
@@ -37,7 +38,17 @@ import {
   useThemePreset,
   ThemePresetProvider,
 } from './presets/ThemePresetProvider';
+import { searchLocales } from './searchLocales';
 import './index.css';
+
+// Keep the language menu usable while the Arabic guides are being translated.
+const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
+  const { href, hrefLang } = props;
+  if (hrefLang === 'ar' && href && !pathnameToRouteService(href)) {
+    return <BasicLink {...props} href="/ar/" ref={ref} />;
+  }
+  return <BasicLink {...props} ref={ref} />;
+});
 
 function HomeLayout(props: HomeLayoutProps) {
   return (
@@ -71,11 +82,50 @@ const Layout = () => (
   </CssModificationProvider>
 );
 
-function WebsiteLayout() {
+function SidebarToggle() {
+  const [expanded, setExpanded] = useState(true);
   const t = useI18n<typeof import('i18n')>();
-  const { pathname } = useLocation();
+  const { page } = usePage();
+  const { frontmatter } = useFrontmatter();
+  if (
+    (page.pageType !== 'doc' && page.pageType !== 'doc-wide') ||
+    (frontmatter.sidebar ?? true) !== true
+  ) {
+    return null;
+  }
+  const label = t(expanded ? 'hideSidebar' : 'showSidebar');
+
+  return (
+    <button
+      type="button"
+      className="website-sidebar-toggle"
+      aria-label={label}
+      title={label}
+      aria-expanded={expanded}
+      onClick={() => setExpanded(value => !value)}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d={page.lang === 'ar' ? 'M15 4v16' : 'M9 4v16'} />
+      </svg>
+    </button>
+  );
+}
+
+function WebsiteLayout() {
+  const { page } = usePage();
+  useHead({ htmlAttrs: { dir: page.lang === 'ar' ? 'rtl' : 'ltr' } });
+  const t = useI18n<typeof import('i18n')>();
   const { activePreset, activeModule } = useThemePreset();
-  const isHomePage = pathname === '/' || pathname === '/zh/';
+  const isHomePage = page.pageType === 'home';
   return (
     <SlotPreviewLayout
       layout={activeModule?.Layout}
@@ -90,6 +140,7 @@ function WebsiteLayout() {
         ) : null
       }
       beforeNavTitle={<NavIcon />}
+      afterNavTitle={<SidebarToggle />}
     />
   );
 }
@@ -120,7 +171,7 @@ const Search = () => {
           facetFilters: [`lang:${lang}`],
         },
       }}
-      locales={ZH_LOCALES}
+      locales={searchLocales}
     />
   );
 };
@@ -147,7 +198,7 @@ function getCustomMDXComponent() {
               <p>
                 {t('ejectOnlyDescription').split('<link>')[0]}{' '}
                 <Link
-                  href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                  href={`${lang === 'en' ? '' : '/' + lang}/guide/basic/custom-theme`}
                 >
                   {t('customThemeLink')}
                 </Link>{' '}
@@ -161,7 +212,7 @@ function getCustomMDXComponent() {
             <p>
               {t('nonEjectableDescription').split('<link>')[0]}
               <Link
-                href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                href={`${lang === 'en' ? '' : '/' + lang}/guide/basic/custom-theme`}
               >
                 {' '}
                 {t('customThemeLink')}
@@ -186,6 +237,7 @@ export {
   HomeHero,
   HomeLayout,
   Layout,
+  Link,
   Search,
   PresetOutline as Outline,
   Tag,

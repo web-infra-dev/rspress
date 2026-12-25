@@ -1,0 +1,49 @@
+# تخصيص المظهر
+
+جرّب إخفاء الشريط الجانبي بالضغط على الزر بجانب اسم الموقع على شاشة الحاسوب. اضغط عليه مرة أخرى لإظهار الشريط. على الهاتف، افتح قائمة الصفحات من الشريط أسفل شريط التنقل.
+
+## اتجاه الكتابة
+
+اختر العربية من قائمة اللغات في أعلى الصفحة. يظهر الشريط الجانبي على اليمين وفهرس الصفحة على اليسار. عند العودة إلى الإنجليزية أو الصينية ينعكس موضعهما.
+
+يمكنك تحديد اتجاه الكتابة في مكوّن التخطيط حسب [لغة الصفحة](./i18n.mdx). يستخدم هذا المثال الدالة `useLang` لقراءة اللغة و`useHead` لتعيين خاصية `dir` على عنصر `html`.
+
+```tsx filename="theme/index.tsx"
+import { useHead, useLang } from '@rspress/core/runtime';
+import { Layout as BaseLayout } from '@rspress/core/theme-original';
+import './index.css';
+
+export * from '@rspress/core/theme-original';
+
+export function Layout() {
+  const lang = useLang();
+  useHead({ htmlAttrs: { dir: lang === 'ar' ? 'rtl' : 'ltr' } });
+  return <BaseLayout />;
+}
+```
+
+## موضع الشريط الجانبي
+
+تتبع خصائص CSS المنطقية اتجاه الصفحة. مثلًا، تشير `inset-inline-start` إلى اليمين في العربية وإلى اليسار في الإنجليزية. إذا كان المظهر يحدّد موضع عنصر بخاصية مثل `left`، فألغِ هذا الموضع قبل تحديد الموضع الجديد.
+
+```css filename="theme/index.css"
+html[dir='rtl'] body {
+  direction: inherit;
+}
+
+html[dir='rtl'] .rp-doc-layout__sidebar {
+  left: auto;
+  inset-inline-start: 0;
+}
+```
+
+## عرض الشيفرة
+
+حافظ على اتجاه الشيفرة من اليسار إلى اليمين حتى تبقى الأوامر وعلامات الترقيم بترتيبها الصحيح داخل النص العربي.
+
+```css filename="theme/index.css"
+html[dir='rtl'] :is(.rp-codeblock, pre, code) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+```

@@ -62,6 +62,11 @@ export default defineConfig({
       lang: 'en',
       label: 'English',
     },
+    {
+      lang: 'ar',
+      label: 'العربية',
+      description: 'مولّد مواقع ثابتة مبني على Rsbuild',
+    },
   ],
   markdown: {
     image: {
