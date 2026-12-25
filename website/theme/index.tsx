@@ -1,5 +1,7 @@
 import {
+  pathnameToRouteService,
   useFrontmatter,
+  useHead,
   useI18n,
   useLang,
   useLocation,
@@ -15,14 +17,12 @@ import {
   type DocLayoutProps,
   type HomeHeroProps,
   type HomeLayoutProps,
-  Link,
+  Link as BasicLink,
+  type LinkProps,
 } from '@rspress/core/theme-original';
-import {
-  Search as PluginAlgoliaSearch,
-  ZH_LOCALES,
-} from '@rspress/plugin-algolia/runtime';
+import { Search as PluginAlgoliaSearch } from '@rspress/plugin-algolia/runtime';
 import { NavIcon } from '@rstackjs/doc-ui/nav-icon';
-import { type PropsWithChildren, useState } from 'react';
+import { forwardRef, type PropsWithChildren, useState } from 'react';
 import { CssModificationProvider } from '../docs/components/CssModificationContext';
 import { CssStyleSync } from '../docs/components/CssStyleSync';
 import { SlotPreview, SlotPreviewLayout } from '../docs/components/SlotPreview';
@@ -38,7 +38,17 @@ import {
   useThemePreset,
   ThemePresetProvider,
 } from './presets/ThemePresetProvider';
+import { searchLocales } from './searchLocales';
 import './index.css';
+
+// Keep the language menu usable while the Arabic guides are being translated.
+const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
+  const { href, hrefLang } = props;
+  if (hrefLang === 'ar' && href && !pathnameToRouteService(href)) {
+    return <BasicLink {...props} href="/ar/" ref={ref} />;
+  }
+  return <BasicLink {...props} ref={ref} />;
+});
 
 function HomeLayout(props: HomeLayoutProps) {
   return (
@@ -104,17 +114,18 @@ function SidebarToggle() {
         aria-hidden="true"
       >
         <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d={frontmatter.dir === 'rtl' ? 'M15 4v16' : 'M9 4v16'} />
+        <path d={page.lang === 'ar' ? 'M15 4v16' : 'M9 4v16'} />
       </svg>
     </button>
   );
 }
 
 function WebsiteLayout() {
+  const { page } = usePage();
+  useHead({ htmlAttrs: { dir: page.lang === 'ar' ? 'rtl' : 'ltr' } });
   const t = useI18n<typeof import('i18n')>();
-  const { pathname } = useLocation();
   const { activePreset, activeModule } = useThemePreset();
-  const isHomePage = pathname === '/' || pathname === '/zh/';
+  const isHomePage = page.pageType === 'home';
   return (
     <SlotPreviewLayout
       layout={activeModule?.Layout}
@@ -135,8 +146,7 @@ function WebsiteLayout() {
 }
 
 const DocLayout = (props: DocLayoutProps) => {
-  const { frontmatter } = useFrontmatter();
-  const layout = (
+  return (
     <BasicDocLayout
       {...props}
       beforeDocContent={
@@ -146,13 +156,6 @@ const DocLayout = (props: DocLayoutProps) => {
         </SlotPreview>
       }
     />
-  );
-  return frontmatter.dir === 'rtl' && !import.meta.env.SSG_MD ? (
-    <div className="website-rtl" dir="rtl">
-      {layout}
-    </div>
-  ) : (
-    layout
   );
 };
 
@@ -168,7 +171,7 @@ const Search = () => {
           facetFilters: [`lang:${lang}`],
         },
       }}
-      locales={ZH_LOCALES}
+      locales={searchLocales}
     />
   );
 };
@@ -195,7 +198,7 @@ function getCustomMDXComponent() {
               <p>
                 {t('ejectOnlyDescription').split('<link>')[0]}{' '}
                 <Link
-                  href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                  href={`${lang === 'en' ? '' : '/' + lang}/guide/basic/custom-theme`}
                 >
                   {t('customThemeLink')}
                 </Link>{' '}
@@ -209,7 +212,7 @@ function getCustomMDXComponent() {
             <p>
               {t('nonEjectableDescription').split('<link>')[0]}
               <Link
-                href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                href={`${lang === 'en' ? '' : '/' + lang}/guide/basic/custom-theme`}
               >
                 {' '}
                 {t('customThemeLink')}
@@ -234,6 +237,7 @@ export {
   HomeHero,
   HomeLayout,
   Layout,
+  Link,
   Search,
   PresetOutline as Outline,
   Tag,

@@ -1,0 +1,19 @@
+# توليد صفحات Markdown
+
+يستطيع Rspress إنشاء نسخة بصيغة Markdown من كل صفحة توثيق عند بناء الموقع. يمكن لأدوات الذكاء الاصطناعي قراءة محتوى الصفحة مباشرة دون عناصر التنقل أو تنسيق HTML.
+
+## تفعيل الميزة
+
+منذ الإصدار 2.1.0، أصبح خيار `llms` مفعّلًا تلقائيًا. يمكنك تحديده صراحة في ملف الإعدادات:
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({ llms: true });
+```
+
+## الوصول إلى الملفات
+
+شغّل `npm run build` ثم افتح مجلد `doc_build`. ستجد ملف `llms.txt` لفهرسة الصفحات وملف `llms-full.txt` الذي يجمع محتواها.
+
+لقراءة صفحة واحدة، استبدل الامتداد `.html` في عنوانها بالامتداد `.md`. مثلًا، يمكنك قراءة مقدمة الدليل على المسار `/ar/guide/start/introduction.md` بصيغة Markdown.

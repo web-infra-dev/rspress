@@ -1,4 +1,4 @@
-import { useLang } from '@rspress/core/runtime';
+import { useI18n, useLang } from '@rspress/core/runtime';
 import {
   copyToClipboard,
   IconCopy,
@@ -24,11 +24,12 @@ export function HomeInstall() {
   } | null>(null);
   const rippleId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t = useI18n<typeof import('i18n')>();
   const labels = {
-    command: isZh ? '复制初始化命令' : 'Copy create command',
-    agent: isZh ? '复制 Agent 初始化指引' : 'Copy setup prompt for your agent',
-    copied: isZh ? '已复制' : 'Copied!',
-    failed: isZh ? '复制失败，请重试。' : 'Copy failed. Please try again.',
+    command: t('copyCreateCommand'),
+    agent: t('copySetupPrompt'),
+    copied: t('promptCopiedText'),
+    failed: t('copyFailed'),
   };
 
   useEffect(() => {
@@ -79,7 +80,7 @@ export function HomeInstall() {
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.bar}>
+      <div className={styles.bar} dir="ltr">
         <button
           type="button"
           className={styles.command}
@@ -130,7 +131,7 @@ export function HomeInstall() {
           </span>
           <span className={styles.agentLabel}>
             <span key={copied === 'agent' ? 'copied' : 'agent'}>
-              {copied === 'agent' ? labels.copied : 'for Agent'}
+              {copied === 'agent' ? labels.copied : t('forAgent')}
             </span>
           </span>
         </button>

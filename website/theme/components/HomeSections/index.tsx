@@ -103,7 +103,9 @@ function Section(props: {
           ) : null}
         </div>
       </div>
-      <div className={styles.visual}>{props.visual}</div>
+      <div className={styles.visual} dir="ltr">
+        {props.visual}
+      </div>
     </section>
   );
 }
@@ -1103,7 +1105,7 @@ function ExtendVisual(props: { langPrefix?: string; yourPluginText: string }) {
 export function HomeSections() {
   const t = useI18n<typeof import('i18n')>();
   const lang = useLang();
-  const prefix = lang === 'zh' ? '/zh' : '';
+  const prefix = lang === 'en' ? '' : '/' + lang;
 
   return (
     <div className={styles.root}>
@@ -1163,7 +1165,7 @@ export function HomeSections() {
         reverse
         visual={
           <ExtendVisual
-            langPrefix={prefix}
+            langPrefix={lang === 'ar' ? '' : prefix}
             yourPluginText={t('homeYourPlugin')}
           />
         }
