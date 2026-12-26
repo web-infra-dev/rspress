@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 import './index.scss';
 
 export interface CalloutProps {
@@ -37,11 +37,24 @@ function capitalize(type: string) {
  * </div>
  */
 export function Callout({ type, title, children }: CalloutProps): ReactNode {
+  let heading: ReactNode = title ?? capitalize(type);
+  const first = Array.isArray(children) ? children[0] : children;
+  if (
+    title === undefined &&
+    isValidElement<{ 'data-callout-title'?: string; children: ReactNode }>(
+      first,
+    ) &&
+    first.props['data-callout-title'] !== undefined
+  ) {
+    heading = first.props.children;
+    children = Array.isArray(children) ? children.slice(1) : null;
+  }
+
   if (import.meta.env.SSG_MD) {
     return (
       <blockquote>
         <p>
-          <strong>{title ?? capitalize(type)}</strong>
+          <strong>{heading}</strong>
         </p>
         {children}
       </blockquote>
@@ -53,9 +66,7 @@ export function Callout({ type, title, children }: CalloutProps): ReactNode {
   if (isDetails) {
     return (
       <details className={`rp-callout rp-callout--${type}`}>
-        <summary className="rp-callout__title">
-          {title ?? capitalize(type)}
-        </summary>
+        <summary className="rp-callout__title">{heading}</summary>
         <div className="rp-callout__content">{children}</div>
       </details>
     );
@@ -63,7 +74,7 @@ export function Callout({ type, title, children }: CalloutProps): ReactNode {
 
   return (
     <div className={`rp-callout rp-callout--${type}`}>
-      <div className="rp-callout__title">{title ?? capitalize(type)}</div>
+      <div className="rp-callout__title">{heading}</div>
       <div className="rp-callout__content">{children}</div>
     </div>
   );
