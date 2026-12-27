@@ -343,6 +343,17 @@ for (const mode of ['dev', 'build'] as const) {
       expect(new Set([initialKey, firstKey, secondKey]).size).toBe(3);
     });
 
+    test('respects prevented root-relative links', async ({ page }) => {
+      const baseUrl = `http://localhost:${appPort}/docs/target`;
+      await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+      await page.getByRole('link', { name: 'Prevent route navigation' }).click();
+      await expect(
+        page.waitForURL(/\/docs\/source$/, { timeout: 1000 }),
+      ).rejects.toThrow();
+      await expect(page).toHaveURL(baseUrl);
+    });
+
     test('respects prevented hash links and hash links targeting a new tab', async ({
       page,
     }) => {
