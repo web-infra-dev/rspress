@@ -347,7 +347,9 @@ for (const mode of ['dev', 'build'] as const) {
       const baseUrl = `http://localhost:${appPort}/docs/target`;
       await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
-      await page.getByRole('link', { name: 'Prevent route navigation' }).click();
+      await page
+        .getByRole('link', { name: 'Prevent route navigation' })
+        .click();
       await expect(
         page.waitForURL(/\/docs\/source$/, { timeout: 1000 }),
       ).rejects.toThrow();
