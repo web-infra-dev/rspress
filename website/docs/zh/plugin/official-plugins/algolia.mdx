@@ -46,7 +46,7 @@ const Search = () => {
         apiKey: '599cec31baffa4868cae4e79f180729b', // 替换为自己的 algolia apiKey
         indexName: 'docsearch', // 替换为自己的 algolia indexName
       }}
-      locales={ZH_LOCALES} // 默认支持 zh 和 en
+      locales={ZH_LOCALES}
     />
   );
 };
@@ -86,15 +86,15 @@ type SearchProps = {
   /**
    * @link https://docsearch.algolia.com/docs/api
    */
-  docSearchProps?: DocSearchProps;
+  docSearchProps: DocSearchProps;
   locales?: Locales;
 };
 ```
 
 ### docSearchProps
 
-- 类型： `import('@docsearch/react').DocSearchProps`
-- 默认值： `undefined`
+- **类型**：`import('@docsearch/react').DocSearchProps`
+- **必填**
 
 `docSearchProps` 会直接透传给 `@docsearch/react` 中的 `<DocSearch />` 组件，具体类型信息可参考 [docsearch 文档](https://docsearch.algolia.com/docs/api)。
 
@@ -121,27 +121,37 @@ type Locales = Record<
 
 </details>
 
-- 示例：
+上面的示例通过 `locales={ZH_LOCALES}` 使用中文翻译。如需同时自定义英文文案，保留原有的 `docSearchProps`，在 `ZH_LOCALES` 的基础上添加 `en` 配置。
 
 ```tsx
-import { Search as PluginAlgoliaSearch, ZH_LOCALES } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
-<PluginAlgoliaSearch locales={ZH_LOCALES} />
-// 或者
-<PluginAlgoliaSearch
-  locales={{
-    en: {
-      placeholder: 'Search Documentation',
-      translations: {
-        button: {
-          buttonText: 'Search',
-          buttonAriaLabel: 'Search',
-        }
-      }
-    },
-    ...ZH_LOCALES,
-  }}
-/>
+export function Search() {
+  return (
+    <PluginAlgoliaSearch
+      docSearchProps={{
+        appId: 'YOUR_APP_ID',
+        apiKey: 'YOUR_SEARCH_API_KEY',
+        indexName: 'YOUR_INDEX_NAME',
+      }}
+      locales={{
+        ...ZH_LOCALES,
+        en: {
+          placeholder: 'Search Documentation',
+          translations: {
+            button: {
+              buttonText: 'Search',
+              buttonAriaLabel: 'Search',
+            },
+          },
+        },
+      }}
+    />
+  );
+}
 ```
 
 ## Algolia crawler 配置

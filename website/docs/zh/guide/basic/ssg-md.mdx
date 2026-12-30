@@ -112,24 +112,28 @@ renderToMarkdownString(<Article />);
 例如以下 MDX：
 
 ```mdx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # Hello
 
 Some **bold** text.
 
-<PackageManagerTabs command="install rspress" />
+<PackageManagerTabs command="install @rspress/core" />
 
-{window.title}
+{1 + 1}
 ```
 
 会被转换为如下组件：
 
 ```tsx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 function _createMdxContent() {
   return (
     <>
       {'# Hello\n\nSome **bold** text.\n'}
-      <PackageManagerTabs command="install rspress" />
-      {window.title}
+      <PackageManagerTabs command="install @rspress/core" />
+      {1 + 1}
     </>
   );
 }

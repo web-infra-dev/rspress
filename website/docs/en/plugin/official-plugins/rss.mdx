@@ -80,13 +80,17 @@ pluginRss({
     },
     {
       id: 'rspack',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rspack'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rspack'),
       title: 'Rspack Releases',
       language: 'en-US',
     },
     {
       id: 'rsbuild',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rsbuild'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rsbuild'),
       title: 'Rsbuild Releases',
       language: 'en-US',
     },
@@ -94,7 +98,7 @@ pluginRss({
 });
 ```
 
-The options above will generate four RSS files: `blog.xml`, `blog-zh.xml`, `rspack.xml`, `rsbuild.xml`, all located in the `rss` folder.
+When all four feeds have matching posts, Rspress writes `blog.xml`, `blog-zh.xml`, `rspack.xml`, and `rsbuild.xml` to `rss/`. For example, a post under `/zh/blog/` with `categories: [rspack]` in its frontmatter appears in both `blog-zh.xml` and `rspack.xml`. A post without `categories` can still match `blog.xml` or `blog-zh.xml` by path.
 
 ### Modifying the output path
 
