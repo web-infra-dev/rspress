@@ -121,7 +121,7 @@ type Locales = Record<
 
 </details>
 
-将 `ZH_LOCALES` 传给 `locales` 即可使用中文翻译。如果还需要自定义英文文案，可以合并两种语言的配置。
+上面的示例通过 `locales={ZH_LOCALES}` 使用中文翻译。如需同时自定义英文文案，保留原有的 `docSearchProps`，在 `ZH_LOCALES` 的基础上添加 `en` 配置。
 
 ```tsx
 import {

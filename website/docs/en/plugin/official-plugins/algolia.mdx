@@ -33,7 +33,10 @@ Then override the `Search` component with an Algolia-powered search box through 
 
 ```tsx
 // theme/index.tsx
-import { Search as PluginAlgoliaSearch } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
 const Search = () => {
   return (
@@ -43,6 +46,7 @@ const Search = () => {
         apiKey: '599cec31baffa4868cae4e79f180729b', // Replace with your own Algolia apiKey
         indexName: 'docsearch', // Replace with your own Algolia indexName
       }}
+      locales={ZH_LOCALES}
     />
   );
 };
@@ -117,7 +121,7 @@ For customizing translated text in different languages, Rspress provides the fol
 
 </details>
 
-Pass `ZH_LOCALES` to `locales` for Chinese translations. To customize English text as well, combine the two locales in the same object.
+The example above uses `locales={ZH_LOCALES}` for Chinese translations. To customize the English text as well, keep the same `docSearchProps` and extend `ZH_LOCALES` with an `en` entry.
 
 ```tsx
 import {
