@@ -73,22 +73,17 @@ export default defineConfig({
 
 ## MDX 编译插件
 
-在 Rspress 中，MDX 的编译基于 [unified](https://github.com/unifiedjs/unified) 完成，你可以通过 `markdown` 配置来添加相关的编译插件。比如
+Rspress 使用 [unified](https://github.com/unifiedjs/unified) 编译 MDX。可以在 `markdown` 中注册 remark 和 rehype 插件。例如，安装 `remark-breaks` 将换行转换为 `<br>`，安装 `rehype-slug` 为没有 ID 的标题添加 ID。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
+import rehypeSlug from 'rehype-slug';
+import remarkBreaks from 'remark-breaks';
 
 export default defineConfig({
   markdown: {
-    remarkPlugins: [
-      [
-        require('remark-autolink-headings'),
-        {
-          behavior: 'wrap',
-        },
-      ],
-    ],
-    rehypePlugins: [require('rehype-slug')],
+    remarkPlugins: [remarkBreaks],
+    rehypePlugins: [rehypeSlug],
   },
 });
 ```

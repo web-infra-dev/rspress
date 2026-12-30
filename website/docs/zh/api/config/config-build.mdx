@@ -29,7 +29,7 @@ export default defineConfig({
 });
 ```
 
-- 示例：使用 [tools.rspack](https://rsbuild.rs/zh/config/tools/rspack) 修改 Rspack 配置，比如注册一个 webpack 或 Rspack 插件。比如：
+- 示例：通过 [tools.rspack](https://rsbuild.rs/zh/config/tools/rspack) 注册插件。如果项目已配置 ESLint，可以让 `eslint-webpack-plugin` 只检查 `src/` 下的 JavaScript 文件，跳过构建时生成的模块。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -39,7 +39,7 @@ export default defineConfig({
     tools: {
       rspack: async config => {
         const { default: ESLintPlugin } = await import('eslint-webpack-plugin');
-        config.plugins?.push(new ESLintPlugin());
+        config.plugins?.push(new ESLintPlugin({ files: 'src/**/*.js' }));
         return config;
       },
     },
@@ -139,6 +139,6 @@ export default defineConfig({
 DEBUG=rsbuild rspress dev
 ```
 
-在执行后，`doc_build` 目录下会生成 `rsbuild.config.js` 文件，里面包含了完整的 `builderConfig`。
+终端会列出各构建环境的配置文件路径。例如，Web 构建默认将 `rsbuild.config.web.mjs` 和 `rspack.config.web.mjs` 写入 `doc_build/.rsbuild/`。
 
 > 请查看 [Rsbuild - 调试模式](https://rsbuild.rs/zh/guide/debug/debug-mode) 来了解更多调试 Rsbuild 的方法。

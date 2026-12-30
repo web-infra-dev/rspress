@@ -13,22 +13,15 @@ import { VersionBadge } from '../../../components/VersionBadge';
 - **类型**：`Array`
 - **默认值**：`[]`
 
-用于增加一些自定义 remark 插件。比如：
+配置 remark 插件。例如，使用 `remark-breaks` 将 Markdown 段落中的换行转换为 `<br>`。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
-import remarkAutolinkHeadings from 'remark-autolink-headings';
+import remarkBreaks from 'remark-breaks';
 
 export default defineConfig({
   markdown: {
-    remarkPlugins: [
-      [
-        remarkAutolinkHeadings,
-        {
-          behavior: 'wrap',
-        },
-      ],
-    ],
+    remarkPlugins: [remarkBreaks],
   },
 });
 ```

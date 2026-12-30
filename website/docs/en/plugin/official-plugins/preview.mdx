@@ -184,22 +184,30 @@ You can inject global scripts or styles into the iframe preview environment usin
 
 - **Using Tailwind CSS**: Since the iframe preview environment is a separate Rsbuild instance, if your previewed components depend on Tailwind CSS v4, configure `@rsbuild/plugin-tailwindcss` in `iframeOptions.builderConfig.plugins` and inject your Tailwind CSS entry via `preEntry`.
 
+For example, to load Tailwind CSS in an iframe, install `@rsbuild/plugin-tailwindcss` and `tailwindcss`, then [create `tailwind.css`](/ui/tailwindcss) in the project root.
+
 ```ts filename="rspress.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
 
-pluginPreview({
-  iframeOptions: {
-    builderConfig: {
-      plugins: [pluginTailwindcss()],
-      source: {
-        preEntry: [
-          '@vant/touch-emulator',
-          './src/dark-mode-observer.js',
-          './tailwind.css',
-        ],
+export default defineConfig({
+  plugins: [
+    pluginPreview({
+      iframeOptions: {
+        builderConfig: {
+          plugins: [pluginTailwindcss()],
+          source: {
+            preEntry: [
+              './tailwind.css',
+              // '@vant/touch-emulator',
+              // './src/dark-mode-observer.js',
+            ],
+          },
+        },
       },
-    },
-  },
+    }),
+  ],
 });
 ```
 

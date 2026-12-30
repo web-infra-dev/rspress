@@ -27,12 +27,12 @@ docs
 
 具体映射规则如下：
 
-| 文件路径        | 路由路径   | `cleanUrl: false` 路径 |
-| --------------- | ---------- | ---------------------- |
-| `index.md`      | `/`        | `/index.html`          |
-| `/zoo.md`       | `/zoo`     | `/zoo.html`            |
-| `/foo/index.md` | `/foo/`    | `/foo/index.html`      |
-| `/foo/bar.md`   | `/foo/bar` | `/foo/bar.html`        |
+| 文件路径        | 路由路径   | `route.cleanUrls: false` 路径 |
+| --------------- | ---------- | ----------------------------- |
+| `index.md`      | `/`        | `/index.html`                 |
+| `/zoo.md`       | `/zoo`     | `/zoo.html`                   |
+| `/foo/index.md` | `/foo/`    | `/foo/index.html`             |
+| `/foo/bar.md`   | `/foo/bar` | `/foo/bar.html`               |
 
 :::warning
 
@@ -94,11 +94,11 @@ import RouteConvention from '@zh/fragments/route-convention.mdx';
 
 ## 最佳实践
 
-我们推荐你将文档文件放在 `docs` 目录下，这样可以让你的项目更加清晰。而对于非文档内容，比如自定义组件、工具函数等，可以放到 `docs` 目录之外进行维护，如果放到 `docs` 目录，需要配合 `route.excludes` 使用。
+我们推荐你将文档文件放在 `docs` 目录下，这样可以让你的项目更加清晰。而对于非文档内容，比如自定义组件、工具函数等，可以放到 `docs` 目录之外进行维护，如果放到 `docs` 目录，需要配合 `route.exclude` 使用。
 
 :::tip
 
-如果要将自定义组件、文档片段放在 `docs` 目录，需要配合 `route.excludes` 使用，否则这些文件会被自动注册为路由，可能会导致一些意外的问题。
+如果要将自定义组件、文档片段放在 `docs` 目录，需要配合 `route.exclude` 使用，否则这些文件会被自动注册为路由，可能会导致一些意外的问题。
 
 :::
 

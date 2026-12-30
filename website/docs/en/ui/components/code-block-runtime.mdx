@@ -74,9 +74,11 @@ console.log('Not highlighted');`}
 
 You can use the `?raw` query to import file content as a string and pass it to the `code` prop. See [Rsbuild - Static Assets](https://rsbuild.rs/guide/basic/static-assets) for details.
 
+Save the source file as `_example.ts` next to `foo.mdx`. The leading underscore keeps Rspress from registering it as a page.
+
 ```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import codeContent from './example.ts?raw';
+import codeContent from './_example.ts?raw';
 
 <CodeBlockRuntime lang="ts" title="example.ts" code={codeContent} />
 ```
