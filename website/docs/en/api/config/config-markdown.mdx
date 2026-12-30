@@ -13,21 +13,15 @@ Use `markdown` to extend Markdown and MDX syntax, configure code highlighting, c
 - **Type**: `Array`
 - **Default**: `[]`
 
-Configures remark plugins. For example:
+Register remark plugins. For example, use `remark-breaks` to convert line breaks in Markdown paragraphs to `<br>` elements.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
+import remarkBreaks from 'remark-breaks';
 
 export default defineConfig({
   markdown: {
-    remarkPlugins: [
-      [
-        require('remark-autolink-headings'),
-        {
-          behavior: 'wrap',
-        },
-      ],
-    ],
+    remarkPlugins: [remarkBreaks],
   },
 });
 ```

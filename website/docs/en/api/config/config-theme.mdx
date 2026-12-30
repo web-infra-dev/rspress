@@ -20,25 +20,28 @@ export default defineConfig({
 
 ## nav
 
-- **Type**: `Array`
+- **Type**: `NavItem[] | Record<string, NavItem[]>`
 - **Default**: `[]`
 
-The `nav` configuration is an array of `NavItem` with the following types:
+Pass an array of navigation items or a map of version names to arrays for [multi-version sites](/guide/basic/multi-version). A single link has the following fields.
 
 ```ts
-interface NavItem {
+interface NavItemWithLink {
   // Navbar text
   text: string;
   // Navbar link
-  link: '/';
+  link: string;
   // Whether it is a download link
   download?: boolean;
   // Activation rules for navbar links
-  activeMatch: '^/$|^/';
+  activeMatch?: string;
   // Icon displayed before the navbar text
   icon?: string;
   // Tag displayed after the navbar text
   tag?: string;
+  position?: 'left' | 'right';
+  lang?: string;
+  rel?: string;
 }
 ```
 
@@ -71,14 +74,17 @@ export default defineConfig({
 You can also configure multi-level menus in the `nav` array with the following type:
 
 ```ts
-interface NavGroup {
-  text: string;
+import type { NavItem } from '@rspress/core';
+
+interface NavItemWithChildren {
+  text?: string;
   // submenu
   items: NavItem[];
   // Icon displayed before the navbar text
   icon?: string;
   // Tag displayed after the navbar text
   tag?: string;
+  position?: 'left' | 'right';
 }
 ```
 
@@ -465,19 +471,7 @@ export default defineConfig({
 - **Type**: `boolean`
 - **Default**: `false`
 
-Controls whether page transitions are animated. This is implemented with the [View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API). For example:
-
-> The animation is not configurable for now.
-
-```ts filename="rspress.config.ts"
-import { defineConfig } from '@rspress/core';
-
-export default defineConfig({
-  themeConfig: {
-    enableContentAnimation: true,
-  },
-});
-```
+The default theme in Rspress v2 currently ignores this option. To animate switches between light and dark mode, use [enableAppearanceAnimation](#enableappearanceanimation).
 
 ## enableAppearanceAnimation
 

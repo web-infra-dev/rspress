@@ -20,25 +20,28 @@ export default defineConfig({
 
 ## nav
 
-- **类型**：`Array`
+- **类型**：`NavItem[] | Record<string, NavItem[]>`
 - **默认值**：`[]`
 
-网站的导航栏。 `nav` 配置是 `NavItem` 的数组，具有以下类型：
+可以传入导航项数组，也可以在[多版本站点](/guide/basic/multi-version)中按版本名分别配置导航项数组。单个链接的字段如下。
 
 ```ts
-interface NavItem {
+interface NavItemWithLink {
   // 导航栏文本
   text: string;
   // 导航栏链接
-  link: '/';
+  link: string;
   // 是否为下载链接
   download?: boolean;
   // 导航栏链接的激活规则
-  activeMatch: '^/$|^/';
+  activeMatch?: string;
   // 显示在导航栏文本之前的图标
   icon?: string;
   // 显示在导航栏文本之后的标签
   tag?: string;
+  position?: 'left' | 'right';
+  lang?: string;
+  rel?: string;
 }
 ```
 
@@ -71,15 +74,18 @@ export default defineConfig({
 当然 `nav` 数组中也可以配置多级菜单，类型如下:
 
 ```ts
-interface NavGroup {
+import type { NavItem } from '@rspress/core';
+
+interface NavItemWithChildren {
   // 导航栏文本
-  text: string;
+  text?: string;
   // 子菜单
   items: NavItem[];
   // 显示在导航栏文本之前的图标
   icon?: string;
   // 显示在导航栏文本之后的标签
   tag?: string;
+  position?: 'left' | 'right';
 }
 ```
 
@@ -453,19 +459,7 @@ export default defineConfig({
 - **类型**：`boolean`
 - **默认值**：`false`
 
-在页面切换的时候是否显示转场动画，使用 [View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API) 实现。例如：
-
-> 转场动画暂时不能配置。
-
-```ts filename="rspress.config.ts"
-import { defineConfig } from '@rspress/core';
-
-export default defineConfig({
-  themeConfig: {
-    enableContentAnimation: true,
-  },
-});
-```
+Rspress v2 默认主题暂未实现页面切换动画，此选项目前不生效。如需在切换明暗主题时显示动画，请使用 [enableAppearanceAnimation](#enableappearanceanimation)。
 
 ## enableAppearanceAnimation
 

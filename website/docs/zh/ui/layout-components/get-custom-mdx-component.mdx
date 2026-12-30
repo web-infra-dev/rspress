@@ -20,7 +20,7 @@ function getCustomMDXComponent() {
 
   return {
     ...mdxComponents,
-    h1: props => (
+    h1: (props: React.ComponentProps<'h1'>) => (
       <>
         <H1 {...props} />
         <P>below h1</P>

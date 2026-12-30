@@ -73,22 +73,17 @@ export default defineConfig({
 
 ## MDX compilation
 
-Rspress compiles MDX with [unified](https://github.com/unifiedjs/unified). Add related compilation plugins through the `markdown` configuration. For example:
+Rspress compiles MDX with [unified](https://github.com/unifiedjs/unified). Register remark and rehype plugins in `markdown`. For example, install `remark-breaks` to turn line breaks into `<br>` elements and `rehype-slug` to add IDs to headings that lack them.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
+import rehypeSlug from 'rehype-slug';
+import remarkBreaks from 'remark-breaks';
 
 export default defineConfig({
   markdown: {
-    remarkPlugins: [
-      [
-        require('remark-autolink-headings'),
-        {
-          behavior: 'wrap',
-        },
-      ],
-    ],
-    rehypePlugins: [require('rehype-slug')],
+    remarkPlugins: [remarkBreaks],
+    rehypePlugins: [rehypeSlug],
   },
 });
 ```

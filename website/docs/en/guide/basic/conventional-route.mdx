@@ -27,12 +27,12 @@ Then `bar.md` is routed to `/foo/bar`, and `/foo/index.md` is routed to `/foo/`.
 
 The specific mapping rules are as follows:
 
-| filepath        | route path | `cleanUrl: false` path |
-| --------------- | ---------- | ---------------------- |
-| `index.md`      | `/`        | `/index.html`          |
-| `/zoo.md`       | `/zoo`     | `/zoo.html`            |
-| `/foo/index.md` | `/foo/`    | `/foo/index.html`      |
-| `/foo/bar.md`   | `/foo/bar` | `/foo/bar.html`        |
+| filepath        | route path | `route.cleanUrls: false` path |
+| --------------- | ---------- | ----------------------------- |
+| `index.md`      | `/`        | `/index.html`                 |
+| `/zoo.md`       | `/zoo`     | `/zoo.html`                   |
+| `/foo/index.md` | `/foo/`    | `/foo/index.html`             |
+| `/foo/bar.md`   | `/foo/bar` | `/foo/bar.html`               |
 
 :::warning
 

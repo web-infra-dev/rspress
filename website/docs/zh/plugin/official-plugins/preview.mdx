@@ -184,22 +184,30 @@ iframe 预览模式中的代码有单独的编译环境和运行环境。
 
 - **使用 Tailwind CSS**：因为 iframe 预览环境是独立的 Rsbuild 实例，所以如果你预览的组件依赖 Tailwind CSS v4，需要在 `iframeOptions.builderConfig.plugins` 中配置 `@rsbuild/plugin-tailwindcss`，并通过 `preEntry` 注入你的 Tailwind CSS 入口文件。
 
+例如，要在 iframe 中加载 Tailwind CSS，请安装 `@rsbuild/plugin-tailwindcss` 和 `tailwindcss`，并在项目根目录[创建 `tailwind.css`](/ui/tailwindcss)。
+
 ```ts filename="rspress.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
 
-pluginPreview({
-  iframeOptions: {
-    builderConfig: {
-      plugins: [pluginTailwindcss()],
-      source: {
-        preEntry: [
-          '@vant/touch-emulator',
-          './src/dark-mode-observer.js',
-          './tailwind.css',
-        ],
+export default defineConfig({
+  plugins: [
+    pluginPreview({
+      iframeOptions: {
+        builderConfig: {
+          plugins: [pluginTailwindcss()],
+          source: {
+            preEntry: [
+              './tailwind.css',
+              // '@vant/touch-emulator',
+              // './src/dark-mode-observer.js',
+            ],
+          },
+        },
       },
-    },
-  },
+    }),
+  ],
 });
 ```
 

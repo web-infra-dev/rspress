@@ -29,7 +29,7 @@ export default defineConfig({
 });
 ```
 
-- Example: Use [tools.rspack](https://rsbuild.rs/config/tools/rspack) to modify the Rspack configuration, such as registering a webpack or Rspack plugin:
+- Example: Use [tools.rspack](https://rsbuild.rs/config/tools/rspack) to register a plugin. If you already use ESLint, you can limit `eslint-webpack-plugin` to JavaScript files in `src/` so it skips generated modules.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -39,7 +39,7 @@ export default defineConfig({
     tools: {
       rspack: async config => {
         const { default: ESLintPlugin } = await import('eslint-webpack-plugin');
-        config.plugins?.push(new ESLintPlugin());
+        config.plugins?.push(new ESLintPlugin({ files: 'src/**/*.js' }));
         return config;
       },
     },
@@ -139,6 +139,6 @@ To inspect the default Rspack or Rsbuild config, set `DEBUG=rsbuild` when runnin
 DEBUG=rsbuild rspress dev
 ```
 
-After the command runs, Rspress creates `rsbuild.config.js` in the `doc_build` directory. The file contains the complete `builderConfig`.
+The terminal lists the generated config files for each build environment. For example, the web build writes `rsbuild.config.web.mjs` and `rspack.config.web.mjs` to `doc_build/.rsbuild/` by default.
 
 > See [Rsbuild - Debug Mode](https://rsbuild.rs/guide/debug/debug-mode) for more information about debugging Rsbuild.

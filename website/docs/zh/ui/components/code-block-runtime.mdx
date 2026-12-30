@@ -74,9 +74,11 @@ console.log('Not highlighted');`}
 
 可以使用 `?raw` query 将文件内容作为字符串导入，然后传递给 `code` prop。详见 [Rsbuild - 静态资源](https://rsbuild.rs/zh/guide/basic/static-assets)。
 
+将源码文件放在 `foo.mdx` 同级目录，命名为 `_example.ts`。文件名开头的下划线可以避免 Rspress 将它注册为页面。
+
 ```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
-import codeContent from './example.ts?raw';
+import codeContent from './_example.ts?raw';
 
 <CodeBlockRuntime lang="ts" title="example.ts" code={codeContent} />
 ```
