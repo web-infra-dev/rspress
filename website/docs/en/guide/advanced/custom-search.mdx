@@ -80,12 +80,15 @@ const onSearch: OnSearch = async (query, defaultSearchResult) => {
   console.log(defaultSearchResult);
   // const customResult = await searchQuery(query);
 
-  // Operate on the default search results directly.
-  defaultSearchResult.pop();
+  // Keep the default groups and show only page and section title matches.
+  for (const group of defaultSearchResult) {
+    group.result = group.result.filter(item => item.type !== 'content');
+  }
 
   // The return value is an array. Each item is a search source result that is added to the final search result.
   return [
     {
+      // Omit renderType to use the custom render function below.
       group: 'Custom',
       result: {
         list: [
@@ -143,7 +146,7 @@ export { afterSearch };
 
 ### render
 
-The `render` function will render the custom search source data in your `onSearch` hook. Therefore, it generally needs to be used together with `onSearch`. Here's how to use it:
+Append the following code to the same `search.tsx` file as the `onSearch` example. The module now exports both `onSearch` and `render`. For the `Custom` group, Rspress passes the `result` object returned by `onSearch` to `render`.
 
 ```tsx
 import type { RenderSearchFunction } from '@rspress/core/theme';

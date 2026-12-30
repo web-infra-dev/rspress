@@ -583,7 +583,15 @@ export default defineConfig({
 
 > 底层使用的是 [medium-zoom](https://github.com/francoischalifour/medium-zoom) 库来实现的。
 
-默认选择器为 `.rspress-doc img`。以下配置仅允许放大带有 `zoom` 类名的图片。
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+如果只想允许部分图片放大，可以将默认选择器 `.rspress-doc img` 改为 `img.zoom`，只匹配带有 `zoom` 类名的图片。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';

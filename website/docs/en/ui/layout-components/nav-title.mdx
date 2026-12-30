@@ -16,6 +16,18 @@ import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'My Site',
+  logo: '/logo.png',
+  logoText: 'My Site',
+});
+```
+
+To use different logos in light and dark modes, replace the image path with an object.
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  title: 'My Site',
   logo: {
     light: '/logo-light.png',
     dark: '/logo-dark.png',

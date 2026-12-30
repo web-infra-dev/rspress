@@ -583,7 +583,15 @@ Controls whether image zoom is enabled. It is enabled by default; set `mediumZoo
 
 > Image zoom is implemented with the [medium-zoom](https://github.com/francoischalifour/medium-zoom) library.
 
-The default selector is `.rspress-doc img`. The following example limits zoom to images with the `zoom` class.
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+To limit zoom to specific images, change the default selector from `.rspress-doc img` to a selector such as `img.zoom`.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';

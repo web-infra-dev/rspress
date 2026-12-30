@@ -127,12 +127,19 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 - **类型**：`(config: UserConfig, utils: ConfigUtils, isProd: boolean) => UserConfig | Promise<UserConfig>`
 
-`utils` 提供 `addPlugin`、`removePlugin` 和 `getI18nData`。可以从 `RspressPlugin` 推导它的类型。
+通过 `utils` 可以添加或移除插件，也可以读取当前构建的多语言文案。
 
 ```ts
+import type { TransformContext } from '@rsbuild/core';
 import type { RspressPlugin } from '@rspress/core';
 
-type ConfigUtils = Parameters<NonNullable<RspressPlugin['config']>>[1];
+interface ConfigUtils {
+  addPlugin: (plugin: RspressPlugin) => void;
+  removePlugin: (pluginName: string) => void;
+  getI18nData: (
+    context?: Pick<TransformContext, 'addDependency' | 'addMissingDependency'>,
+  ) => Promise<Record<string, Record<string, string>>>;
+}
 ```
 
 用于修改 Rspress 本身的配置，比如你想要修改文档的标题，可以通过 `config` 来实现：
@@ -324,8 +331,11 @@ export interface RouteMeta {
   routePath: string;
   // 不含语言和版本前缀的路由路径
   pureRoutePath: string;
+  // 源文件的绝对路径
   absolutePath: string;
+  // 源文件相对文档根目录的路径
   relativePath: string;
+  // 用于生成 chunk 文件名的页面名称
   pageName: string;
   lang: string;
   version: string;

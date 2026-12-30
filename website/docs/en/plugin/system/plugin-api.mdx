@@ -125,12 +125,19 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 - **Type**: `(config: UserConfig, utils: ConfigUtils, isProd: boolean) => UserConfig | Promise<UserConfig>`
 
-The `utils` parameter provides `addPlugin`, `removePlugin`, and `getI18nData`. You can derive its type from `RspressPlugin`.
+Use `utils` to add or remove plugins and read the translations for the current build.
 
 ```ts
+import type { TransformContext } from '@rsbuild/core';
 import type { RspressPlugin } from '@rspress/core';
 
-type ConfigUtils = Parameters<NonNullable<RspressPlugin['config']>>[1];
+interface ConfigUtils {
+  addPlugin: (plugin: RspressPlugin) => void;
+  removePlugin: (pluginName: string) => void;
+  getI18nData: (
+    context?: Pick<TransformContext, 'addDependency' | 'addMissingDependency'>,
+  ) => Promise<Record<string, Record<string, string>>>;
+}
 ```
 
 Modifies or extends the Rspress config itself. For example, use `config` to change the site title:
@@ -316,8 +323,11 @@ export interface RouteMeta {
   routePath: string;
   // Route path without language or version prefixes
   pureRoutePath: string;
+  // Absolute path to the source file
   absolutePath: string;
+  // Path relative to the docs root
   relativePath: string;
+  // Page name used in the chunk filename
   pageName: string;
   lang: string;
   version: string;
