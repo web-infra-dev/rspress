@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "typedoc": "0.28.20",
-    "typedoc-plugin-markdown": "4.14.1"
+    "typedoc-plugin-markdown": "4.14.2"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.61.2",
