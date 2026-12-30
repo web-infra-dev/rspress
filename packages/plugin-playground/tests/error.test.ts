@@ -33,7 +33,7 @@ describe('plugin-playground errors', () => {
           false,
         ),
       ).rejects.toThrow(
-        `[Playground]: Failed to parse ${filepath}.\nCould not parse expression with acorn`,
+        `[Playground]: Failed to parse ${filepath}.\nCould not parse expression with SWC Next`,
       );
     } finally {
       await rm(tempDir, { recursive: true, force: true });

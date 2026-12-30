@@ -1,0 +1,16 @@
+[package]
+name = "rspress_mdx"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+swc_next_markdown_parser = "=0.13.0"
+napi = "3"
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"

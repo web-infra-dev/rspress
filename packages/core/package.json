@@ -72,6 +72,7 @@
     "@rspress/shared": "workspace:*",
     "@shikijs/rehype": "^4.2.0",
     "@shikijs/transformers": "^4.2.0",
+    "@swc-next/parser": "^0.12.0",
     "@types/mdast": "^4.0.4",
     "@types/react": "^19.3.4",
     "@unhead/react": "^2.1.19",

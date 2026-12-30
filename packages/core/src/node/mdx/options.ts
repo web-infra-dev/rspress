@@ -12,6 +12,7 @@ import type { PluggableList } from 'unified';
 import type { PluginDriver } from '../PluginDriver';
 import type { RouteService } from '../route/RouteService';
 import { remarkSplitMdx } from '../ssg-md/remarkSplitMdx';
+import { nativeMdx } from './nativeMdx';
 import { recmaCodeBlockIcon } from './recmaPlugins/codeBlockIcon';
 import { rehypeCodeMeta } from './rehypePlugins/codeMeta';
 import { rehypeHeaderAnchor } from './rehypePlugins/headerAnchor';
@@ -22,6 +23,7 @@ import { remarkFileCodeBlock } from './remarkPlugins/fileCodeBlock';
 import { type ImageSizeLoader, remarkImage } from './remarkPlugins/image';
 import { remarkLink } from './remarkPlugins/link';
 import { remarkToc } from './remarkPlugins/toc';
+import { swcMdx } from './swcMdx';
 
 export async function createMDXOptions(options: {
   docDirectory: string;
@@ -75,9 +77,11 @@ export async function createMDXOptions(options: {
     providerImportSource: '@mdx-js/react',
     format,
     remarkPlugins: [
+      format === 'mdx' && swcMdx,
       remarkGFM,
       cjkFriendlyEmphasis && remarkCjkFriendly,
       cjkFriendlyEmphasis && remarkCjkFriendlyGfmStrikethrough,
+      format === 'mdx' && cjkFriendlyEmphasis && nativeMdx,
       [
         remarkToc,
         {

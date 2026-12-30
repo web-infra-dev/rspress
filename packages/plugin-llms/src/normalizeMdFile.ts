@@ -2,9 +2,11 @@ import {
   type RouteService,
   remarkFileCodeBlock,
   remarkLink,
+  swcMdx,
 } from '@rspress/core';
 import type { Root } from 'mdast';
-import remarkMdx from 'remark-mdx';
+// Register the MDX node types on mdast.
+import type {} from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import remarkStringify from 'remark-stringify';
 import { type PluggableList, type Plugin, unified } from 'unified';
@@ -53,7 +55,7 @@ async function normalizeMdFile(
 ): Promise<string> {
   const compiler = unified()
     .use(remarkParse)
-    .use(isMd ? noopPlugin : remarkMdx)
+    .use(isMd ? [] : [swcMdx])
     .use(remarkFileCodeBlock, {
       filepath,
       docDirectory,

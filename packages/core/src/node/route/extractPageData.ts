@@ -10,11 +10,12 @@ import {
 import { extractTextAndId, loadFrontMatter } from '@rspress/shared/node-utils';
 import type { Node, Nodes, Root } from 'mdast';
 import remarkGFM from 'remark-gfm';
-import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { importStatementRegex } from '../constants';
+import { nativeMdx } from '../mdx/nativeMdx';
 import { parseToc } from '../mdx/remarkPlugins/toc';
+import { swcMdx } from '../mdx/swcMdx';
 import { flattenMdxContent } from '../utils';
 import { applyReplaceRules } from '../utils/applyReplaceRules';
 import type { RouteService } from './RouteService';
@@ -54,7 +55,11 @@ interface ExtractPageDataOptions {
  * Reusing the processor avoids the overhead of creating a new instance for each file
  */
 const processor = unified().use(remarkParse).use(remarkGFM);
-const mdxProcessor = unified().use(remarkParse).use(remarkGFM).use(remarkMdx);
+const mdxProcessor = unified()
+  .use(remarkParse)
+  .use(remarkGFM)
+  .use(swcMdx)
+  .use(nativeMdx);
 
 /**
  * Extract text content from a node recursively
