@@ -9,7 +9,7 @@ tag: deprecated
 
 - **Type**: `() => PageDataLegacy`
 
-The hook returns `{ page, siteData }` on both the server and the client. Read the current page title from `page.title` and the list of pages from `siteData.pages`.
+On both the server and the client, `usePageData` returns `{ page, siteData }`. Use `page.title`, `page.routePath`, and `page.frontmatter` to read the current page’s metadata. The `siteData` object contains the site configuration and the list of pages (`siteData.pages`).
 
 > Capabilities have been split into [`usePage`](./use-page), [`usePages`](./use-pages), and [`useSite`](./use-site); prefer these dedicated hooks as needed.
 

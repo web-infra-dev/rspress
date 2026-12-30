@@ -36,8 +36,8 @@ docs
     │   └── theme.mdx
     └── runtime
         ├── _meta.json
-        ├── hooks.mdx
-        └── components.mdx
+        ├── use-page.mdx
+        └── use-site.mdx
 ```
 
 ```mdx filename="api/index.md"
@@ -57,7 +57,17 @@ This is the API overview page.
 ]
 ```
 
-The generated Overview page looks like:
+Each directory becomes a group. By default, Rspress lists the H2 headings of each article under its title. For example, the following article adds two links to the `basic` card in the Config group.
+
+```mdx filename="api/config/basic.mdx"
+# basic
+
+## title
+
+## description
+```
+
+In this preview, the Runtime articles have no H2 headings, so only their titles appear. Try filtering by `description` or `usePage`. The links open the corresponding pages on this site.
 
 import { Overview } from '@rspress/core/theme';
 import { Border } from '../../../components/Border';
@@ -90,25 +100,8 @@ import { Border } from '../../../components/Border';
       {
         name: 'Runtime',
         items: [
-          {
-            text: 'hooks',
-            link: '/ui/hooks/',
-            items: [
-              { text: 'usePage', link: '/ui/hooks/use-page' },
-              { text: 'useSite', link: '/ui/hooks/use-site' },
-            ],
-          },
-          {
-            text: 'components',
-            link: '/ui/runtime-components/',
-            items: [
-              { text: 'Head', link: '/ui/runtime-components/head' },
-              {
-                text: 'BrowserOnly',
-                link: '/ui/runtime-components/browser-only',
-              },
-            ],
-          },
+          { text: 'usePage', link: '/ui/hooks/use-page' },
+          { text: 'useSite', link: '/ui/hooks/use-site' },
         ],
       },
     ]}

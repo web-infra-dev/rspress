@@ -36,8 +36,8 @@ docs
     │   └── theme.mdx
     └── runtime
         ├── _meta.json
-        ├── hooks.mdx
-        └── components.mdx
+        ├── use-page.mdx
+        └── use-site.mdx
 ```
 
 ```mdx filename="api/index.md"
@@ -57,7 +57,17 @@ title: API Overview
 ]
 ```
 
-生成的 Overview 页面如下：
+每个目录对应一个分组。Rspress 默认在文章标题下列出该文的二级标题。例如，下面这篇文章会在 Config 分组的 `basic` 卡片中生成两个链接。
+
+```mdx filename="api/config/basic.mdx"
+# basic
+
+## title
+
+## description
+```
+
+下面的示例中，Runtime 分组的两篇文章都没有二级标题，因此只显示文章标题。可以输入 `description` 或 `usePage` 试试筛选效果。示例中的链接会打开本站对应的文档。
 
 import { Overview } from '@rspress/core/theme';
 import { Border } from '../../../components/Border';
@@ -90,25 +100,8 @@ import { Border } from '../../../components/Border';
       {
         name: 'Runtime',
         items: [
-          {
-            text: 'hooks',
-            link: '/zh/ui/hooks/',
-            items: [
-              { text: 'usePage', link: '/zh/ui/hooks/use-page' },
-              { text: 'useSite', link: '/zh/ui/hooks/use-site' },
-            ],
-          },
-          {
-            text: 'components',
-            link: '/zh/ui/runtime-components/',
-            items: [
-              { text: 'Head', link: '/zh/ui/runtime-components/head' },
-              {
-                text: 'BrowserOnly',
-                link: '/zh/ui/runtime-components/browser-only',
-              },
-            ],
-          },
+          { text: 'usePage', link: '/zh/ui/hooks/use-page' },
+          { text: 'useSite', link: '/zh/ui/hooks/use-site' },
         ],
       },
     ]}
