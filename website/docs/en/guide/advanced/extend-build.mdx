@@ -10,19 +10,15 @@ Rspress builds docs with [Rsbuild](https://github.com/web-infra-dev/rsbuild).
 
 ### Configure Rsbuild
 
-Rsbuild provides a rich set of build options. Customize them through [builderConfig](/api/config/config-build.html#builderconfig). For example, change the output directory to `doc_dist`:
+Rsbuild provides a rich set of build options. Customize them through [builderConfig](/api/config/config-build.html#builderconfig).
+
+To change the output directory for HTML, static assets, and the sitemap together, set [outDir](/api/config/config-basic#outdir) at the top level.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  builderConfig: {
-    output: {
-      distPath: {
-        root: 'doc_dist',
-      },
-    },
-  },
+  outDir: 'doc_dist',
 });
 ```
 

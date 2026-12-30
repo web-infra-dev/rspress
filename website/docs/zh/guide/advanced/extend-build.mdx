@@ -12,19 +12,13 @@ Rspress 底层基于 [Rsbuild](https://github.com/web-infra-dev/rsbuild) 来进�
 
 Rsbuild 提供了丰富的构建配置，你可以使用 [builderConfig](/api/config/config-build.html#builderconfig) 来自定义这些配置项。
 
-比如，将产物目录修改为 `doc_dist`：
+如需将 HTML、静态资源和站点地图输出到同一目录，请设置顶层配置 [outDir](/api/config/config-basic#outdir)。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  builderConfig: {
-    output: {
-      distPath: {
-        root: 'doc_dist',
-      },
-    },
-  },
+  outDir: 'doc_dist',
 });
 ```
 

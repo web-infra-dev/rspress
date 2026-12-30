@@ -80,13 +80,17 @@ pluginRss({
     },
     {
       id: 'rspack',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rspack'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rspack'),
       title: 'Rspack Releases',
       language: 'en-US',
     },
     {
       id: 'rsbuild',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rsbuild'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rsbuild'),
       title: 'Rsbuild Releases',
       language: 'en-US',
     },

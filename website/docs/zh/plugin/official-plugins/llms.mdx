@@ -150,7 +150,7 @@ interface LlmsFullTxt {
 }
 export interface Options {
   llmsTxt?: false | LlmsTxt;
-  mdFiles?: false | MdFiles;;
+  mdFiles?: false | MdFiles;
   llmsFullTxt?: false | LlmsFullTxt;
   include?: (context: { page: PageIndexInfo }) => boolean;
   exclude?: (context: { page: PageIndexInfo }) => boolean;
@@ -167,7 +167,7 @@ export interface Options {
 {
   llmsTxt: { name: 'llms.txt' },
   llmsFullTxt: { name: 'llms-full.txt' },
-  mdFiles: true
+  mdFiles: { mdxToMd: false, remarkPlugins: [] }
 }
 ```
 
@@ -178,14 +178,14 @@ export interface Options {
   {
     llmsTxt: { name: 'llms.txt' },
     llmsFullTxt: { name: 'llms-full.txt' },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === config.lang,
   },
   // 根据 locales 配置自动生成其他语言
   {
     llmsTxt: { name: `${lang}/llms.txt` },
     llmsFullTxt: { name: `${lang}/llms-full.txt` },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === lang,
   },
   // ...
@@ -241,6 +241,7 @@ export interface LlmsTxt {
 ```ts
 pluginLlms({
   llmsTxt: {
+    name: 'llms.txt',
     onTitleGenerate: ({ title, description }) => {
       return `# ${title} - llms.txt
 
@@ -431,9 +432,15 @@ type LlmsViewOptionsItem =
 ```ts
 // rspress.config.ts
 import { defineConfig } from '@rspress/core';
-defineConfig({
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
   llms: false,
   lang: 'en',
+  locales: [
+    { lang: 'en', label: 'English' },
+    { lang: 'zh', label: '中文' },
+  ],
   plugins: [
     pluginLlms([
       {

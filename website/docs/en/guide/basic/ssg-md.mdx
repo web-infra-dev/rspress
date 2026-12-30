@@ -112,24 +112,28 @@ In principle, this API works for any site built with React; see [react-render-to
 For example, the following MDX:
 
 ```mdx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # Hello
 
 Some **bold** text.
 
-<PackageManagerTabs command="install rspress" />
+<PackageManagerTabs command="install @rspress/core" />
 
-{window.title}
+{1 + 1}
 ```
 
 It is transformed into a component like this:
 
 ```tsx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 function _createMdxContent() {
   return (
     <>
       {'# Hello\n\nSome **bold** text.\n'}
-      <PackageManagerTabs command="install rspress" />
-      {window.title}
+      <PackageManagerTabs command="install @rspress/core" />
+      {1 + 1}
     </>
   );
 }
