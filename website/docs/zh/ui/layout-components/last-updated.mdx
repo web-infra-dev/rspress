@@ -58,3 +58,5 @@ export default defineConfig({
 回调函数会收到 `{ name, email, filePath }`（来自 `git log` 的作者信息以及源文件路径），返回值即为要展示的字符串。
 
 如需自定义展示文案或时间格式，可通过 `rspress eject LastUpdated` 导出并修改 `theme/components/LastUpdated/index.tsx`。
+
+导出的组件引入了 SCSS，请参考[自定义主题中的 Sass 配置](/guide/basic/custom-theme#eject)。

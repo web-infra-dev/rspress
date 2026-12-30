@@ -12,11 +12,16 @@ overviewHeaders: []
 通过 [自定义主题](/guide/basic/custom-theme) 来进行修改或覆盖：
 
 ```tsx filename="theme/index.tsx"
-import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+import {
+  HomeLayout as BasicHomeLayout,
+  type HomeLayoutProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeLayout() {
-  return <BasicHomeLayout />;
+export function HomeLayout(props: HomeLayoutProps) {
+  return <BasicHomeLayout {...props} />;
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 `HomeLayout` 组件会通过 [`useFrontmatter`](/ui/hooks/use-frontmatter) 读取 frontmatter 中的 `hero` 和 `features` 配置。关于详细配置项，请参考 [Frontmatter 配置](/api/config/config-frontmatter#hero)。
@@ -26,11 +31,15 @@ export default function HomeLayout() {
 通过插槽属性，可以在各区域前后插入自定义内容：
 
 ```tsx filename="theme/index.tsx"
-import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+import {
+  HomeLayout as BasicHomeLayout,
+  type HomeLayoutProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeLayout() {
+export function HomeLayout(props: HomeLayoutProps) {
   return (
     <BasicHomeLayout
+      {...props}
       beforeHero={<div>Hero 区域之前的内容</div>}
       afterHero={<div>Hero 区域之后的内容</div>}
       beforeFeatures={<div>Features 区域之前的内容</div>}
@@ -40,6 +49,8 @@ export default function HomeLayout() {
     />
   );
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 ## Props

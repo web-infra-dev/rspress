@@ -58,3 +58,5 @@ export default defineConfig({
 The callback receives `{ name, email, filePath }` (the commit author info from `git log` and the source file path) and returns the string to render.
 
 To customize the display text or time format, you can export and modify `theme/components/LastUpdated/index.tsx` using `rspress eject LastUpdated`.
+
+The ejected component imports SCSS. See [Sass setup for ejected components](/guide/basic/custom-theme#eject).

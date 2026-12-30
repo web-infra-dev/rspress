@@ -84,8 +84,14 @@ Rspress 提供了一套设计完整的默认主题，在视觉效果和阅读体
 当 CSS 变量无法满足定制需求时，你可以使用 `rspress eject` 命令将内置组件的源代码复制到项目的主题目录中，实现完全自定义。
 
 ```bash
-# 将 Nav 组件导出到 theme 目录
-npx rspress eject Nav
+npx rspress eject Root
+```
+
+在 `theme/index.tsx` 中重新导出 [Root](/ui/layout-components/root)，即可使用本地组件。
+
+```tsx filename="theme/index.tsx"
+export { Root } from './components/Root';
+export * from '@rspress/core/theme-original';
 ```
 
 #### 导航栏、侧边栏 tag

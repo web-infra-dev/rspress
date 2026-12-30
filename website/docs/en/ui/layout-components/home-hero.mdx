@@ -11,12 +11,17 @@ This component is part of the [homepage](/guide/basic/home-page). `HomeHero` ren
 
 Modify or override through [custom theme](/guide/basic/custom-theme).
 
-```tsx
-import { HomeHero as BasicHomeHero } from '@rspress/core/theme-original';
+```tsx filename="theme/index.tsx"
+import {
+  HomeHero as BasicHomeHero,
+  type HomeHeroProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeHero() {
-  return <BasicHomeHero />;
+export function HomeHero(props: HomeHeroProps) {
+  return <BasicHomeHero {...props} />;
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 The `HomeHero` component reads the `hero` configuration from frontmatter through [`useFrontmatter`](/ui/hooks/use-frontmatter). For detailed `hero` configuration options, refer to [Frontmatter Configuration](/api/config/config-frontmatter#hero).

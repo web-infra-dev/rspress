@@ -46,41 +46,28 @@ export function pluginForDoc(): RspressPlugin {
 
 用于添加全局组件，传入一个数组，数组中的每一项都是一个组件的绝对路径，使用方式如下：
 
-```tsx filename="plugin.ts"
+```ts filename="plugin.ts"
+import path from 'node:path';
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
-  // 组件路径
-  const componentPath = path.join(__dirname, 'foo.tsx');
   return {
-    // 插件名称
     name: 'plugin-comp',
-    // 全局组件的路径
-    globalUIComponents: [componentPath],
+    globalUIComponents: [path.join(__dirname, 'foo.tsx')],
   };
 }
 ```
 
 `globalUIComponents` 的每一项可以是一个字符串，代表组件的文件路径；也可以是一个数组，第一项为组件的文件路径，第二项为组件的 props 对象，比如：
 
-```ts filename="rspress.config.ts"
-import { defineConfig } from '@rspress/core';
+```ts filename="plugin.ts"
+import path from 'node:path';
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginForDoc(): RspressPlugin {
-  // component path
-  const componentPath = path.join(__dirname, 'foo.tsx');
   return {
-    // plugin name
     name: 'plugin-comp',
-    globalUIComponents: [
-      [
-        path.join(__dirname, 'components', 'MyComponent.tsx'),
-        {
-          foo: 'bar',
-        },
-      ],
-    ],
+    globalUIComponents: [[path.join(__dirname, 'foo.tsx'), { foo: 'bar' }]],
   };
 }
 ```
@@ -175,11 +162,11 @@ export function pluginForDoc(): RspressPlugin {
     config(config, utils) {
       // 添加插件
       utils.addPlugin({
-        name: 'plugin-name',
+        name: 'extra-plugin',
         // ...插件的其他配置
       });
       // 通过插件名称来删除插件
-      utils.removePlugin('plugin-name');
+      utils.removePlugin('extra-plugin');
       return config;
     },
   };

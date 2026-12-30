@@ -697,6 +697,7 @@ export default defineConfig({
 Each `globalUIComponents` item can be either a component file path string or a tuple. In the tuple form, the first item is the component file path and the second item is the component props. For example:
 
 ```ts filename="rspress.config.ts"
+import path from 'node:path';
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

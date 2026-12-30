@@ -84,8 +84,14 @@ The default theme exposes CSS variables for theme colors, code blocks, homepage 
 When CSS variables cannot meet your customization needs, you can use the `rspress eject` command to copy the source code of built-in components to your project's theme directory for complete customization.
 
 ```bash
-# Export nav component to theme directory
-npx rspress eject Nav
+npx rspress eject Root
+```
+
+Re-export [Root](/ui/layout-components/root) from `theme/index.tsx` to use your local copy.
+
+```tsx filename="theme/index.tsx"
+export { Root } from './components/Root';
+export * from '@rspress/core/theme-original';
 ```
 
 #### Navbar and sidebar tags

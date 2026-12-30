@@ -26,7 +26,7 @@ import { PackageManagerTabs } from '@rspress/core/theme';
 
 ### 1. 安装插件
 
-使用此插件时，在配置中设置 `llms: false`，关闭内置的 SSG-MD 生成：
+使用此插件时，设置 `llms: false` 关闭内置的 SSG-MD。如果页面也无法在服务端渲染为 HTML，再按下例设置 `ssg: false`。如果只需关闭 SSG-MD，可省略 `ssg` 配置。
 
 ```ts
 // rspress.config.ts
@@ -35,6 +35,7 @@ import { pluginLlms } from '@rspress/plugin-llms';
 
 export default defineConfig({
   llms: false,
+  ssg: false,
   plugins: [pluginLlms()],
 });
 ```
@@ -111,6 +112,12 @@ export * from '@rspress/core/theme-original';
 为指定页面增加复制按钮，示例：
 
 ```mdx filename="docs/hello-world.mdx"
+import {
+  LlmsContainer,
+  LlmsCopyButton,
+  LlmsViewOptions,
+} from '@rspress/plugin-llms/runtime';
+
 # Hello world
 
 <LlmsContainer>
