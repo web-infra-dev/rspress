@@ -33,7 +33,7 @@ The value of `search.searchHooks` is a file path. This file exports hook logic s
 
 ## Hook functions in searchHooks
 
-The `searchHooks` module supports `beforeSearch`, `onSearch`, `afterRender`, and `render`.
+The `searchHooks` module supports `beforeSearch`, `onSearch`, `afterSearch`, and `render`.
 
 :::tip
 
@@ -72,7 +72,6 @@ Example:
 
 ```ts
 import type { OnSearch } from '@rspress/core/theme';
-import { RenderType } from '@rspress/core/theme';
 
 const onSearch: OnSearch = async (query, defaultSearchResult) => {
   // Request data based on query
@@ -100,7 +99,6 @@ const onSearch: OnSearch = async (query, defaultSearchResult) => {
           },
         ],
       },
-      renderType: RenderType.Custom,
     },
   ];
 };
@@ -111,10 +109,12 @@ export { onSearch };
 The `onSearch` hook returns an array of search source results. Each item has the following structure:
 
 ```ts
-{
+import type { RenderType } from '@rspress/core/theme';
+
+interface SearchResult {
   group: string; // The search result group name displayed in the UI.
   result: unknown;
-  renderType: RenderType; // The type of the search result, which can be `RenderType.Default` or `RenderType.Custom`. `RenderType.custom` by default.
+  renderType?: RenderType; // Defaults to RenderType.Custom.
 }
 ```
 
@@ -122,7 +122,7 @@ The `onSearch` hook returns an array of search source results. Each item has the
 
 ### afterSearch
 
-The `afterSearch` hook runs after search results are rendered. Use it to access the final search keywords and results.
+The `afterSearch` hook receives the final query and combined results before the search panel renders them.
 
 > This hook supports asynchronous operations.
 
@@ -148,8 +148,6 @@ The `render` function will render the custom search source data in your `onSearc
 ```tsx
 import type { RenderSearchFunction } from '@rspress/core/theme';
 
-// The above OnSearch hook implementation is skipped
-
 interface ResultData {
   list: {
     title: string;
@@ -162,7 +160,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   return (
     <div>
       {item.list.map(i => (
-        <div>
+        <div key={i.path}>
           <a href={i.path}>{i.title}</a>
         </div>
       ))}
@@ -170,7 +168,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   );
 };
 
-export { onSearch, render };
+export { render };
 ```
 
 The result is as follows:

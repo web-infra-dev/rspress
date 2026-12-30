@@ -187,10 +187,10 @@ The core difference between the two modes lies in the HTML file content:
 4. **Dynamic import in `useEffect`**: For third-party libraries that depend on browser APIs, use dynamic imports in `useEffect`
 
    ```tsx
-   import { useEffect, useState } from 'react';
+   import { type ComponentType, useEffect, useState } from 'react';
 
    function MyComponent() {
-     const [Editor, setEditor] = useState(null);
+     const [Editor, setEditor] = useState<ComponentType | null>(null);
 
      useEffect(() => {
        import('some-browser-only-library').then(mod => {

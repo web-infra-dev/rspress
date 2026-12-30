@@ -123,15 +123,14 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 ### config
 
-- **Type**: `(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
+- **Type**: `(config: UserConfig, utils: ConfigUtils, isProd: boolean) => UserConfig | Promise<UserConfig>`
 
-The type of `ConfigUtils` is as follows:
+The `utils` parameter provides `addPlugin`, `removePlugin`, and `getI18nData`. You can derive its type from `RspressPlugin`.
 
 ```ts
-interface ConfigUtils {
-  addPlugin: (plugin: RspressPlugin) => void;
-  removePlugin: (pluginName: string) => void;
-}
+import type { RspressPlugin } from '@rspress/core';
+
+type ConfigUtils = Parameters<NonNullable<RspressPlugin['config']>>[1];
 ```
 
 Modifies or extends the Rspress config itself. For example, use `config` to change the site title:
@@ -180,7 +179,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### beforeBuild/afterBuild
 
-- **Type**: `(config: DocConfig, isProd: boolean) => void | Promise<void>`
+- **Type**: `(config: UserConfig, isProd: boolean) => void | Promise<void>`
 
 Runs operations before or after the docs are built. The first parameter is the resolved docs config, and the second parameter indicates whether the current build is production:
 
@@ -208,7 +207,7 @@ When `beforeBuild` runs, all plugins' `config` hooks have already been processed
 
 ### markdown
 
-- **Type**: `{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
+- **Type**: `{ remarkPlugins?: PluggableList; rehypePlugins?: PluggableList; globalComponents?: string[] }`
 
 Extends Markdown/MDX compilation. Use `markdown` to add custom remark/rehype plugins or MDX `globalComponents`:
 
@@ -235,7 +234,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### extendPageData
 
-- **Type**: `(pageData: PageData) => void | Promise<void>`
+- **Type**: `(pageData: PageIndexInfo, isProd: boolean) => void | Promise<void>`
 
 ```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
@@ -244,29 +243,28 @@ export function pluginForDoc(): RspressPlugin {
   return {
     name: 'plugin-name',
     // Extend the page data
-    extendPageData(pageData, isProd) {
-      // You can add or modify properties on the pageData object
-      pageData.a = 1;
+    extendPageData(pageData) {
+      Object.assign(pageData, { headingCount: pageData.toc.length });
     },
   };
 }
 ```
 
-After extending the page data, you can access the page data through the `usePageData` hook in the theme.
+Read the custom field with `usePage` and check its type before rendering it.
 
 ```tsx
-import { usePageData } from '@rspress/core/runtime';
+import { usePage } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const { page } = usePageData();
-  // page.a === 1
-  return <div>{page.a}</div>;
+  const { page } = usePage();
+  const count = page.headingCount;
+  return typeof count === 'number' ? <div>{count}</div> : null;
 }
 ```
 
 ### addPages
 
-- **Type**: `(config: UserConfig) => AdditionalPage[] | Promise<AdditionalPage[]>`
+- **Type**: `(config: UserConfig, isProd: boolean) => AdditionalPage[] | Promise<AdditionalPage[]>`
 
 The `config` parameter is the docs config from `rspress.config.ts`, and the `AdditionalPage` type is:
 
@@ -309,20 +307,20 @@ export function docPluginDemo(): RspressPlugin {
 
 ### routeGenerated
 
-- **Type**: `(routeMeta: RouteMeta[]) => void | Promise<void>`
+- **Type**: `(routes: RouteMeta[], isProd: boolean) => void | Promise<void>`
 
 This hook receives all route metadata. Each route metadata item has the following structure:
 
 ```ts
 export interface RouteMeta {
-  // route path
   routePath: string;
-  // file absolute path
+  // Route path without language or version prefixes
+  pureRoutePath: string;
   absolutePath: string;
-  // The page name, as part of the chunk filename
+  relativePath: string;
   pageName: string;
-  // language of the current route
   lang: string;
+  version: string;
 }
 ```
 
@@ -439,7 +437,10 @@ If your plugin also provides runtime components, read these texts with the `useI
 import { useI18n } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const t = useI18n();
+  const t = useI18n<{
+    customKey: Record<string, string>;
+    anotherKey: Record<string, string>;
+  }>();
   return <div>{t('customKey')}</div>;
 }
 ```

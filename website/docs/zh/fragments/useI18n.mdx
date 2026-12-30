@@ -1,4 +1,4 @@
-Rspress 提供了 [`useI18n`](/ui/hooks/use-i18n) 这个 hook 来获取国际化文本，使用方式如下：
+使用 `useI18n()` 可以读取 `editLinkText` 等内置文案。
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';
@@ -6,7 +6,7 @@ import { useI18n } from '@rspress/core/runtime';
 const MyComponent = () => {
   const t = useI18n();
 
-  return <div>{t('gettingStarted')}</div>;
+  return <div>{t('editLinkText')}</div>;
 };
 ```
 
@@ -15,6 +15,7 @@ const MyComponent = () => {
 ```json
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "paths": {
       "i18n": ["./i18n.json"]
     }
@@ -22,7 +23,7 @@ const MyComponent = () => {
 }
 ```
 
-然后在组件中这样使用:
+如果 `i18n.json` 中定义了 `gettingStarted`，将该文件的类型传给 `useI18n` 即可读取这个键。
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';

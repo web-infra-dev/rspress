@@ -219,13 +219,13 @@ export default defineConfig({
 
 ## 自定义组件中使用 `useI18n`（可选） \{#use-usei18n-in-custom-components-optional}
 
-在 MDX 组件或[自定义主题](/guide/basic/custom-theme)中，可以通过 `useI18n` 获取上文定义的翻译文本。无论使用 `i18n.json` 还是 `i18nSource`，hook 的用法都相同：
+在 MDX 组件或[自定义主题](/guide/basic/custom-theme)中，可以通过 `useI18n` 获取上文定义的翻译文本。无论使用 `i18n.json` 还是 `i18nSource`，都可以通过泛型参数让 TypeScript 识别自定义文案的键。
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';
 
 const MyComponent = () => {
-  const t = useI18n();
+  const t = useI18n<{ welcomeMessage: Record<string, string> }>();
 
   return <div>{t('welcomeMessage')}</div>;
 };

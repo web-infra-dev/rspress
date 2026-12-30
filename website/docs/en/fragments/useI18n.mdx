@@ -1,4 +1,4 @@
-Rspress provides the [`useI18n`](/ui/hooks/use-i18n) hook to get the internationalized text, the usage is as follows:
+Use `useI18n()` to read built-in translations such as `editLinkText`.
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';
@@ -6,7 +6,7 @@ import { useI18n } from '@rspress/core/runtime';
 const MyComponent = () => {
   const t = useI18n();
 
-  return <div>{t('gettingStarted')}</div>;
+  return <div>{t('editLinkText')}</div>;
 };
 ```
 
@@ -15,6 +15,7 @@ If you are using `i18n.json`, you can configure `paths` in `tsconfig.json` for b
 ```json
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "paths": {
       "i18n": ["./i18n.json"]
     }
@@ -22,7 +23,7 @@ If you are using `i18n.json`, you can configure `paths` in `tsconfig.json` for b
 }
 ```
 
-Then use it like this in the component:
+If your `i18n.json` defines `gettingStarted`, pass the type of the JSON file to `useI18n` to access this key.
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';

@@ -217,13 +217,13 @@ For the function form of `i18nSource`, see the [API reference](/api/config/confi
 
 ## Use `useI18n` in custom components (optional)
 
-In MDX components or a [custom theme](/guide/basic/custom-theme), use `useI18n` to read the translations defined above. The hook works the same whether you use `i18n.json` or `i18nSource`:
+In MDX components or a [custom theme](/guide/basic/custom-theme), use `useI18n` to read the translations defined above. For both `i18n.json` and `i18nSource`, pass the translation keys as a type argument so TypeScript recognizes them.
 
 ```tsx
 import { useI18n } from '@rspress/core/runtime';
 
 const MyComponent = () => {
-  const t = useI18n();
+  const t = useI18n<{ welcomeMessage: Record<string, string> }>();
 
   return <div>{t('welcomeMessage')}</div>;
 };

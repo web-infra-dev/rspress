@@ -125,15 +125,14 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 ### config
 
-- **类型**：`(config: DocConfig, utils: ConfigUtils, isProd: boolean) => DocConfig | Promise<DocConfig>`
+- **类型**：`(config: UserConfig, utils: ConfigUtils, isProd: boolean) => UserConfig | Promise<UserConfig>`
 
-其中，`ConfigUtils` 的类型定义如下：
+`utils` 提供 `addPlugin`、`removePlugin` 和 `getI18nData`。可以从 `RspressPlugin` 推导它的类型。
 
 ```ts
-interface ConfigUtils {
-  addPlugin: (plugin: RspressPlugin) => void;
-  removePlugin: (pluginName: string) => void;
-}
+import type { RspressPlugin } from '@rspress/core';
+
+type ConfigUtils = Parameters<NonNullable<RspressPlugin['config']>>[1];
 ```
 
 用于修改 Rspress 本身的配置，比如你想要修改文档的标题，可以通过 `config` 来实现：
@@ -182,7 +181,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### beforeBuild/afterBuild
 
-- **类型**：`(config: DocConfig, isProd: boolean) => void | Promise<void>`
+- **类型**：`(config: UserConfig, isProd: boolean) => void | Promise<void>`
 
 用于在文档构建之前/之后执行一些操作，第一个参数是文档的配置，第二个参数是当前是否是生产环境。使用方式如下：
 
@@ -197,7 +196,7 @@ export function pluginForDoc(): RspressPlugin {
     async beforeBuild(config, isProd) {
       // 这里可以执行一些操作
     },
-    // 在构建之后执行的钩子
+    // 路由生成后执行
     async afterBuild(config, isProd) {
       // 这里可以执行一些操作
     },
@@ -211,7 +210,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### markdown
 
-- **类型**：`{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[]; globalComponents?: string[] }`
+- **类型**：`{ remarkPlugins?: PluggableList; rehypePlugins?: PluggableList; globalComponents?: string[] }`
 
 用于扩展 Markdown/MDX 的编译能力，如果你想要添加自定义的 remark/rehype 插件以及 MDX 里的全局组件，可以通过 `markdown` 配置来实现：
 
@@ -240,7 +239,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### extendPageData
 
-- **类型**：`(pageData: PageData) => void | Promise<void>`
+- **类型**：`(pageData: PageIndexInfo, isProd: boolean) => void | Promise<void>`
 
 用于扩展页面数据，比如你想要在页面数据中添加一些自定义的属性，可以通过 `extendPageData` 来实现：
 
@@ -252,29 +251,28 @@ export function pluginForDoc(): RspressPlugin {
     // 插件名称
     name: 'plugin-name',
     // 扩展页面数据
-    extendPageData(pageData, isProd) {
-      // 你可以往 pageData 对象上添加或者修改属性
-      pageData.a = 1;
+    extendPageData(pageData) {
+      Object.assign(pageData, { headingCount: pageData.toc.length });
     },
   };
 }
 ```
 
-在扩展页面数据之后，你可以在主题中通过 `usePageData` 这个 hook 来访问页面数据。
+在主题中通过 `usePage` 读取自定义字段，并在渲染前检查它的类型。
 
 ```tsx
-import { usePageData } from '@rspress/core/runtime';
+import { usePage } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const { page } = usePageData();
-  // page.a === 1
-  return <div>{page.a}</div>;
+  const { page } = usePage();
+  const count = page.headingCount;
+  return typeof count === 'number' ? <div>{count}</div> : null;
 }
 ```
 
 ### addPages
 
-- **类型**：`(config: UserConfig) => AdditionalPage[] | Promise<AdditionalPage[]>`
+- **类型**：`(config: UserConfig, isProd: boolean) => AdditionalPage[] | Promise<AdditionalPage[]>`
 
 其中，`config` 为 `rspress.config.ts` 配置文件中导出的 `doc` 属性值，`AdditionalPage` 的类型定义如下：
 
@@ -317,20 +315,20 @@ export function docPluginDemo(): RspressPlugin {
 
 ### routeGenerated
 
-- **类型**：`(routeMeta: RouteMeta[]) => void | Promise<void>`
+- **类型**：`(routes: RouteMeta[], isProd: boolean) => void | Promise<void>`
 
 在这个钩子中，你可以拿到所有的路由信息，每一项路由信息的结构如下:
 
 ```ts
 export interface RouteMeta {
-  // 路由
   routePath: string;
-  // 文件绝对路径
+  // 不含语言和版本前缀的路由路径
+  pureRoutePath: string;
   absolutePath: string;
-  // 页面名称，作为打包产物文件名的一部分
+  relativePath: string;
   pageName: string;
-  // 语言
   lang: string;
+  version: string;
 }
 ```
 
@@ -343,7 +341,7 @@ export function pluginForDoc(): RspressPlugin {
   return {
     // 插件名称
     name: 'plugin-routes',
-    // 在构建之后执行的钩子
+    // 路由生成后执行
     async routeGenerated(routes, isProd) {
       // 这里可以拿到 routes 数组，执行一些操作
     },
@@ -447,7 +445,10 @@ export function pluginForDoc(): RspressPlugin {
 import { useI18n } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const t = useI18n();
+  const t = useI18n<{
+    customKey: Record<string, string>;
+    anotherKey: Record<string, string>;
+  }>();
   return <div>{t('customKey')}</div>;
 }
 ```

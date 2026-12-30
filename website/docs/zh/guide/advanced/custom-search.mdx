@@ -34,7 +34,7 @@ export default defineConfig({
 
 ## searchHooks 中的钩子函数
 
-下面我们来介绍 searchHooks 中的钩子函数，即 `beforeSearch`、`onSearch`、`afterRender`、`render`。
+下面我们来介绍 searchHooks 中的钩子函数，即 `beforeSearch`、`onSearch`、`afterSearch`、`render`。
 
 :::tip 提示
 
@@ -73,7 +73,6 @@ export { beforeSearch };
 
 ```ts
 import type { OnSearch } from '@rspress/core/theme';
-import { RenderType } from '@rspress/core/theme';
 
 const onSearch: OnSearch = async (query, defaultSearchResult) => {
   // 可根据 query 请求数据
@@ -101,7 +100,6 @@ const onSearch: OnSearch = async (query, defaultSearchResult) => {
           },
         ],
       },
-      renderType: RenderType.Custom,
     },
   ];
 };
@@ -112,7 +110,9 @@ export { onSearch };
 需要注意的是，`onSearch` 钩子函数的返回值为一个数组，数组中的每一项为一个搜索源的结果，每一项的结构如下：
 
 ```ts
-{
+import type { RenderType } from '@rspress/core/theme';
+
+interface SearchResult {
   group: string; // 搜索结果的分组名称，将会在搜索结果中显示
   result: unknown;
   renderType?: RenderType; // 搜索结果的渲染类型，支持 Default 和 Custom 两种类型。如果不填，默认取 RenderType.Custom
@@ -123,7 +123,7 @@ export { onSearch };
 
 ### afterSearch
 
-`afterSearch` 钩子函数会在搜索结果渲染完成之后执行，你可以在这个钩子拿到最终的搜索关键词和搜索结果。
+Rspress 合并搜索结果后，会在搜索面板渲染结果前调用 `afterSearch`，传入最终的搜索关键词和结果。
 
 > 该钩子支持异步操作。
 
@@ -149,8 +149,6 @@ export { afterSearch };
 ```tsx
 import type { RenderSearchFunction } from '@rspress/core/theme';
 
-// 上述的 OnSearch 钩子实现省略
-
 interface ResultData {
   list: {
     title: string;
@@ -163,7 +161,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   return (
     <div>
       {item.list.map(i => (
-        <div>
+        <div key={i.path}>
           <a href={i.path}>{i.title}</a>
         </div>
       ))}
@@ -171,7 +169,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   );
 };
 
-export { onSearch, render };
+export { render };
 ```
 
 效果如下：
