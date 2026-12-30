@@ -34,6 +34,9 @@ export default function Navigation() {
       <Link href="#target-heading" onClick={event => event.preventDefault()}>
         Prevent hash navigation
       </Link>
+      <Link href="/source" onClick={event => event.preventDefault()}>
+        Prevent route navigation
+      </Link>
       <Link href="#target-heading" target="_blank">
         Open hash in new tab
       </Link>

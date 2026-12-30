@@ -132,6 +132,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
       onClick={e => {
         onClick?.(e);
         if (
+          e.defaultPrevented ||
           // left click only
           e.button !== 0 ||
           // `target` are usually used for open link in new window/tab
