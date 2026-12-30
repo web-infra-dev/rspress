@@ -12,12 +12,22 @@ description: '通过站点图标、标题、Layout 的 navTitle 属性和多语�
 通过 [自定义主题](/guide/basic/custom-theme) 使用，组件内部通过 [`useSite`](/ui/hooks/use-site) 从 `rspress.config.ts` 读取配置：
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: '我的网站',
   logo: '/logo.png',
-  // 或支持深色/浅色模式：
+  logoText: '我的网站',
+});
+```
+
+如需为浅色和深色模式分别设置 Logo，将 `logo` 的值从图片路径改为对象。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  title: '我的网站',
   logo: {
     light: '/logo-light.png',
     dark: '/logo-dark.png',
@@ -82,7 +92,7 @@ Logo 旁边显示的文本。
 对于多语言站点，可在每个 locale 中配置 `title`：
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'My Site',
@@ -90,10 +100,12 @@ export default defineConfig({
     locales: [
       {
         lang: 'en',
+        label: 'English',
         title: 'My Site',
       },
       {
         lang: 'zh',
+        label: '中文',
         title: '我的网站',
       },
     ],

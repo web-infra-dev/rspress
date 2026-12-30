@@ -12,12 +12,22 @@ This component is part of the navbar. `NavTitle` renders the site Logo and title
 Use it through a [custom theme](/guide/basic/custom-theme). The component reads configuration from `rspress.config.ts` through [`useSite`](/ui/hooks/use-site):
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'My Site',
   logo: '/logo.png',
-  // Or support dark/light mode:
+  logoText: 'My Site',
+});
+```
+
+To use different logos in light and dark modes, replace the image path with an object.
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  title: 'My Site',
   logo: {
     light: '/logo-light.png',
     dark: '/logo-dark.png',
@@ -82,7 +92,7 @@ Site title. Displayed when `logo` and `logoText` are not configured.
 For multilingual sites, you can configure `title` in each locale:
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'My Site',
@@ -90,10 +100,12 @@ export default defineConfig({
     locales: [
       {
         lang: 'en',
+        label: 'English',
         title: 'My Site',
       },
       {
         lang: 'zh',
+        label: '中文',
         title: '我的网站',
       },
     ],

@@ -131,11 +131,11 @@ export default defineConfig({
   locales: [
     {
       lang: 'en',
-      // ...
+      label: 'English',
     },
     {
       lang: 'zh',
-      // ...
+      label: '中文',
     },
   ],
 });
@@ -583,17 +583,22 @@ Controls whether image zoom is enabled. It is enabled by default; set `mediumZoo
 
 > Image zoom is implemented with the [medium-zoom](https://github.com/francoischalifour/medium-zoom) library.
 
-Example usage:
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+To limit zoom to specific images, change the default selector from `.rspress-doc img` to a selector such as `img.zoom`.
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  // Turn off image zoom
-  mediumZoom: false,
-  // Configure the CSS selector for images that can be zoomed. The default is '.rspress-doc img'
   mediumZoom: {
-    selector: '.rspress-doc img',
+    selector: 'img.zoom',
   },
 });
 ```

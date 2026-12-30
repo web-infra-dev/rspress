@@ -219,19 +219,18 @@ export default defineConfig({
 
 ## 自定义组件中使用 `useI18n`（可选） \{#use-usei18n-in-custom-components-optional}
 
-在 MDX 组件或[自定义主题](/guide/basic/custom-theme)中，可以通过 `useI18n` 获取上文定义的翻译文本。无论使用 `i18n.json` 还是 `i18nSource`，hook 的用法都相同：
+无论使用 `i18n.json` 还是 `i18nSource`，都可以在 MDX 组件或[自定义主题](/guide/basic/custom-theme)中通过 `useI18n()` 读取上面定义的文案。
 
-```tsx
+```jsx
 import { useI18n } from '@rspress/core/runtime';
 
-const MyComponent = () => {
+export function MyComponent() {
   const t = useI18n();
-
   return <div>{t('welcomeMessage')}</div>;
-};
+}
 ```
 
-更多用法和类型提示请参考 [`useI18n`](/ui/hooks/use-i18n)。
+如果使用 `i18n.json`，可以[在 `tsconfig.json` 中配置 `i18n` 别名](/ui/hooks/use-i18n)，再用 `const t = useI18n<typeof import('i18n')>();` 获取类型提示。
 
 ## 修改 i18n 文案 \{#customize-i18n-text}
 

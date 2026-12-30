@@ -335,10 +335,9 @@ export default defineConfig({
   // ...
   plugins: [
     pluginPreview({
-      previewMode: 'iframe',
+      defaultPreviewMode: 'iframe-follow',
       previewLanguages: ['vue'],
       iframeOptions: {
-        position: 'follow',
         customEntry: ({ demoPath }) => {
           return `
           import { createApp } from 'vue';

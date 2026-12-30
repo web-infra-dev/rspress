@@ -37,13 +37,18 @@ export default defineConfig({
     editLink: {
       docRepoBaseUrl:
         'https://github.com/web-infra-dev/rspress/tree/main/website/docs',
-      text: '📝 Edit this page on GitHub',
+    },
+  },
+  i18nSource: {
+    editLinkText: {
+      en: '📝 Edit this page on GitHub',
+      zh: '📝 在 GitHub 上编辑此页',
     },
   },
 });
 ```
 
 - `docRepoBaseUrl` - Base URL of the documentation repository
-- `text` - Text displayed on the link
+- [`i18nSource.editLinkText`](/api/config/config-basic#i18nsource) - Link text for each language
 
 If `editLink` is not configured, the component won't render anything.

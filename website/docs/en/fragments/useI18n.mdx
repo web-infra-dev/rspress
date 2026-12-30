@@ -1,20 +1,31 @@
-Rspress provides the [`useI18n`](/ui/hooks/use-i18n) hook to get the internationalized text, the usage is as follows:
+Suppose you define a `gettingStarted` translation in `i18n.json`.
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```json filename="i18n.json"
+{
+  "gettingStarted": {
+    "en": "Getting started",
+    "zh": "快速开始"
+  }
+}
 ```
 
-If you are using `i18n.json`, you can configure `paths` in `tsconfig.json` for better type hinting:
+Call `useI18n()` in your component and pass the key to the returned function to read the text for the current language.
+
+```jsx
+import { useI18n } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const t = useI18n();
+  return <div>{t('gettingStarted')}</div>;
+}
+```
+
+In TypeScript, configure the `i18n` alias in `tsconfig.json` to get type hints for custom keys.
 
 ```json
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "paths": {
       "i18n": ["./i18n.json"]
     }
@@ -22,16 +33,8 @@ If you are using `i18n.json`, you can configure `paths` in `tsconfig.json` for b
 }
 ```
 
-Then use it like this in the component:
+Then replace `const t = useI18n();` with the following line to get completions for keys such as `gettingStarted`.
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n<typeof import('i18n')>();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```ts
+const t = useI18n<typeof import('i18n')>();
 ```
-
-This way you get type hints for all text keys defined in `i18n.json`.
