@@ -365,22 +365,19 @@ export default defineConfig({
 国际化配置。此配置为一个数组，数组中的每一项都是一个 `LocaleConfig` 对象，它具有以下类型：
 
 ```ts
+import type { Nav, Sidebar } from '@rspress/core';
+
 export interface LocaleConfig {
-  /**
-   * 通用站点信息，优先级高于 `locales` 中的配置
-   */
-  // 语言名称
-  lang?: string;
-  // HTML 标题，优先于 `themeConfig.title`
-  title?: string;
-  // HTML 描述，优先于 `themeConfig.description`
-  description?: string;
-  // 对应语言的显示文本
+  lang: string;
   label: string;
+  title?: string;
+  description?: string;
+  nav?: Nav;
+  sidebar?: Sidebar;
 }
 ```
 
-`LocaleConfig` 中包含许多与主题配置中相同的配置项，但它的优先级会更高。
+将 `lang` 设为语言代码，`label` 设为语言的显示名称。可以为每种语言单独配置 `nav` 和 `sidebar`，覆盖 `themeConfig.nav` 和 `themeConfig.sidebar`。
 
 ## darkMode
 

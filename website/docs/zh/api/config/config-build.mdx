@@ -16,6 +16,8 @@ Rspress 使用 [Rsbuild](https://rsbuild.rs/zh/) 构建文档站点。你可以�
 - 示例：使用 [resolve.alias](https://rsbuild.rs/zh/config/resolve/alias) 配置路径别名：
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     resolve: {
@@ -30,6 +32,8 @@ export default defineConfig({
 - 示例：使用 [tools.rspack](https://rsbuild.rs/zh/config/tools/rspack) 修改 Rspack 配置，比如注册一个 webpack 或 Rspack 插件。比如：
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     tools: {

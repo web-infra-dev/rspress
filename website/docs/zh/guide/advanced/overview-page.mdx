@@ -37,7 +37,7 @@ docs
     └── runtime
         ├── _meta.json
         ├── hooks.mdx
-        └── context.mdx
+        └── components.mdx
 ```
 
 ```mdx filename="api/index.md"
@@ -71,7 +71,7 @@ import { Border } from '../../../components/Border';
         items: [
           {
             text: 'basic',
-            link: '#',
+            link: '/zh/api/config/config-basic',
             headers: [
               { id: 'title', text: 'title', depth: 2 },
               { id: 'description', text: 'description', depth: 2 },
@@ -79,9 +79,9 @@ import { Border } from '../../../components/Border';
           },
           {
             text: 'theme',
-            link: '#',
+            link: '/zh/api/config/config-theme',
             headers: [
-              { id: 'dark-mode', text: 'darkMode', depth: 2 },
+              { id: 'sidebar', text: 'sidebar', depth: 2 },
               { id: 'footer', text: 'footer', depth: 2 },
             ],
           },
@@ -92,18 +92,21 @@ import { Border } from '../../../components/Border';
         items: [
           {
             text: 'hooks',
-            link: '#',
-            headers: [
-              { id: 'use-page', text: 'usePage', depth: 2 },
-              { id: 'use-site', text: 'useSite', depth: 2 },
+            link: '/zh/ui/hooks/',
+            items: [
+              { text: 'usePage', link: '/zh/ui/hooks/use-page' },
+              { text: 'useSite', link: '/zh/ui/hooks/use-site' },
             ],
           },
           {
-            text: 'context',
-            link: '#',
-            headers: [
-              { id: 'data-context', text: 'DataContext', depth: 2 },
-              { id: 'theme-context', text: 'ThemeContext', depth: 2 },
+            text: 'components',
+            link: '/zh/ui/runtime-components/',
+            items: [
+              { text: 'Head', link: '/zh/ui/runtime-components/head' },
+              {
+                text: 'BrowserOnly',
+                link: '/zh/ui/runtime-components/browser-only',
+              },
             ],
           },
         ],
