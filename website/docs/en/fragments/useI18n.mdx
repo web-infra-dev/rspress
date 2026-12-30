@@ -14,11 +14,10 @@ Call `useI18n()` in your component and pass the key to the returned function to 
 ```jsx
 import { useI18n } from '@rspress/core/runtime';
 
-const MyComponent = () => {
+export function MyComponent() {
   const t = useI18n();
-
   return <div>{t('gettingStarted')}</div>;
-};
+}
 ```
 
 In TypeScript, configure the `i18n` alias in `tsconfig.json` to get type hints for custom keys.
@@ -34,16 +33,8 @@ In TypeScript, configure the `i18n` alias in `tsconfig.json` to get type hints f
 }
 ```
 
-Pass the type of `i18n.json` to `useI18n` in the same component.
+Then replace `const t = useI18n();` with the following line to get completions for keys such as `gettingStarted`.
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n<typeof import('i18n')>();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```ts
+const t = useI18n<typeof import('i18n')>();
 ```
-
-This way you get type hints for all text keys defined in `i18n.json`.

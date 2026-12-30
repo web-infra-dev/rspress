@@ -451,14 +451,11 @@ export function pluginForDoc(): RspressPlugin {
 
 如果你的插件同时提供了运行时组件，你可以通过 `useI18n` hook 来使用这些文案：
 
-```tsx
+```jsx
 import { useI18n } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const t = useI18n<{
-    customKey: Record<string, string>;
-    anotherKey: Record<string, string>;
-  }>();
+  const t = useI18n();
   return <div>{t('customKey')}</div>;
 }
 ```

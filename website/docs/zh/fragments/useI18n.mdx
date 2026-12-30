@@ -14,11 +14,10 @@
 ```jsx
 import { useI18n } from '@rspress/core/runtime';
 
-const MyComponent = () => {
+export function MyComponent() {
   const t = useI18n();
-
   return <div>{t('gettingStarted')}</div>;
-};
+}
 ```
 
 在 TypeScript 项目中，可以在 `tsconfig.json` 中配置 `i18n` 别名，为自定义键提供类型提示。
@@ -34,16 +33,8 @@ const MyComponent = () => {
 }
 ```
 
-然后在同一个组件中，将 `i18n.json` 的类型传给 `useI18n`。
+然后将上例中的 `const t = useI18n();` 替换为下面这行，即可获得 `gettingStarted` 等键的自动补全。
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n<typeof import('i18n')>();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```ts
+const t = useI18n<typeof import('i18n')>();
 ```
-
-这样你就可以获得 `i18n.json` 中定义的所有文本 key 的类型提示了。

@@ -443,14 +443,11 @@ export function pluginForDoc(): RspressPlugin {
 
 If your plugin also provides runtime components, read these texts with the `useI18n` hook:
 
-```tsx
+```jsx
 import { useI18n } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const t = useI18n<{
-    customKey: Record<string, string>;
-    anotherKey: Record<string, string>;
-  }>();
+  const t = useI18n();
   return <div>{t('customKey')}</div>;
 }
 ```
