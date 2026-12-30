@@ -40,6 +40,8 @@ When `lastUpdated` is enabled, the component automatically reads and formats the
 Configure `lastUpdated.author` to display the last commit author:
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   themeConfig: {
     lastUpdated: {
