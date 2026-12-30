@@ -320,7 +320,7 @@ export const DEFAULT_I18N_TEXT = {
   'overview.filterNameText': {
     en: 'Filter',
     zh: '筛选',
-    ja: 'フィルター',
+    ja: 'フィルタ',
     ko: '필터',
     ru: 'Фильтр',
     ta: 'வடிகட்டு',
@@ -551,7 +551,7 @@ export const DEFAULT_I18N_TEXT = {
   takeMeHomeText: {
     en: 'Take me home',
     zh: '返回首页',
-    ja: 'ホームに連れてって',
+    ja: 'ホームに戻る',
     ko: '홈으로 이동',
     ru: 'Вернуться на главную',
     ta: 'முகப்புக்குச் செல்லவும்',
