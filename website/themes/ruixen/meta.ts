@@ -5,6 +5,7 @@ export default {
   description: {
     en: 'Neutral colors and soft corners. Inspired by Ruixen UI.',
     zh: '黑白灰、细边框与柔和圆角。灵感来自 Ruixen UI。',
+    ja: '落ち着いた無彩色と柔らかな角丸。Ruixen UI に着想を得ています。',
   },
   palette: ['#18181b', '#ffffff', '#f4f4f5', '#71717a'],
   preview: {

@@ -1,0 +1,87 @@
+---
+description: ヒント、警告、補足などを強調した情報ブロックを表示する Callout コンポーネントです。
+overviewHeaders: []
+tag:
+---
+
+# Callout
+
+Callout コンポーネントは、ヒント、警告、補足などを強調した情報ブロックを表示します。
+
+:::tip
+Markdown と MDX の両方で使える[コンテナ構文](/guide/use-mdx/container)をおすすめします。
+:::
+
+## コンテナ構文 \{#container-syntax}
+
+ほとんどの場合は、コンテナ構文で作成できます。
+
+import ContainerSyntax from '../../fragments/container-syntax.mdx';
+
+<ContainerSyntax />
+
+コンテナ構文の詳細は[コンテナ](/guide/use-mdx/container)を参照してください。
+
+## コンポーネントとしての使用 \{#component-usage}
+
+MDX ファイルでは、Callout コンポーネントを直接使用することもできます。
+
+```mdx filename="index.mdx"
+import { Callout } from '@rspress/core/theme';
+
+<Callout type="tip">これは tip の Callout です</Callout>
+
+<Callout type="warning" title="警告">
+  これはカスタムタイトル付きの警告です
+</Callout>
+```
+
+import { Callout } from '@rspress/core/theme';
+
+<Callout type="tip">これは tip の Callout です</Callout>
+
+<Callout type="warning" title="警告">
+  これはカスタムタイトル付きの警告です
+</Callout>
+
+## カスタマイズ \{#customization}
+
+Callout コンポーネントを eject すると、スタイルと動作をカスタマイズできます。
+
+```bash
+npx rspress eject Callout
+```
+
+コンポーネントが `theme/components/Callout` にコピーされます。カスタマイズ後、`theme/index.tsx` で再エクスポートします。
+
+```tsx filename="theme/index.tsx"
+export { Callout } from './components/Callout';
+export * from '@rspress/core/theme-original';
+```
+
+## Props
+
+```ts
+interface CalloutProps {
+  /**
+   * Callout の種類。色とアイコンが決まります。
+   */
+  type:
+    | 'tip'
+    | 'note'
+    | 'important'
+    | 'warning'
+    | 'caution'
+    | 'danger'
+    | 'info'
+    | 'details';
+  /**
+   * Callout のカスタムタイトル。省略すると、先頭を大文字にした種類名が使われます。
+   */
+  title?: string;
+  /**
+   * Callout 内に表示する内容。
+   */
+  children: React.ReactNode;
+}
+```

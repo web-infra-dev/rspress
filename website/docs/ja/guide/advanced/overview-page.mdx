@@ -1,0 +1,200 @@
+---
+description: frontmatter の overview 設定で概要ページを有効にし、サイドバーから情報を自動抽出して概要を生成する方法を説明します。
+---
+
+# 概要ページ \{#overview-page}
+
+概要ページは、ディレクトリ内のすべての記事の概要を表示します。サイドバーから情報を自動的に抽出し、グループ分けされた内容を生成します。
+
+## 使い方 \{#usage}
+
+ディレクトリの `index.md` で `overview: true` を設定すると有効になります。
+
+```md filename="api/index.md"
+---
+overview: true
+title: API の概要
+---
+
+これは API の概要ページです。
+```
+
+概要ページは、現在のディレクトリの[サイドバー設定](/guide/basic/auto-nav-sidebar)を自動的に読み取り、記事のタイトルを抽出してグループ分けされたカードを生成します。
+
+## 例 \{#example}
+
+次のディレクトリ構造と `_meta.json` の設定があるとします。
+
+```tree
+docs
+└── api
+    ├── _meta.json
+    ├── index.md        <-- overview: true
+    ├── config
+    │   ├── _meta.json
+    │   ├── basic.mdx
+    │   └── theme.mdx
+    └── runtime
+        ├── _meta.json
+        ├── hooks.mdx
+        └── context.mdx
+```
+
+```mdx filename="api/index.md"
+---
+overview: true
+title: API の概要
+---
+
+これは API の概要ページです。
+```
+
+```json filename="api/_meta.json"
+[
+  { "type": "file", "name": "index", "label": "API の概要" },
+  { "type": "dir", "name": "config", "label": "設定" },
+  { "type": "dir", "name": "runtime", "label": "ランタイム" }
+]
+```
+
+生成される概要ページは次のようになります。
+
+import { Overview } from '@rspress/core/theme';
+import { Border } from '../../../components/Border';
+
+<Border className="rp-toc-exclude" style={{ padding: '40px' }}>
+  <Overview
+    content={<p>これは API の概要ページです。</p>}
+    groups={[
+      {
+        name: 'Config',
+        items: [
+          {
+            text: 'basic',
+            link: '#',
+            headers: [
+              { id: 'title', text: 'title', depth: 2 },
+              { id: 'description', text: 'description', depth: 2 },
+            ],
+          },
+          {
+            text: 'theme',
+            link: '#',
+            headers: [
+              { id: 'dark-mode', text: 'darkMode', depth: 2 },
+              { id: 'footer', text: 'footer', depth: 2 },
+            ],
+          },
+        ],
+      },
+      {
+        name: 'Runtime',
+        items: [
+          {
+            text: 'hooks',
+            link: '#',
+            headers: [
+              { id: 'use-page', text: 'usePage', depth: 2 },
+              { id: 'use-site', text: 'useSite', depth: 2 },
+            ],
+          },
+          {
+            text: 'context',
+            link: '#',
+            headers: [
+              { id: 'data-context', text: 'DataContext', depth: 2 },
+              { id: 'theme-context', text: 'ThemeContext', depth: 2 },
+            ],
+          },
+        ],
+      },
+    ]}
+  />
+</Border>
+
+## 設定 \{#configuration}
+
+### overviewHeaders
+
+- **型**: `number[]`
+- **デフォルト**: `[2]`（H2 見出しのみ）
+
+概要ページに表示する見出しレベルを設定します。
+
+`_meta.json` で設定できます。
+
+```json filename="_meta.json"
+[
+  {
+    "type": "file",
+    "name": "component",
+    "overviewHeaders": [2, 3]
+  }
+]
+```
+
+記事の frontmatter でも設定できます。
+
+```md filename="component.mdx"
+---
+overviewHeaders: [2, 3]
+---
+```
+
+### 概要ページの入れ子 \{#nested-overview-pages}
+
+サブディレクトリの `index.md` で `overview: true` を設定すると、サブディレクトリにも専用の概要ページを作成できます。
+
+```tree
+docs
+└── api
+    ├── index.md         <-- overview: true
+    └── theme
+        ├── index.md     <-- overview: true （入れ子の概要ページ）
+        ├── component.mdx
+        └── utils.mdx
+```
+
+## カスタマイズ \{#customization}
+
+概要ページの内容を全面的にカスタマイズする場合は、2 つの方法があります。
+
+### 方法 1：カスタムテーマでスタイルをカスタマイズする \{#approach-1-customize-styles-via-custom-theme}
+
+[カスタムテーマ](/guide/basic/custom-theme)で [OverviewGroup](/ui/layout-components/overview-group) コンポーネントのスタイルを変更し、組み込みの概要ページ機能はそのまま使用します。
+
+```mdx filename="index.mdx"
+---
+overview: true
+---
+```
+
+### 方法 2：ページの内容を完全に独自に作る \{#approach-2-fully-custom-page-content}
+
+[OverviewGroup](/ui/layout-components/overview-group) コンポーネントを `pageType: doc-wide` と組み合わせてページのレイアウトを調整し、内容を自分で定義します。
+
+```mdx filename="index.mdx"
+---
+pageType: doc-wide
+---
+
+# 独自の概要ページ
+
+import { OverviewGroup } from '@rspress/core/theme';
+
+<OverviewGroup
+  group={{
+    name: 'カスタムグループ',
+    items: [
+      {
+        text: 'ページのタイトル',
+        link: '/path/to/page',
+        headers: [
+          { id: 'section-1', text: 'セクション 1', depth: 2 },
+          { id: 'section-2', text: 'セクション 2', depth: 2 },
+        ],
+      },
+    ],
+  }}
+/>
+```

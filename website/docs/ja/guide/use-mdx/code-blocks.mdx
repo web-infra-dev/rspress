@@ -1,0 +1,535 @@
+---
+description: Shiki による構文ハイライトの使い方と、ファイル名とファイルアイコン、コードのタイトル、行番号、差分表示、折りたたみの方法を説明します。
+---
+
+import { Tabs, Tab } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# コードブロック \{#code-blocks}
+
+Rspress は [Shiki](https://shiki.style) を使ってコンパイル時に構文ハイライトを行うため、実行時の性能に優れています。
+
+複数の言語のコードブロックを使う場合、対応する言語がコンパイル時に自動的に検出され、実行時のバンドルサイズは増えません。対応するプログラミング言語は、[Shiki の対応言語の一覧](https://shiki.style/languages)を参照してください。
+
+## 基本的な使い方 \{#basic-usage}
+
+\`\`\` 構文でコードブロックを作成できます。例：
+
+````mdx
+```js
+console.log('Hello World');
+```
+````
+
+次のようにレンダリングされます。
+
+```js
+console.log('Hello World');
+```
+
+## コードブロックのタイトル \{#code-block-title}
+
+`title="..."` 属性で、コードブロックにタイトルを追加できます。
+
+````mdx
+```jsx title="React コンポーネントの例"
+const HelloCodeBlockTitle = props => {
+  return <h1>コードブロックのタイトルの例</h1>;
+};
+```
+````
+
+次のようにレンダリングされます。
+
+```jsx title="React コンポーネントの例"
+const HelloCodeBlockTitle = props => {
+  return <h1>コードブロックのタイトルの例</h1>;
+};
+```
+
+## ファイル名 \{#filename}
+
+<VersionBadge version="2.2.0" />
+
+`filename` を使うと、コードブロックの上にファイル名またはパスを表示できます。
+
+````mdx
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+````
+
+次のようにレンダリングされます。
+
+```ts filename="index.ts"
+export const greeting = 'Hello';
+```
+
+`title` と異なり、`filename` ではファイルアイコンも追加されます。まずファイル名または拡張子で照合し、一致しなければコードブロックの言語が使われます。ファイルからコードを読み込むには [`file`](#file-code-block) を使用します。
+
+組み込みのファイルアイコンを置き換えるには、[アイコンのカスタマイズ](/ui/icons/)を参照してください。
+
+## ファイルコードブロック \{#file-code-block}
+
+コードブロックに内容を書かずに `file="./path/to/file"` 属性を使うと、外部ファイルのテキストを参照できます。
+
+### 相対パス \{#relative-paths}
+
+`./` または `../` で始まる相対パスを使うと、現在の MDX ファイルを基準にファイルを参照できます。
+
+<Tabs>
+<Tab label="foo.mdx">
+
+````mdx
+```tsx file="./_tsx-component.tsx"
+
+```
+````
+
+</Tab>
+<Tab label="_tsx-component.tsx">
+
+```tsx file="./_tsx-component.tsx"
+
+```
+
+</Tab>
+</Tabs>
+
+次のようにレンダリングされます。
+
+```tsx file="./_tsx-component.tsx"
+
+```
+
+### `/` で始まる絶対パス \{#absolute-paths-with--prefix}
+
+`/` で始めると、ドキュメントディレクトリを基準とした絶対パスでファイルを参照できます。ドキュメント内のさまざまな場所から共有のコードファイルを参照する場合に便利です。
+
+````mdx
+```tsx file="/components/Button.tsx"
+
+```
+````
+
+たとえば、ドキュメントディレクトリが `/project/docs` の場合、`/components/Button.tsx` は `/project/docs/components/Button.tsx` に解決されます。
+
+### `<root>/` で始まる絶対パス \{#absolute-paths-with-root-prefix}
+
+`<root>/` で始めると、プロジェクトのルートディレクトリを基準とした絶対パスでファイルを参照できます。ドキュメント内のさまざまな場所から共有のコードファイルを参照する場合に便利です。
+
+````mdx
+```tsx file="<root>/src/components/Button.tsx"
+
+```
+````
+
+たとえば、プロジェクトのルートが `/project` の場合、`<root>/src/components/Button.tsx` は `/project/src/components/Button.tsx` に解決されます。
+
+:::tip
+
+外部ファイルのコードブロックは、[ルーティング規約](./components.mdx#routing-convention)と組み合わせて使うのが一般的です。ファイル名は `_` で始めてください。
+
+:::
+
+## 記法による行ハイライト \{#notation-line-highlight}
+
+`// [!code highlight]` コメントを使うと、コードの行をハイライトできます。この構文はデフォルトで有効で、トランスフォーマーの設定は不要です。
+
+````mdx
+```ts
+console.log('ハイライト'); // [\!code highlight]
+console.log('ハイライトなし');
+// [\!code highlight:2]
+console.log('ハイライト');
+console.log('ハイライト');
+```
+````
+
+次のようにレンダリングされます。
+
+```ts filename="highlight.ts"
+console.log('ハイライト'); // [!code highlight]
+console.log('ハイライトなし');
+// [!code highlight:2]
+console.log('ハイライト');
+console.log('ハイライト');
+```
+
+## メタによる行ハイライト \{#meta-line-highlight}
+
+:::warning
+メタ情報で行をハイライトする場合、フォーマットツールによって行番号が変わる可能性があります。保守性の面から、[記法による行ハイライト](#notation-line-highlight)をおすすめします。
+:::
+
+`@rspress/core/shiki-transformers` の `transformerCompatibleMetaHighlight` とメタ情報を使って、コードの行をハイライトできます。
+
+<Tabs>
+<Tab label="コード">
+
+````mdx
+```ts {1,3-4}
+console.log('ハイライト');
+console.log('ハイライトなし');
+console.log('ハイライト');
+console.log('ハイライト');
+```
+````
+
+</Tab>
+<Tab label="rspress.config.ts">
+
+```ts
+import { defineConfig } from '@rspress/core';
+import { transformerCompatibleMetaHighlight } from '@rspress/core/shiki-transformers';
+
+export default defineConfig({
+  markdown: {
+    shiki: {
+      transformers: [transformerCompatibleMetaHighlight()],
+    },
+  },
+});
+```
+
+</Tab>
+</Tabs>
+
+次のようにレンダリングされます。
+
+```ts {1,3-4}
+console.log('ハイライト');
+console.log('ハイライトなし');
+console.log('ハイライト');
+console.log('ハイライト');
+```
+
+## コードの行番号を表示する \{#show-code-line-numbers}
+
+`lineNumbers` メタ属性を使うと、個別のコードブロックに行番号を表示できます。
+
+````mdx
+```ts lineNumbers
+function hello() {
+  console.log('このブロックでは行番号が有効です');
+}
+```
+````
+
+次のようにレンダリングされます。
+
+```ts lineNumbers
+function hello() {
+  console.log('このブロックでは行番号が有効です');
+}
+```
+
+設定ファイルの [`showLineNumbers`](/api/config/config-markdown#markdownshowlinenumbers) オプションで、行番号をグローバルに有効にすることもできます。
+
+```ts filename="rspress.config.ts"
+export default {
+  // ...
+  markdown: {
+    showLineNumbers: true,
+  },
+};
+```
+
+`showLineNumbers` をグローバルで有効にすると、すべてのコードブロックに行番号が表示されます。特定のコードブロックで非表示にするには、`lineNumbers=false` を使用します。
+
+````mdx
+```ts lineNumbers=false
+function hello() {
+  console.log('このブロックでは行番号が無効です');
+}
+```
+````
+
+## コードを折り返す \{#wrap-code}
+
+`wrapCode` メタ属性を使うと、個別のコードブロックで折り返しを有効にできます。
+
+{/* prettier-ignore */}
+````mdx
+```ts wrapCode
+const longLine = 'これは非常に長いコード行です。wrapCode メタ属性を指定すると、表示領域の幅に収まるように自動的に折り返されます';
+```
+````
+
+次のようにレンダリングされます。
+
+{/* prettier-ignore */}
+```ts wrapCode
+const longLine = 'これは非常に長いコード行です。wrapCode メタ属性を指定すると、表示領域の幅に収まるように自動的に折り返されます';
+```
+
+設定ファイルの [`defaultWrapCode`](/api/config/config-markdown#markdowndefaultwrapcode) オプションで、折り返しをグローバルに有効にすることもできます。
+
+```ts filename="rspress.config.ts"
+export default {
+  // ...
+  markdown: {
+    defaultWrapCode: true,
+  },
+};
+```
+
+`defaultWrapCode` をグローバルで有効にすると、すべてのコードブロックで長い行が折り返されます。特定のコードブロックで無効にするには、`wrapCode=false` を使用します。
+
+{/* prettier-ignore */}
+````mdx
+```ts wrapCode=false
+const longLine = 'このコードブロックは、defaultWrapCode がグローバルで有効になっている場合でも折り返されません';
+```
+````
+
+## コードブロックの高さ \{#code-block-height}
+
+`height` と `fold` メタ属性で、コードブロックの高さの動作を制御できます。次の 3 つの場合があります。
+
+- **`fold`**: 展開ボタン付きの、折りたたみ可能なコードブロックになります。高さのデフォルトは 300px です。
+- **`height=X`**: 高さを固定し、縦スクロールバーを表示します。`fold` と組み合わせると、指定した高さで折りたたまれます。
+- **メタなし**: デフォルトですべて展開されます。[`markdown.defaultCodeOverflow`](/api/config/config-markdown#markdowndefaultcodeoverflow) でグローバルに変更できます。
+
+### 折りたたみ \{#fold}
+
+`fold` 属性を使うと、展開と折りたたみができるようになります。`height` 属性で、折りたたんだときの高さも変更できます（ピクセル単位、デフォルトは 300）。
+
+````mdx
+```tsx fold height="350"
+// 展開・折りたたみを表示するには、ここに長いコードを記述します
+```
+````
+
+次のようにレンダリングされます。
+
+```jsx filename="fold-demo.tsx" fold height="350"
+import { useState } from 'react';
+
+export default () => {
+  const [count, setCount] = useState(0);
+  return (
+    <div>
+      <div>Line 1</div>
+      <div>Line 2</div>
+      <div>Line 3</div>
+      <div>Line 4</div>
+      <div>Line 5</div>
+      <div>Line 6</div>
+      <div>Line 7</div>
+      <div>Line 8</div>
+      <div>Line 9</div>
+      <div>Line 10</div>
+      <div>Line 11</div>
+      <div>Line 12</div>
+      <div>Line 13</div>
+      <div>Line 14</div>
+      <div>Line 15</div>
+      <div>Line 16</div>
+      <div>Line 17</div>
+      <div>Line 18</div>
+      <div>Line 19</div>
+      <div>Line 20</div>
+      <div>{count}</div>
+      <button onClick={() => setCount(c => c + 1)}>{count}</button>
+    </div>
+  );
+};
+```
+
+:::tip
+実際の内容の高さが `height` より小さい場合、展開・折りたたみボタンは表示されません。
+:::
+
+### スクロール \{#scroll}
+
+`height` 属性を単独で（`fold` なしで）使うと、高さが固定され、縦スクロールバーが表示されます。
+
+````mdx
+```tsx height="200"
+// スクロールを表示するには、ここに長いコードを記述します
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx filename="scroll-demo.tsx" height="200"
+const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
+
+export default function ScrollDemo() {
+  return (
+    <div>
+      {lines.map(line => (
+        <div key={line}>{line}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+## メタ属性の組み合わせ \{#combining-meta-attributes}
+
+複数のメタ属性を組み合わせることができます。
+
+````mdx
+```ts lineNumbers wrapCode title="example.ts"
+const longLine =
+  'このコードブロックには行番号、コードの折り返し、タイトルがあります';
+```
+````
+
+次のようにレンダリングされます。
+
+```ts lineNumbers wrapCode title="example.ts"
+const longLine =
+  'このコードブロックには行番号、コードの折り返し、タイトルがあります';
+```
+
+## 差分コードブロック \{#diff-code-block}
+
+````mdx
+```diff
+function test() {
+- console.log('削除');
++ console.log('追加');
+  console.log('変更なし');
+}
+```
+````
+
+次のようにレンダリングされます。
+
+```diff
+function test() {
+- console.log('削除');
++ console.log('追加');
+  console.log('変更なし');
+}
+```
+
+## Shiki トランスフォーマー \{#shiki-transformers}
+
+Rspress は [Shiki](https://shiki.style) でコンパイル時にコードをハイライトし、柔軟なコードブロック機能を提供します。
+
+Rspress には、[@shikijs/transformers](https://shiki.style/packages/transformers) のトランスフォーマーがいくつか組み込まれています。[`markdown.shiki.transformers`](../../api/config/config-markdown.mdx#markdownshikitransformers) でカスタムトランスフォーマーを追加することもできます。
+
+### transformerNotationWordHighlight
+
+`// [!code word:text]` を使うと、一致する単語をハイライトできます。
+
+````mdx
+```ts
+// [\!code word:message]
+const message = 'Hello';
+console.log(message);
+```
+````
+
+次のようにレンダリングされます。
+
+```ts
+// [!code word:message]
+const message = 'Hello';
+console.log(message);
+```
+
+### transformerNotationDiff
+
+````mdx
+```ts
+console.log('削除'); // [\!code --]
+console.log('追加'); // [\!code ++]
+console.log('変更なし');
+```
+````
+
+次のようにレンダリングされます。
+
+```ts
+console.log('削除'); // [!code --]
+console.log('追加'); // [!code ++]
+console.log('変更なし');
+```
+
+### transformerNotationErrorLevel
+
+````mdx
+```ts
+console.log('エラーや警告なし');
+console.error('エラー'); // [\!code error]
+console.warn('警告'); // [\!code warning]
+console.info('情報'); // [\!code info]
+```
+````
+
+次のようにレンダリングされます。
+
+```ts
+console.log('エラーや警告なし');
+console.error('エラー'); // [!code error]
+console.warn('警告'); // [!code warning]
+console.info('情報'); // [!code info]
+```
+
+### transformerNotationFocus
+
+````mdx
+```ts
+console.log('フォーカスなし');
+console.log('フォーカス'); // [\!code focus]
+console.log('フォーカスなし');
+```
+````
+
+次のようにレンダリングされます。
+
+```ts
+console.log('フォーカスなし');
+console.log('フォーカス'); // [!code focus]
+console.log('フォーカスなし');
+```
+
+## Twoslash
+
+> [Twoslash](https://twoslash.netlify.app/guide/) は TypeScript コード用のマークアップ形式です。それだけで完結するコードサンプルを作成し、TypeScript コンパイラーに型情報やヒントを自動的に補完させることができます。TypeScript の公式サイトで広く使われています。
+
+Rspress は、Twoslash 機能を有効にする `@rspress/plugin-twoslash` プラグインを提供しています。詳しくは [@rspress/plugin-twoslash のドキュメント](../../plugin/official-plugins/twoslash.mdx)を参照してください。
+
+```ts twoslash
+// @noErrorValidation
+const str: string = 1;
+```
+
+## 実行時の構文ハイライト \{#runtime-syntax-highlighting}
+
+対話的なドキュメントやリモートからのコード取得など、実行時にコードブロックを動的にレンダリングする必要がある場合は、`CodeBlockRuntime` コンポーネントを使用できます。
+
+例を示します。
+
+```mdx filename="foo.mdx"
+import { CodeBlockRuntime } from '@rspress/core/theme';
+
+<CodeBlockRuntime
+  lang="ts"
+  title="highlight.ts"
+  code={`console.log('ハイライト'); // [\!code highlight]
+// [\!code highlight:1]
+console.log('ハイライト');
+console.log('ハイライトなし');`}
+/>
+```
+
+import { CodeBlockRuntime } from '@rspress/core/theme';
+
+<CodeBlockRuntime
+  lang="ts"
+  title="highlight.ts"
+  code={`console.log('ハイライト'); // [!code highlight]
+// [!code highlight:1]
+console.log('ハイライト');
+console.log('ハイライトなし');`}
+/>
+
+:::warning
+`CodeBlockRuntime` は必要な場合にだけ使用してください。実行時のバンドルサイズが増え、コンパイル時のハイライトの利点も得られません。
+:::

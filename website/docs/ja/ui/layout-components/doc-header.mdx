@@ -1,0 +1,88 @@
+---
+description: H1 見出し、frontmatter のタグ、LLMs の操作をレンダリングする、ドキュメントページのヘッダー用の DocHeader コンポーネントです。
+overviewHeaders: []
+---
+
+# DocHeader
+
+`DocHeader` は、ドキュメントページの H1 見出しのヘッダー領域をレンダリングします。`<h1>` タイトル、frontmatter の `tag`、組み込みの LLMs の操作（`LlmsCopyButton` と `LlmsViewOptions`）を、`<h1>` を囲む余分な DOM を追加せずに組み合わせます。
+
+## 使い方 \{#usage}
+
+このコンポーネントは、デフォルトの MDX `h1` コンポーネントが自動的にレンダリングするため、通常は手動で使用する必要はありません。
+
+### props でカスタマイズする \{#customize-via-props}
+
+カスタムテーマで `@rspress/core/theme-original` の `DocHeader` をラップすると、タイトルの前後に内容を追加したり、組み込みの `tag` と `actions` の領域を上書き、非表示にしたりできます。
+
+```tsx filename="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">社内限定</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+### eject でカスタマイズする \{#customize-via-eject}
+
+DOM の構造と配置を完全に制御したい場合（`LlmsCopyButton` を見出しの右側に置く、`Tag` を別のメタデータ行に移すなど）は、コンポーネントを eject します。
+
+```bash
+npx rspress eject DocHeader
+```
+
+次に、`theme/index.tsx` で再エクスポートし、`theme/components/DocHeader/index.tsx` を編集します。
+
+```tsx filename="theme/components/DocHeader/index.tsx" file="<root>/../packages/core/src/theme/components/DocHeader/index.tsx"
+
+```
+
+## Props
+
+`DocHeaderProps` は `React.ComponentProps<'h1'>` を拡張し、次の省略可能な props を追加しています。
+
+### beforeTitle
+
+- **型**: `React.ReactNode`
+- **デフォルト**: `undefined`
+
+見出しの前にレンダリングする内容です（省略可能）。
+
+### afterTitle
+
+- **型**: `React.ReactNode`
+- **デフォルト**: `undefined`
+
+見出しと操作の後にレンダリングする内容です（省略可能）。
+
+### tag
+
+- **型**: `React.ReactNode`
+- **デフォルト**: `<Tag tag={frontmatter.tag} />`
+
+見出しの中にレンダリングする独自のタグ要素です。デフォルトのタグを非表示にするには、`null` または `false` を渡します。
+
+### actions
+
+- **型**: `React.ReactNode`
+- **デフォルト**: `themeConfig.llmsUI.placement: 'title'` で有効な場合、`LlmsCopyButton` と `LlmsViewOptions` を含む `<LlmsContainer>`
+
+独自の操作領域です。デフォルトの操作を非表示にするには、`null` または `false` を渡します。
+
+## 含まれるコンポーネント \{#included-components}
+
+`DocHeader` は次のコンポーネントで構成されています。
+
+- [Tag](/ui/layout-components/tag) - frontmatter のタグを表示
+- `LlmsContainer` / `LlmsCopyButton` / `LlmsViewOptions` - Markdown のコピーと AI ツールの操作を表示

@@ -1,0 +1,67 @@
+---
+description: ページの読み込みやレンダリングに失敗したときの ErrorLayout コンポーネントです。再読み込みとホームへの移動、カスタムテーマに対応しています。
+overviewHeaders: []
+---
+
+# ErrorLayout
+
+`ErrorLayout` は、ページのデータやコードの読み込み、またはページのレンダリングに失敗したときに表示されるエラーページです。Rspress が自動的にレンダリングし、ページの再読み込みとトップページへの移動の操作を提供します。
+
+開発時は、デフォルトのコンポーネントにエラーの詳細も表示されます。本番環境では表示されません。
+
+一致するルートがない場合は、`NotFoundLayout` が 404 ページを表示します。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme#reexport)で `ErrorLayout` を上書きできます。
+
+```tsx filename="theme/index.tsx"
+import type { ErrorLayoutProps } from '@rspress/core/theme-original';
+
+export function ErrorLayout({ lang, homeHref }: ErrorLayoutProps) {
+  return (
+    <main lang={lang}>
+      <h1>ページを読み込めませんでした</h1>
+      <button type="button" onClick={() => window.location.reload()}>
+        ページを再読み込み
+      </button>
+      <a href={homeHref}>トップページに戻る</a>
+    </main>
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+デフォルトのエラーページを再利用するには、`@rspress/core/theme-original` から `ErrorLayout` をインポートし、すべての props を渡します。
+
+:::tip ページコンテキスト
+
+エラーの発生時は、ページコンテキストを利用できない場合があります。`usePage()`、`useLang()`、`useVersion()` のようにページデータに依存するフックではなく、`lang` と `homeHref` を使用してください。
+
+:::
+
+## Props
+
+Rspress は `ErrorLayout` に次の props を渡します。
+
+### error
+
+- **型**: `unknown`
+- **必須:** はい
+
+ページの読み込み中またはレンダリング中に捕捉されたエラーです。`message` や `stack` などのプロパティにアクセスする前に、型を絞り込んでください。
+
+### lang
+
+- **型**: `string`
+- **必須:** はい
+
+URL とサイト設定から解決された、現在の言語コードです。各言語のエラーメッセージのレンダリングに使用します。
+
+### homeHref
+
+- **型**: `string`
+- **必須:** はい
+
+トップページの URL です。サイトのベースパスと、必要に応じて現在の言語とバージョンのプレフィックスを含みます。ホームへのリンクには、`/` を直接書かずにこの値を使用してください。

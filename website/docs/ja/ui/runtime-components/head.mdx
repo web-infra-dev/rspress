@@ -1,0 +1,30 @@
+---
+description: メタタグやリンクなど、独自の head の内容をドキュメントページに挿入する Head コンポーネントです。
+overviewHeaders: []
+---
+
+# Head
+
+Head コンポーネントを使うと、独自の head タグに内容を挿入できます（[unhead](https://www.npmjs.com/package/unhead) をベースにしています）。
+
+head の項目をオブジェクトで宣言したい場合や、コンポーネントの state や props から計算する必要がある場合は、[`useHead`](/ui/hooks/use-head) フックを使用してください。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx"
+import { Head } from '@rspress/core/runtime';
+
+<Head>
+  <meta property="og:description" content="すぐに使える Rspack ビルドツール" />
+  <link rel="canonical" href="https://example.com" />
+</Head>
+```
+
+import { Head } from '@rspress/core/runtime';
+
+<Head>
+  <meta property="og:description" content="Out-of-the-box Rspack build tools" />
+  <link rel="canonical" href="https://example.com" />
+</Head>
+
+MDX や React のページ内で使用し、メタタグ、canonical リンク、Open Graph のデータ、favicon などを追加できます。

@@ -1,0 +1,279 @@
+---
+description: ビルド時にページを静的 HTML に事前レンダリングし、読み込みの高速化、SEO の向上、任意の静的ホスティングへの簡単なデプロイを実現する方法を説明します。
+---
+
+# 静的サイト生成（SSG） \{#static-site-generation-ssg}
+
+## SSG とは \{#what-is-ssg}
+
+SSG（Static Site Generation）とは、ユーザーがアクセスしたときではなく、**ビルド時**にページを HTML ファイルへ事前レンダリングすることです。
+
+**SSG の利点：**
+
+- **First Contentful Paint が速い**: JavaScript の読み込みと実行を待たずに、ブラウザが HTML を読み込んだ時点で完全な内容が表示されます
+- **SEO に強い**: 検索エンジンのクローラーが、完全な HTML の内容に直接アクセスできます
+- **デプロイが簡単**: 出力は静的ファイルなので、サーバーなしで任意の静的ホスティングサービスに置けます
+
+Rspress は SSG をデフォルトで有効にしています。`rspress build` を実行すると、各ページが完全な内容を持つ HTML ファイルに事前レンダリングされます。以下で SSG の仕組みを説明します。
+
+## dev と build の違い \{#differences-between-dev-and-build}
+
+Rspress は、モードによって異なるレンダリング方式を使用します。開発時は快適な開発体験のためにクライアントサイドレンダリング（CSR）を使用し、本番ビルドではパフォーマンスのためにデフォルトで SSG を使用します。
+
+| 項目             | dev モード（開発）                           | build モード（本番）                         |
+| ---------------- | -------------------------------------------- | -------------------------------------------- |
+| コマンド         | `rspress dev`                                | `rspress build`                              |
+| レンダリング     | 純粋な CSR（クライアントサイドレンダリング） | SSG（デフォルト）または CSR                  |
+| 事前レンダリング | なし                                         | SSG が有効な場合は全ページを事前レンダリング |
+| 重視する点       | デバッグ、HMR                                | パフォーマンス、SEO                          |
+| プレビュー方法   | 開発サーバーに直接アクセス                   | `rspress preview`                            |
+
+### dev モード \{#dev-mode}
+
+```bash
+rspress dev
+```
+
+dev モードでは、事前レンダリングを行わない**純粋なクライアントサイドレンダリング（CSR）**を使用します。これにより、反復の速さとホットモジュールリプレースメント（HMR）を優先します。
+
+:::tip
+dev モードでは動くのに build モードでエラーになる場合、多くは SSG が Node.js 環境でレンダリングを行い、`window` や `document` などのブラウザ API にアクセスできないことが原因です。後述の[「よくある問題と解決方法」](#common-issues-and-solutions)を参照してください。
+:::
+
+### build モード \{#build-mode}
+
+```bash
+rspress build
+```
+
+build モードでは、SSG がデフォルトで有効です。[`ssg` の設定](#configuration)で制御できます。
+
+- `ssg: true`（デフォルト）: SSG を有効にします。ビルド時に Node.js 環境で React コンポーネントをレンダリングし、各ページを完全な内容を持つ HTML ファイルに変換します。
+- `ssg: false`: SSG を無効にして CSR を使用します。生成される HTML には空のページコンテナが含まれ、クライアント側でレンダリングされます。`llms` で個別に制御される SSG-MD には影響しません。
+
+**ビルド後：**
+
+- **ローカルでのプレビュー**: `rspress preview` でローカルの静的サーバーを起動し、出力をプレビューします
+
+  ```bash
+  rspress preview
+  ```
+
+- **サーバーへのデプロイ**: `doc_build` ディレクトリを静的ホスティングサービス（GitHub Pages、Netlify、Vercel など）にデプロイします
+
+## SSG と CSR の出力の比較 \{#ssg-vs-csr-output}
+
+### 出力ディレクトリの構造 \{#output-directory-structure}
+
+SSG と CSR のどちらのモードでも、出力ディレクトリの構造は同じです。
+
+```tree
+doc_build/
+├── static/
+│   ├── js/
+│   │   ├── main.[hash].js
+│   │   └── async/
+│   └── css/
+│       └── main.[hash].css
+├── index.html
+├── 404.html
+├── guide/
+│   └── getting-started.html
+└── api/
+    └── config.html
+```
+
+`404.html` は、存在しないルートを処理するために Rspress が自動生成します。SPA のデプロイで重要な役割を果たします。詳しくは[「再読み込みするとページが 404 になる」](#refresh-404)を参照してください。
+
+### HTML の内容の違い \{#html-content-differences}
+
+2 つのモードの本質的な違いは、HTML ファイルの内容にあります。
+
+**SSG の出力 HTML**（完全な内容を事前レンダリング済み）:
+
+```html
+<body>
+  <div id="__rspress_root">
+    <!-- 事前にレンダリングされたページ全体の内容 -->
+    <nav>...</nav>
+    <main>
+      <article>
+        <h1>はじめに</h1>
+        <p>Rspress へようこそ...</p>
+      </article>
+    </main>
+  </div>
+  <script src="/static/js/main.[hash].js"></script>
+</body>
+```
+
+**CSR の出力 HTML**（空のコンテナのみ。JS によるレンダリングを待つ）:
+
+```html
+<body>
+  <div id="__rspress_root"></div>
+  <script src="/static/js/main.[hash].js"></script>
+</body>
+```
+
+### 読み込みの流れの違い \{#loading-flow-differences}
+
+**SSG の読み込みの流れ：**
+
+1. ブラウザが HTML を読み込む → ユーザーに**すぐ完全な内容が表示される**
+2. JavaScript の読み込みが完了 → React がハイドレーションを行い、イベントを紐付ける
+3. 以降のページ移動 → SPA モード（クライアントサイドレンダリング）
+
+**CSR の読み込みの流れ：**
+
+1. ブラウザが HTML を読み込む → ユーザーには**空白のページ**が表示される
+2. JavaScript の読み込みが完了 → React がページの内容をレンダリングする
+3. 以降のページ移動 → SPA モード（クライアントサイドレンダリング）
+
+## よくある問題と解決方法 \{#common-issues-and-solutions}
+
+### `window is not defined` / `document is not defined`
+
+**原因**: SSG は Node.js 環境でページをレンダリングするため、`window` や `document` などブラウザ固有のグローバルオブジェクトが存在しません。
+
+**解決方法**:
+
+1. **ブラウザだけでレンダリングするには [`BrowserOnly`](/ui/runtime-components/browser-only) を使う**: SSG 中に実行できないコードを関数で囲みます。
+
+   ```tsx
+   import { BrowserOnly } from '@rspress/core/runtime';
+
+   function MyComponent(props) {
+     return (
+       <BrowserOnly fallback={<div>読み込み中...</div>}>
+         {async () => {
+           const { LibComponent } =
+             await import('some-lib-that-accesses-window');
+           return <LibComponent {...props} />;
+         }}
+       </BrowserOnly>
+     );
+   }
+   ```
+
+   children には JSX ではなく関数を渡す必要があります。JSX を渡すと、React が SSG のレンダーツリーを構築する際に `window.location.href` のような式が評価されてしまいます。
+
+2. **`useEffect` で実行を遅らせる**: ブラウザ API の呼び出しを `useEffect` の中に置き、クライアントでのみ実行されるようにします。
+
+   ```tsx
+   import { useEffect, useState } from 'react';
+
+   function MyComponent() {
+     const [width, setWidth] = useState(0);
+
+     useEffect(() => {
+       // クライアントでのみ実行
+       setWidth(window.innerWidth);
+     }, []);
+
+     return <div>ウィンドウの幅: {width}</div>;
+   }
+   ```
+
+3. **条件で判定する**: ブラウザ API にアクセスする前に環境をチェックします
+
+   ```tsx
+   if (typeof window !== 'undefined') {
+     // ブラウザ環境
+     console.log(window.location.href);
+   }
+   ```
+
+4. **`useEffect` で動的インポートを使う**: ブラウザ API に依存するサードパーティライブラリは、`useEffect` の中で動的にインポートします
+
+   ```tsx
+   import { useEffect, useState } from 'react';
+
+   function MyComponent() {
+     const [Editor, setEditor] = useState(null);
+
+     useEffect(() => {
+       import('some-browser-only-library').then(mod => {
+         setEditor(() => mod.default);
+       });
+     }, []);
+
+     if (!Editor) return <div>読み込み中...</div>;
+     return <Editor />;
+   }
+   ```
+
+### ハイドレーションの不一致 \{#hydration-mismatch}
+
+**原因**: サーバーでレンダリングした HTML の内容が、クライアントの最初のレンダリング結果と一致していません。React はハイドレーション時に整合性をチェックし、一致しないと警告やエラーを出します。
+
+**よくあるケース**:
+
+- `Date.now()` や乱数を使用している
+- `window` オブジェクトのプロパティ（`window.innerWidth` など）に応じて異なる内容をレンダリングしている
+- クライアントにしか存在しないデータ（localStorage など）を使用している
+
+**解決方法**: 最初のレンダリング結果を、サーバーとクライアントで一致させてください。クライアントで動的に変える必要がある内容は、ハイドレーションの完了後に `useEffect` で更新します。
+
+```tsx
+import { useEffect, useState } from 'react';
+
+function MyComponent() {
+  // サーバーとクライアントを一致させるため、初回レンダリングはデフォルト値を使用
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    // ハイドレーションの完了後に localStorage を読み取る
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      setTheme(savedTheme);
+    }
+  }, []);
+
+  return <div className={theme}>...</div>;
+}
+```
+
+### 再読み込みするとページが 404 になる \{#refresh-404}
+
+**症状**: サイト内のページ移動は正常に動作しますが、ページを再読み込みすると 404 エラーになります。
+
+**原因**: ページを再読み込みしたり URL に直接アクセスしたりすると、リクエストがサーバーに送信されます。このとき、そのパスに対応するファイルがサーバーにない場合があります（特に一部の静的ホスティングサービス）。
+
+**解決方法**: GitHub Pages、Netlify、Vercel など、ほとんどの静的ホスティングサービスは、一致しないルートの処理にデフォルトで `404.html` を使用するため、追加の設定は不要です。サーバーが自動的に対応しない場合は、一致しないリクエストを `404.html` にリダイレクトするよう設定してください。Rspress が生成する `404.html` には完全なアプリケーションコードが含まれるため、クライアント側でルーティングを処理し、正しいページを表示できます。
+
+ホスティングサービスが Netlify 形式のリダイレクトに対応している場合は、次のような `_redirects` ファイルを使用できます。
+
+```txt filename="docs/public/_redirects"
+/*    /404.html   200
+```
+
+## 設定 \{#configuration}
+
+SSG を有効にするかどうかは、`ssg` の設定で制御します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  ssg: true, // デフォルト値。SSG が有効
+});
+```
+
+特別な要件がある場合は、Markdown の生成を有効にしたまま SSG だけを無効にできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  ssg: false, // SSG を無効にして CSR を使用
+});
+```
+
+:::warning
+SSG を無効にすると、First Contentful Paint の速さと SEO の利点が失われるため、慎重に判断してください。
+:::
+
+## HTML の内容のカスタマイズ \{#custom-html-content}
+
+メタタグ、アクセス解析コード、スクリプト、スタイルなどの独自の HTML タグを挿入するには、[head タグのカスタマイズ](/guide/advanced/custom-head)を参照してください。

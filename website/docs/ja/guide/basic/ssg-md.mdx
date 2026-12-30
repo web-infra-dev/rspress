@@ -1,0 +1,309 @@
+---
+description: SSG-MD で AI ネイティブなドキュメント向けに llms.txt と Markdown ファイルを生成し、大規模言語モデルが理解しやすくする方法を説明します。
+---
+
+# llms.txt（SSG-MD） \{#llmstxt-ssg-md}
+
+> すぐに始めたい場合は、[クイックスタート](#quick-start)に進んでください。
+
+## SSG-MD とは \{#what-is-ssg-md}
+
+Rspress は、Static Site Generation to Markdown（SSG-MD）機能を提供しています。SSG-MD は[静的サイト生成（SSG）](./ssg)に似ていますが、ページを HTML ではなく Markdown ファイルとしてレンダリングし、[`llms.txt`](#llms-txt) と `llms-full.txt` を生成します。これにより、大規模言語モデルが技術ドキュメントを理解し、活用しやすくなります。
+
+SSG と SSG-MD の比較を次の表に示します。
+
+| 比較項目         | SSG                                        | SSG-MD                             |
+| ---------------- | ------------------------------------------ | ---------------------------------- |
+| **正式名称**     | Static Site Generation                     | Static Site Generation to Markdown |
+| **最適化の対象** | SEO（検索エンジン最適化）                  | GEO（生成エンジン最適化）          |
+| **対象の利用者** | 検索エンジンのクローラー                   | LLM / ベクトル検索システム         |
+| **索引ファイル** | [`sitemap.xml`](https://www.sitemaps.org/) | [`llms.txt`](https://llmstxt.org/) |
+| **全文ファイル** | -                                          | `llms-full.txt`                    |
+| **中核の実装**   | `renderToString`                           | `renderToMarkdownString`           |
+| **アクセス方法** | `/guide/start/introduction.html`           | `/guide/start/introduction.md`     |
+
+## llms.txt とは \{#llms-txt\}
+
+[`llms.txt`](https://llmstxt.org/) は、Web サイトのルートディレクトリに置く新しい標準ファイル形式です。大規模言語モデルが Web サイトの内容をよりよく理解し、活用できるようにします。
+
+LLM のコンテキストウィンドウには限りがあるため、通常は Web サイト全体の HTML を処理できません。また、ナビゲーション、広告、JavaScript を含む複雑な HTML をプレーンテキストに変換するのは難しく、正確さも欠けます。`llms.txt` は、ページの URL と内容の説明を含む構造化された Markdown の索引を提供し、AI ツールが重要な情報をすばやく見つけて理解できるようにします。
+
+簡単に言うと、次のようになります。
+
+- `sitemap.xml` → 検索エンジン向けの「サイトマップ」
+- `llms.txt` → AI 向けの「ドキュメント索引」
+
+出力構造の例：
+
+```tree
+doc_build
+├── llms.txt
+├── llms-full.txt
+├── guide
+│   └── start
+│       └── introduction.md
+└── ...
+```
+
+`llms.txt` の内容の例：
+
+```txt
+# Rspress
+
+> Rspress は Rspack をベースにした静的サイトジェネレーターです。
+
+## ドキュメント
+
+- [はじめに](/guide/start/introduction.md): Rspress の紹介
+- [クイックスタート](/guide/start/quick-start.md): クイックスタート
+```
+
+## なぜ SSG-MD なのか \{#why-ssg-md}
+
+React ベースのフロントエンドフレームワークでは、動的にレンダリングされる内容から静的な情報を抽出するのが難しいことがよくあります。MDX にも同じ課題があります。`.mdx` ファイルは Markdown の内容に加えて React コンポーネントを埋め込めるため、ドキュメントをより対話的にできます。Rspress では、MDX フラグメント、React コンポーネント、Hooks、TSX ルートでドキュメントを充実させられますが、こうした動的な内容は Markdown への変換時に問題を引き起こします。
+
+- MDX をそのまま AI に渡すと、コードの構文がノイズになり、レンダリングされた React コンポーネントの内容も失われます。
+
+- HTML を Markdown に変換すると、うまくいかないことが多く、情報の品質を保証しにくくなります。
+
+[静的サイト生成（SSG）](./ssg)は、クローラー向けに静的な HTML を生成し、[SEO](https://en.wikipedia.org/wiki/Search_engine_optimization) を向上させます。SSG-MD は AI ツールについて同様の問題を解決するもので、[GEO](https://en.wikipedia.org/wiki/Generative_engine_optimization) と、大規模言語モデル向けの静的な情報の品質を向上させます。HTML から Markdown に変換する方法と比べ、React の仮想 DOM からレンダリングする SSG-MD は、より豊富な情報源を利用できます。
+
+<div style={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/ssg-md-flow.jpg"
+    width="600"
+    alt="SSG-MD のレンダリングの流れ"
+  />
+</div>
+
+## SSG-MD の仕組み \{#how-does-ssg-md-work}
+
+1. Rspress は、`react-dom` の `renderToString` に似た `renderToMarkdownString` メソッドを内部に実装し、React コンポーネントを Markdown 文字列にレンダリングします。
+
+```tsx
+import { renderToMarkdownString } from 'react-render-to-markdown';
+
+// HTML 要素は対応する Markdown 構文に変換されます
+renderToMarkdownString(
+  <div>
+    <strong>foo</strong>
+    <span>bar</span>
+  </div>,
+);
+// 出力: '**foo**bar'
+
+// React コンポーネントと Hooks に対応しています
+const Article = () => {
+  return (
+    <>
+      <h1>Hello World</h1>
+      <p>これは段落です。</p>
+    </>
+  );
+};
+renderToMarkdownString(<Article />);
+// 出力: '# Hello World\n\nこれは段落です。\n'
+```
+
+原理的には、この API は React で構築されたどのサイトでも動作します。興味のある方は [react-render-to-markdown](https://www.npmjs.com/package/react-render-to-markdown) をご覧ください。
+
+2. Rspress は、独自の remark プラグイン `remarkSplitMdx` で、レンダリング前に MDX ファイルを前処理します。このプラグインは MDX の AST を分割し、純粋な Markdown の内容と JSX コンポーネントを切り分けます。Markdown のテキストは文字列リテラルとしてシリアライズされ、JSX コンポーネントと MDX の式（例：`{variable}`）は React 要素として保持されます。これにより、Markdown の内容は React のレンダリングを経ずにそのまま出力され、動的なコンポーネントは `renderToMarkdownString` でレンダリングされます。
+
+たとえば、次の MDX は、
+
+```mdx
+# Hello
+
+**太字**のテキストです。
+
+<PackageManagerTabs command="install rspress" />
+
+{window.title}
+```
+
+次のようなコンポーネントに変換されます。
+
+```tsx
+function _createMdxContent() {
+  return (
+    <>
+      {'# Hello\n\n**太字**のテキストです。\n'}
+      <PackageManagerTabs command="install rspress" />
+      {window.title}
+    </>
+  );
+}
+```
+
+3. Rspress は環境変数 `import.meta.env.SSG_MD` を提供しています。React コンポーネントは、SSG-MD のレンダリングとブラウザのレンダリングを区別し、出力をカスタマイズできます。
+
+```tsx
+export function Tab({ label }: { label: string }) {
+  if (import.meta.env.SSG_MD) {
+    return <>{`** ${label} という名前のタブです**`}</>;
+  }
+  return <div>{label}</div>;
+}
+```
+
+4. Rspress の内部のコンポーネントライブラリは SSG-MD に対応しており、SSG-MD の段階で意味のある Markdown をレンダリングします。例：
+
+```tsx
+<PackageManagerTabs command="create rspress@latest" />
+```
+
+次のようにレンダリングされます。
+
+````md
+```sh [npm]
+npm create rspress@latest
+```
+
+```sh [yarn]
+yarn create rspress
+```
+
+```sh [pnpm]
+pnpm create rspress@latest
+```
+
+```sh [bun]
+bun create rspress@latest
+```
+
+```sh [deno]
+deno init --npm rspress@latest
+```
+
+```sh [vlt]
+vlt create rspress@latest
+```
+````
+
+## クイックスタート \{#quick-start}
+
+v2.1.0 以降、`llms` はデフォルトで有効です（以前は `false`）。
+
+`rspress build` を実行すると、出力ディレクトリ（デフォルトは `doc_build`）に次のファイルが追加されます。
+
+```tree
+doc_build
+├── llms.txt          # ナビゲーション順にタイトルと説明を並べた索引ファイル
+├── llms-full.txt     # 全ページの Markdown の内容を含む
+├── guide
+│   └── start
+│       └── introduction.md   # 各ページに対応する .md ファイル
+└── ...
+```
+
+ページの URL の `.html` を `.md` に置き換えるとアクセスできます（例：`/guide/start/introduction.md`）。多言語サイトでは、デフォルト以外の言語について `{lang}/llms.txt` と `{lang}/llms-full.txt` が出力されます。
+
+:::warning
+
+コードが SSR に対応していない場合は、`llms: false` を設定し、[@rspress/plugin-llms](/plugin/official-plugins/llms) を使用してください。
+
+:::
+
+:::info React 18 のサポート
+
+SSG-MD はデフォルトで `react-render-to-markdown@19` を使用します。これは React 19 にのみ対応しています。React 18 を使っている場合は、`package.json` に `react-render-to-markdown@18` をインストールしてください。
+
+```json filename="package.json"
+{
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-render-to-markdown": "^18.3.1"
+  }
+}
+```
+
+インストールすると、プロジェクトの `react-render-to-markdown@18` が自動的に検出され、使用されます。
+
+:::
+
+## 設定 \{#configuration}
+
+### UI での表示 \{#ui-display}
+
+`llms: true` の場合、すべての H1 見出しの下に `LlmsCopyButton` と `LlmsViewOptions` コンポーネントが自動的に表示され、Markdown の内容をコピーしたり、ChatGPT や Claude などの AI ツールで開いたりできます。`placement: 'outline'` を設定すると、代わりに目次パネルに表示できます。
+
+`themeConfig.llmsUI` でカスタマイズまたは無効化できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+  themeConfig: {
+    // LLMS UI を無効にする
+    llmsUI: false,
+    // またはオプションをカスタマイズする：
+    // llmsUI: {
+    //   injectLlmsHint: false, // LLM 向けの HTML/Markdown の指示を無効にする
+    //   viewOptions: ['markdownLink', 'chatgpt', 'claude'],
+    //   placement: 'outline', // H1 の下ではなく目次パネルに表示
+    // },
+  },
+});
+```
+
+詳しくは [themeConfig.llmsUI](/api/config/config-theme#llmsui) を参照してください。
+
+### llms.txt のカスタマイズ \{#customize-llmstxt}
+
+`llms.llmsTxt` を使うと、生成される各 `llms.txt` の内容全体を組み立てられます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: {
+    llmsTxt: ({ title, description, sections }) => {
+      const sectionContent = sections
+        .map(section => {
+          const pages = section.pages
+            .map(page => `- [${page.title}](${page.link})`)
+            .join('\n');
+          return `## ${section.title}\n\n${pages}`;
+        })
+        .join('\n\n');
+
+      return `# ${title}
+
+> ${description}
+
+${sectionContent}`;
+    },
+  },
+});
+```
+
+コールバックは文字列または Promise を返します。生成される言語とバージョンの組み合わせごとに 1 回実行され、次の値を受け取ります。
+
+- `title` と `description`: `rspress.config.ts` のサイトのメタデータ。
+- `lang` と `version`: 現在の `llms.txt` の言語とバージョン。
+- `base` と `siteOrigin`: Markdown のリンクの生成に使う URL の設定。
+- `sections`: ナビゲーションごとにグループ化され、サイドバーの順に並んだページ。各ページは `title`、`description`、`frontmatter`、`routePath`、`link`、`lang`、`version` を含みます。`link` は、生成される Markdown ファイルの最終的な URL です。
+
+どのナビゲーション項目にも一致しないページは、`Others` セクションに入ります。各言語のトップページは、サイトのタイトルと説明が代わりになるため省略されます。
+
+### MDX の分割のカスタマイズ \{#custom-mdx-splitting}
+
+ドキュメントにカスタムコンポーネントが含まれる場合は、`remarkSplitMdxOptions` を使って、Markdown への変換時に保持するコンポーネントと、プレーンテキストに変換するコンポーネントを制御できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: {
+    remarkSplitMdxOptions: {
+      excludes: [[['Demo'], '@project/components']],
+    },
+  },
+});
+```
+
+- `excludes`: 一致したコンポーネントをプレーンテキストに変換します。優先度が最も高くなります。
+- `includes`: 設定すると、一致したコンポーネントだけを保持し、それ以外をプレーンテキストに変換します。
+- 両方を設定した場合は、先に `excludes` が適用され、その結果が `includes` で絞り込まれます。

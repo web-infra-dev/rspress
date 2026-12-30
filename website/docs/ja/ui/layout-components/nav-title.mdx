@@ -1,0 +1,104 @@
+---
+overviewHeaders: []
+description: 'サイトのロゴ、タイトル、Layout の navTitle、ロケールの設定で、Rspress の NavTitle コンポーネントをカスタマイズする方法を説明します。'
+---
+
+# NavTitle
+
+このコンポーネントはナビゲーションバーの一部です。`NavTitle` は、ナビゲーションバーの左上にサイトのロゴとタイトルをレンダリングします。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme)で使用します。コンポーネントは [`useSite`](/ui/hooks/use-site) で `rspress.config.ts` の設定を読み取ります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  title: 'マイサイト',
+  logo: '/logo.png',
+  // またはダーク／ライトモードに対応：
+  logo: {
+    light: '/logo-light.png',
+    dark: '/logo-dark.png',
+  },
+  logoText: 'マイサイト',
+});
+```
+
+### NavTitle のカスタマイズ \{#custom-navtitle}
+
+Layout コンポーネントの `navTitle` で NavTitle をカスタマイズできます。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout navTitle={<MyCustomNavTitle />} />;
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+または、`beforeNavTitle` と `afterNavTitle` で独自の内容を挿入します。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => (
+  <BasicLayout
+    beforeNavTitle={<div>Before</div>}
+    afterNavTitle={<div>After</div>}
+  />
+);
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+カスタムテーマについて詳しくは、[カスタムテーマ](/guide/basic/custom-theme)のドキュメントを参照してください。
+
+## 設定 \{#configuration}
+
+### logo
+
+- **型**: `string | { light: string; dark: string; width?: number; height?: number }`
+
+サイトのロゴです。1 つの画像パス、またはライト／ダークモード用の別々の画像を指定できます。オブジェクト形式では、省略可能な `width` と `height`（ピクセル）で両方の画像の固有サイズを設定します。実際のサイズを指定すると、正しいアスペクト比が確保され、レイアウトのずれを抑えられます。
+
+### logoText
+
+- **型**: `string`
+
+ロゴの横に表示するテキストです。
+
+### title
+
+- **型**: `string`
+
+サイトのタイトルです。`logo` と `logoText` が未設定の場合に表示されます。
+
+## 多言語対応 \{#i18n-support}
+
+多言語サイトでは、ロケールごとに `title` を設定できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  title: 'マイサイト',
+  themeConfig: {
+    locales: [
+      {
+        lang: 'en',
+        title: 'マイサイト',
+      },
+      {
+        lang: 'zh',
+        title: '我的网站',
+      },
+    ],
+  },
+});
+```
+
+NavTitle コンポーネントは、現在の言語に対応するタイトルを自動的に表示します。

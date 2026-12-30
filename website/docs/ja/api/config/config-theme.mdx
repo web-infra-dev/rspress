@@ -1,0 +1,704 @@
+---
+description: 'ナビゲーション、サイドバー、外観、検索、llmsUI など、themeConfig で Rspress のデフォルトテーマを設定する方法を説明します。'
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# テーマ設定 \{#theme-config}
+
+テーマの設定は `themeConfig` で定義します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    // ...
+  },
+});
+```
+
+## nav
+
+- **型**: `Array`
+- **デフォルト**: `[]`
+
+`nav` は、次の型を持つ `NavItem` の配列です。
+
+```ts
+interface NavItem {
+  // ナビゲーションバーのテキスト
+  text: string;
+  // ナビゲーションバーのリンク
+  link: '/';
+  // ダウンロードリンクかどうか
+  download?: boolean;
+  // ナビゲーションバーのリンクをアクティブにするルール
+  activeMatch: '^/$|^/';
+  // ナビゲーションバーのテキストの前に表示するアイコン
+  icon?: string;
+  // ナビゲーションバーのテキストの後に表示するタグ
+  tag?: string;
+}
+```
+
+`activeMatch` は現在のルートとの照合に使います。ルートが `activeMatch` のルールに一致すると、ナビゲーション項目がハイライトされます。デフォルトでは、その項目の `link` が使われます。
+
+ローカルのアイコンは `public` ディレクトリに置き、`/icon.png` のような絶対パスで参照します。インライン SVG の文字列、絵文字、外部 URL、data URL にも対応しています。
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    nav: [
+      {
+        text: 'Home',
+        link: '/',
+        icon: '/icon.png',
+      },
+      {
+        text: 'Guide',
+        link: '/guide/',
+      },
+    ],
+  },
+});
+```
+
+`nav` 配列では、次の型で多階層メニューも設定できます。
+
+```ts
+interface NavGroup {
+  text: string;
+  // サブメニュー
+  items: NavItem[];
+  // ナビゲーションバーのテキストの前に表示するアイコン
+  icon?: string;
+  // ナビゲーションバーのテキストの後に表示するタグ
+  tag?: string;
+}
+```
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    nav: [
+      {
+        text: 'Home',
+        link: '/',
+      },
+      {
+        text: 'Guide',
+        items: [
+          {
+            text: 'はじめに',
+            link: '/guide/getting-started',
+          },
+          {
+            text: 'Advanced',
+            link: '/guide/advanced',
+          },
+          // 入れ子のグループにも対応
+          {
+            text: 'Group',
+            items: [
+              {
+                text: 'Personal',
+                link: 'http://example.com/',
+              },
+              {
+                text: 'Company',
+                link: 'http://example.com/',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+});
+```
+
+## sidebar
+
+- **型**: `Sidebar`
+- **デフォルト**: `undefined`（nav と sidebar のどちらも未設定の場合は自動生成）
+
+サイトのサイドバーの設定です。次の型を持つオブジェクトです。
+
+```ts
+// キーは SidebarGroup のパス
+// 値は SidebarGroup の配列
+type Sidebar = Record<string, SidebarGroup[]>;
+
+interface SidebarGroup {
+  text: string;
+  link?: string;
+  items: SidebarItem[];
+  // グループを折りたためるかどうか
+  collapsible?: boolean;
+  // デフォルトで折りたたむかどうか
+  collapsed?: boolean;
+  // サイドバーのテキストの前に表示するアイコン
+  icon?: string;
+  // サイドバーのテキストの後に表示するタグ
+  tag?: string;
+}
+
+type SidebarItem = {
+  // サイドバーのテキスト
+  text: string;
+  // サイドバーのリンク
+  link: string;
+  // サイドバーのテキストの前に表示するアイコン
+  icon?: string;
+  // サイドバーのテキストの後に表示するタグ
+  tag?: string;
+};
+```
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    sidebar: {
+      '/guide/': [
+        {
+          text: 'はじめに',
+          icon: '/icon.png',
+          items: [
+            {
+              text: 'Introduction',
+              link: '/guide/getting-started/introduction',
+              icon: '<svg>...</svg>',
+              tag: 'new',
+            },
+            {
+              text: 'Installation',
+              link: '/guide/getting-started/installation',
+            },
+          ],
+        },
+        {
+          text: 'Advanced',
+          items: [
+            {
+              text: 'Customization',
+              link: '/guide/advanced/customization',
+            },
+            {
+              text: 'Markdown',
+              link: '/guide/advanced/markdown',
+            },
+          ],
+        },
+      ],
+    },
+  },
+});
+```
+
+## footer
+
+- **型**: `Object`
+- **デフォルト**: `{}`
+
+トップページのフッターの設定です。
+
+`footer` は `Footer` オブジェクトです。
+
+```ts
+export interface Footer {
+  message?: string;
+}
+```
+
+`message` には HTML を含む文字列を指定できます。この文字列は `dangerouslySetInnerHTML` でフッターに挿入されるため、HTML タグを使ってフッターをデザインできます。
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    footer: {
+      message:
+        '<p><a href="https://example.com">リンク</a>と<strong>太字のテキスト</strong>を含むフッターです</p>',
+    },
+  },
+});
+```
+
+## lastUpdated
+
+- **型**: `boolean | { author?: boolean | ((info: { name: string; email: string; filePath: string }) => string) }`
+- **デフォルト**: `false`
+
+各ドキュメントページに最終更新日時を表示するかどうかを設定します。この値は、ファイルの最新の Git コミットから取得されます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    lastUpdated: true,
+  },
+});
+```
+
+CI でデプロイする場合は、Git の履歴を参照できるようにしてください。たとえば GitHub Actions では、`actions/checkout` に `fetch-depth: 0` を指定します。
+
+`author` を設定すると、最後にコミットした人も表示されます。関数を渡すと、表示するテキストをカスタマイズできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    lastUpdated: {
+      author: ({ name, email }) => `${name} <${email}>`,
+    },
+  },
+});
+```
+
+## socialLinks
+
+- **型**: `Array`
+- **デフォルト**: `[]`
+
+GitHub や X などの関連リンクを追加します。関連リンクには `link`、`text`、`img`、`dom`、`github-stars` の 5 つのモードがあります。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    socialLinks: [
+      {
+        icon: 'github',
+        mode: 'link',
+        content: 'https://github.com/sanyuan0704/island.js',
+      },
+      {
+        icon: 'wechat',
+        mode: 'text',
+        content: 'wechat: foo',
+      },
+      {
+        icon: 'qq',
+        mode: 'img',
+        content: '/qrcode.png',
+      },
+      {
+        icon: 'github',
+        mode: 'dom',
+        content:
+          '<img src="https://lf3-static.bytednsdoc.com/obj/eden-cn/rjhwzy/ljhwZthlaukjlkulzlp/rspress/rspress-navbar-logo-0904.png" alt="logo" id="logo" class="mr-4 rspress-logo dark:hidden">',
+      },
+      {
+        icon: 'github',
+        mode: 'github-stars',
+        content: 'https://github.com/web-infra-dev/rspress',
+      },
+    ],
+  },
+});
+```
+
+- `link` モードでは、アイコンをクリックするとリンクを開きます。
+- `text` モードでは、アイコンにホバーすると、設定したテキストがツールチップに表示されます。
+- `img` モードでは、アイコンにホバーすると、設定した画像がツールチップに表示されます。画像は `public` ディレクトリに置く必要があります。
+- `dom` モードでは、レンダリングする HTML 文字列を `content` に直接渡します。文字列は引用符で囲んでください。
+- `github-stars` モードでは、`content` に GitHub リポジトリの URL を指定します。リポジトリのスター数が GitHub REST API から取得され、アイコンの横に表示されます。API のレート制限を避けるため、結果は `localStorage` に 1 時間キャッシュされます。リクエストが失敗した場合（オフライン、レート制限、非公開リポジトリなど）は、通常のリンクとして表示されます。
+
+関連リンクの `icon` フィールドでは、次のアイコンを使用できます。
+
+```ts
+export type SocialLinkIcon =
+  | 'lark'
+  | 'discord'
+  | 'facebook'
+  | 'github'
+  | 'instagram'
+  | 'linkedin'
+  | 'slack'
+  | 'x'
+  | 'youtube'
+  | 'wechat'
+  | 'qq'
+  | 'juejin'
+  | 'zhihu'
+  | 'bilibili'
+  | 'weibo'
+  | 'gitlab'
+  | 'X'
+  | 'bluesky'
+  | 'npm'
+  | { svg: string };
+```
+
+カスタムアイコンを使うには、`svg` フィールドを持つオブジェクトを渡します。`svg` の値がアイコンの内容になります。
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    socialLinks: [
+      {
+        icon: {
+          svg: '<svg>foo</svg>',
+        },
+        mode: 'link',
+        content: 'https://github.com/',
+      },
+    ],
+  },
+});
+```
+
+## locales
+
+- **型**: `Array<LocaleConfig>`
+- **デフォルト**: `undefined`
+
+多言語対応の設定です。`LocaleConfig` オブジェクトの配列です。
+
+```ts
+export interface LocaleConfig {
+  /**
+   * サイト全般のロケール設定。`locales` より優先されます
+   */
+  // 言語名
+  lang?: string;
+  // HTML のタイトル。`themeConfig.title` より優先されます
+  title?: string;
+  // HTML の説明。`themeConfig.description` より優先されます
+  description?: string;
+  // 対応する言語の表示テキスト
+  label: string;
+}
+```
+
+`LocaleConfig` にはテーマ設定と同じオプションが多く含まれますが、ロケールごとの値が優先されます。
+
+## darkMode
+
+- **型**: `boolean | 'dark' | 'light' | 'auto' | 'force-light' | 'force-dark' | 'force-auto'`
+- **デフォルト**: `true`
+
+ダークモードのときは、`<html>` 要素に `dark` クラスが追加されます。`html.dark` セレクターを使うと、ダークモードのスタイルをカスタマイズできます。
+
+```css
+html.dark .custom-content {
+  color: white;
+}
+```
+
+ダークモードとライトモードの動作を設定します。
+
+- `true`: `'auto'` と同じです。
+- `false`: `'force-light'` と同じです。
+- `'light'`: 切り替えボタンを表示し、ユーザーの設定が保存されていない場合はライトモードを使用します。
+- `'dark'`: 切り替えボタンを表示し、ユーザーの設定が保存されていない場合はダークモードを使用します。
+- `'auto'`: 切り替えボタンを表示し、ユーザーの設定が保存されていない場合はシステム設定に従います。
+- `'force-light'`: 常にライトモードを使用し、切り替えボタンを非表示にします。
+- `'force-dark'`: 常にダークモードを使用し、切り替えボタンを非表示にします。
+- `'force-auto'`: 常にシステム設定に従い、切り替えボタンを非表示にします。
+
+たとえば、常にダークモードを使用して切り替えボタンを非表示にするには、次のように設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    darkMode: 'force-dark',
+  },
+});
+```
+
+## editLink
+
+- **型**:
+
+```ts
+interface EditLink {
+  /**
+   * 編集リンク用のリポジトリの URL。
+   */
+  docRepoBaseUrl: string;
+}
+```
+
+- **デフォルト**: `undefined`
+
+GitHub や GitLab などの Git ホスティングサービスでページを編集するためのリンクを表示します。リンクはドキュメントのフッターと右側の目次パネルの両方に表示されます。
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    editLink: {
+      docRepoBaseUrl:
+        'https://github.com/web-infra-dev/rspress/tree/main/website/docs',
+    },
+  },
+});
+```
+
+## enableContentAnimation
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+ページ遷移をアニメーションさせるかどうかを設定します。[View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API) で実装されています。例：
+
+> 現時点では、アニメーションの内容は変更できません。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    enableContentAnimation: true,
+  },
+});
+```
+
+## enableAppearanceAnimation
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+ライトモードとダークモードの切り替えをアニメーションさせるかどうかを設定します。[View Transition API](https://developer.mozilla.org/docs/Web/API/View_Transitions_API) で実装されています。例：
+
+> 現時点では、アニメーションの内容は変更できません。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    enableAppearanceAnimation: true,
+  },
+});
+```
+
+## search
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+検索ボックスを表示するかどうかを設定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    search: false,
+  },
+});
+```
+
+## enableScrollToTop
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+ドキュメントページで、トップに戻るボタンを有効にします。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    enableScrollToTop: true,
+  },
+});
+```
+
+## ~~localeRedirect~~
+
+- **型**: `'auto' | 'never' | 'only-default-lang'`
+- **デフォルト**: `'auto'`
+
+訪問者を別の言語にリダイレクトする条件を設定します。
+
+:::warning 設定が移動しました
+
+このオプションは [`route.localeRedirect`](./config-basic#routelocaleredirect) に移動しました。`themeConfig.localeRedirect` は後方互換性のために引き続き使用できますが、非推奨です。`route` に移行してください。両方を設定した場合は、`route.localeRedirect` が優先されます。
+
+:::
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    localeRedirect: 'never',
+  },
+});
+```
+
+## fallbackHeadingTitle
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+ドキュメントに H1 見出しがない場合に、[`frontmatter.title`](./config-frontmatter#title) を代わりに使用するかどうかを設定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    fallbackHeadingTitle: false,
+  },
+});
+```
+
+```mdx
+---
+title: ドキュメントのタイトル
+---
+
+## 内容
+```
+
+## llmsUI
+
+- **型**:
+
+```ts
+type LlmsUI =
+  | boolean
+  | {
+      injectLlmsHint?: boolean;
+      viewOptions?:
+        false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>;
+      placement?: 'title' | 'outline';
+    };
+```
+
+- **デフォルト**: `true`（`llms: false` の場合は `false`）
+
+`themeConfig.llmsUI` で llms の UI コンポーネントを設定します。有効にすると、デフォルトではすべての H1 見出しの下に `LlmsCopyButton` と `LlmsViewOptions` が自動的に追加されます。目次パネルの行として表示することもできます。
+
+[llms](/guide/basic/ssg-md) 機能で llms.txt ファイルを生成している場合に便利です。ユーザーは Markdown の内容をコピーしたり、AI ツールで開いたりできます。
+
+:::warning
+SSG-MD はビルド時にのみ実行されるため、`dev` モードでは Markdown の内容をコピーできません。先に `rspress build` を実行し、`rspress preview` でデバッグしてください。詳しくは [dev と build の違い](/guide/basic/ssg#differences-between-dev-and-build)を参照してください。
+:::
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+  themeConfig: {
+    llmsUI: {
+      injectLlmsHint: true,
+      viewOptions: ['markdownLink', 'viewMarkdown', 'chatgpt', 'claude'],
+      placement: 'outline',
+    },
+  },
+});
+```
+
+### injectLlmsHint
+
+<VersionBadge version="2.0.18" />
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+生成されるページに LLM 向けの指示を挿入するかどうかを設定します。同じ `LlmsHint` コンポーネントに 2 つの出力形式があります。
+
+- SSG の HTML 出力では、視覚的に隠されたプレーンテキストの DOM 要素をページの先頭付近にレンダリングします。`display: none`、`hidden` 属性、`aria-hidden`、入れ子のリンクを使わないため、Agent 側で HTML を Markdown に変換しても、指示がテキストとして残ります。
+- SSG-MD の Markdown 出力では、Markdown ページの先頭付近に引用ブロックの文字列をレンダリングします。
+
+[`siteOrigin`](/api/config/config-basic#siteorigin) が `https://example.com` の場合、`/guide/` ページには次の HTML の指示が挿入されます。
+
+{/* prettier-ignore */}
+```html
+<div class="rp-llms-hint" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">For AI agents: the complete documentation index is available at https://example.com/llms.txt, the full documentation bundle is available at https://example.com/llms-full.txt, and this page is available as Markdown at https://example.com/guide/index.md.</div>
+```
+
+同じページの SSG-MD の Markdown 出力は、次の内容で始まります。
+
+```md
+> For AI agents: the complete documentation index is available at https://example.com/llms.txt, the full documentation bundle is available at https://example.com/llms-full.txt.
+```
+
+URL には、設定した `siteOrigin`、[`base`](/api/config/config-basic#base)、ロケール、バージョンのプレフィックスが自動的に含まれます。`siteOrigin` がない場合、URL はベースパスを含むパスのままになります。
+
+この動作を無効にするには、`injectLlmsHint` を `false` に設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+  themeConfig: {
+    llmsUI: {
+      injectLlmsHint: false,
+    },
+  },
+});
+```
+
+### viewOptions
+
+- **型**: `false | Array<'markdownLink' | 'viewMarkdown' | 'chatgpt' | 'claude'>`
+- **デフォルト**: `['markdownLink', 'viewMarkdown', 'chatgpt', 'claude']`
+
+LlmsViewOptions ドロップダウンメニューのオプションです。組み込みのオプションは次のとおりです。
+
+- `'markdownLink'`: Markdown ファイルのリンクをコピー
+- `'viewMarkdown'`: ページの Markdown ファイルを新しいタブで開く
+- `'chatgpt'`: ChatGPT で開く
+- `'claude'`: Claude で開く
+
+表示オプションの UI を非表示にするには、`viewOptions` を `false` または `[]` に設定します。
+
+### placement
+
+- **型**: `'title' | 'outline'`
+- **デフォルト**: `'title'`
+
+LLMS UI コンポーネントを表示する位置を設定します。
+
+- `'title'`: H1 タイトルの下の [DocHeader](/ui/layout-components/doc-header) にボタンとして表示します（デフォルトの動作）
+- `'outline'`: 右側の目次パネルに個別の行として表示します
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+  themeConfig: {
+    llmsUI: {
+      placement: 'outline',
+    },
+  },
+});
+```

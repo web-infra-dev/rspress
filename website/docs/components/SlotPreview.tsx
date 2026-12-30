@@ -57,6 +57,30 @@ const subscribeMobileNav = (notify: () => void) => {
 const getMobileNav = () => window.matchMedia(mobileNavQuery).matches;
 const getServerMobileNav = () => false;
 
+const TEXT = {
+  en: {
+    preview: 'Slot preview',
+    home: 'Homepage slots',
+    exitPreview: 'Exit slot preview',
+    exit: 'Exit',
+    show: 'Show slot locations',
+  },
+  zh: {
+    preview: '插槽预览',
+    home: '首页插槽',
+    exitPreview: '退出插槽预览',
+    exit: '退出',
+    show: '点击查看插槽所在位置',
+  },
+  ja: {
+    preview: 'スロットのプレビュー',
+    home: 'トップページのスロット',
+    exitPreview: 'スロットのプレビューを終了',
+    exit: '終了',
+    show: 'スロットの位置を表示',
+  },
+};
+
 export function SlotPreview({
   name,
   children,
@@ -105,7 +129,8 @@ export function SlotPreviewToggle() {
   }
 
   const { enabled, toggle } = useContext(SlotPreviewContext);
-  const isZh = useLang() === 'zh';
+  const lang = useLang();
+  const text = TEXT[lang as keyof typeof TEXT] ?? TEXT.en;
 
   return (
     <button
@@ -128,13 +153,7 @@ export function SlotPreviewToggle() {
         <rect x="3" y="3" width="18" height="18" rx="3" />
         <path d="M3 9h18M9 9v12" />
       </svg>
-      {enabled
-        ? isZh
-          ? '退出插槽预览'
-          : 'Exit slot preview'
-        : isZh
-          ? '点击查看插槽所在位置'
-          : 'Show slot locations'}
+      {enabled ? text.exitPreview : text.show}
     </button>
   );
 }
@@ -145,7 +164,8 @@ export function SlotPreviewLayout({
   ...props
 }: LayoutProps & { layout?: ComponentType<LayoutProps>; themeKey?: string }) {
   const [enabled, setEnabled] = useState(false);
-  const isZh = useLang() === 'zh';
+  const lang = useLang();
+  const text = TEXT[lang as keyof typeof TEXT] ?? TEXT.en;
   const previewProps = { ...props };
 
   if (enabled) {
@@ -166,21 +186,21 @@ export function SlotPreviewLayout({
       <PreviewLayout key={themeKey} {...previewProps} />
       <div className={toolbarStyles.stack}>
         {enabled ? (
-          <FloatingToolbar
-            label={isZh ? '插槽预览' : 'Slot preview'}
-            kind="slots"
-          >
-            <Link className={toolbarStyles.link} href={isZh ? '/zh/' : '/'}>
-              {isZh ? '首页插槽' : 'Homepage slots'}
+          <FloatingToolbar label={text.preview} kind="slots">
+            <Link
+              className={toolbarStyles.link}
+              href={lang === 'en' ? '/' : `/${lang}/`}
+            >
+              {text.home}
               <span aria-hidden="true">→</span>
             </Link>
             <button
               type="button"
               className={toolbarStyles.action}
-              aria-label={isZh ? '退出插槽预览' : 'Exit slot preview'}
+              aria-label={text.exitPreview}
               onClick={() => setEnabled(false)}
             >
-              {isZh ? '退出' : 'Exit'}
+              {text.exit}
             </button>
           </FloatingToolbar>
         ) : null}

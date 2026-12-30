@@ -1,0 +1,445 @@
+---
+description: 'ページの生成や Markdown の処理など、サイトのビルドと実行時の動作を拡張する Rspress のプラグイン API を説明します。'
+---
+
+# プラグイン API \{#plugin-api}
+
+前のセクションでは、プラグインの基本構造を紹介しました。このページでは、プラグイン API と、それぞれで拡張できる内容を説明します。
+
+### globalStyles
+
+- **型**: `string`
+
+グローバルスタイルファイルを追加します。スタイルファイルの絶対パスを渡します。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+import path from 'path';
+
+export function pluginForDoc(): RspressPlugin {
+  // スタイルのパス
+  const stylePath = path.join(__dirname, 'some-style.css');
+  return {
+    // プラグイン名
+    name: 'plugin-name',
+    globalStyles: path.join(__dirname, 'global.css'),
+  };
+}
+```
+
+たとえば、テーマカラーを変更するには、グローバルスタイルを追加します。
+
+```css filename="global.css"
+:root {
+  --rp-c-brand: #ffa500;
+  --rp-c-brand-dark: #ffa500;
+  --rp-c-brand-darker: #c26c1d;
+  --rp-c-brand-light: #f2a65a;
+  --rp-c-brand-lighter: #f2a65a;
+}
+```
+
+### globalUIComponents
+
+- **型**: `(string | [string, object])[]`
+
+グローバルコンポーネントを追加します。各項目がコンポーネントの絶対パスである配列を渡します。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  // コンポーネントのパス
+  const componentPath = path.join(__dirname, 'foo.tsx');
+  return {
+    // プラグイン名
+    name: 'plugin-comp',
+    // グローバルコンポーネントのパス
+    globalUIComponents: [componentPath],
+  };
+}
+```
+
+`globalUIComponents` の各項目には、コンポーネントのファイルパス（文字列）またはタプルを指定できます。タプルの場合、1 番目がコンポーネントのファイルパス、2 番目がコンポーネントの props です。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  // コンポーネントのパス
+  const componentPath = path.join(__dirname, 'foo.tsx');
+  return {
+    // プラグイン名
+    name: 'plugin-comp',
+    globalUIComponents: [
+      [
+        path.join(__dirname, 'components', 'MyComponent.tsx'),
+        {
+          foo: 'bar',
+        },
+      ],
+    ],
+  };
+}
+```
+
+import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
+
+<GlobalUIComponents />
+
+### builderConfig
+
+- **型**: `RsbuildConfig`
+
+Rspress はビルドツールとして [Rsbuild](https://github.com/web-infra-dev/rsbuild) を使用しています。`builderConfig` で Rsbuild を設定できます。具体的な設定オプションは [Rsbuild](https://rsbuild.rs/config/) を参照してください。
+
+> Rspack を直接設定するには、`builderConfig.tools.rspack` を使用します。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(slug: string): RspressPlugin {
+  return {
+    name: 'plugin-name',
+    // ビルド時のグローバル変数の定義
+    builderConfig: {
+      source: {
+        define: {
+          SLUG: JSON.stringify(slug),
+        },
+      },
+      tools: {
+        rspack(options) {
+          // Rspack の設定を変更する
+        },
+      },
+    },
+  };
+}
+```
+
+> 詳しくは[ビルド設定](/api/config/config-build)を参照してください。
+
+### config
+
+- **型**: `(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
+
+`ConfigUtils` の型は次のとおりです。
+
+```ts
+interface ConfigUtils {
+  addPlugin: (plugin: RspressPlugin) => void;
+  removePlugin: (pluginName: string) => void;
+}
+```
+
+Rspress の設定自体を変更または拡張します。たとえば、`config` でサイトのタイトルを変更できます。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    // プラグイン名
+    name: 'plugin-name',
+    // Rspress の設定自体を拡張する
+    config(config) {
+      return {
+        ...config,
+        title: '新しいドキュメントのタイトル',
+      };
+    },
+  };
+}
+```
+
+プラグインを追加または削除するには、`addPlugin` と `removePlugin` を使用します。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    // プラグイン名
+    name: 'plugin-name',
+    // Rspress の設定自体を拡張する
+    config(config, utils) {
+      // プラグインを追加する
+      utils.addPlugin({
+        name: 'plugin-name',
+        // ... プラグインのその他の設定
+      });
+      // プラグイン名を渡して、プラグインを削除する
+      utils.removePlugin('plugin-name');
+      return config;
+    },
+  };
+}
+```
+
+### beforeBuild/afterBuild
+
+- **型**: `(config: DocConfig, isProd: boolean) => void | Promise<void>`
+
+ドキュメントのビルドの前後に処理を実行します。第 1 引数は解決済みのドキュメント設定、第 2 引数は現在のビルドが本番用かどうかを示します。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    name: 'plugin-name',
+    // ビルド前に実行するフック
+    async beforeBuild(config, isProd) {
+      // ここで処理を行う
+    },
+    // ビルド後に実行するフック
+    async afterBuild(config, isProd) {
+      // ここで処理を行う
+    },
+  };
+}
+```
+
+:::tip
+`beforeBuild` の実行時には、すべてのプラグインの `config` フックが処理済みなので、`config` は最終的なドキュメント設定を表します。
+:::
+
+### markdown
+
+- **型**: `{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
+
+Markdown/MDX のコンパイルを拡張します。`markdown` を使って、カスタム remark/rehype プラグインや MDX の `globalComponents` を追加できます。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    name: 'plugin-name',
+    markdown: {
+      remarkPlugins: [
+        // カスタム remark プラグインを追加する
+      ],
+      rehypePlugins: [
+        // カスタム rehype プラグインを追加する
+      ],
+      globalComponents: [
+        // MDX 用のグローバルコンポーネントを登録する
+      ],
+    },
+  };
+}
+```
+
+### extendPageData
+
+- **型**: `(pageData: PageData) => void | Promise<void>`
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    name: 'plugin-name',
+    // ページデータを拡張する
+    extendPageData(pageData, isProd) {
+      // pageData オブジェクトのプロパティを追加、変更できます
+      pageData.a = 1;
+    },
+  };
+}
+```
+
+ページデータを拡張すると、テーマの `usePageData` フックからアクセスできます。
+
+```tsx
+import { usePageData } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const { page } = usePageData();
+  // page.a === 1
+  return <div>{page.a}</div>;
+}
+```
+
+### addPages
+
+- **型**: `(config: UserConfig) => AdditionalPage[] | Promise<AdditionalPage[]>`
+
+`config` は `rspress.config.ts` のドキュメント設定で、`AdditionalPage` の型は次のとおりです。
+
+```tsx
+interface AdditionalPage {
+  routePath: string;
+  filepath?: string;
+  content?: string;
+}
+```
+
+ページを追加します。`addPages` から、各項目がページの設定である配列を返します。`routePath` でページのルートを、`filepath` または `content` でページの内容を指定します。例：
+
+```tsx
+import path from 'path';
+import type { RspressPlugin } from '@rspress/core';
+
+export function docPluginDemo(): RspressPlugin {
+  return {
+    name: 'add-pages',
+    addPages(config, isProd) {
+      return [
+        // 実際のファイルの絶対パス（`filepath`）を指定すると、ディスクから md(x) の内容を読み込みます
+        {
+          routePath: '/filepath-route',
+          filepath: path.join(__dirname, 'blog', 'index.md'),
+        },
+        // `content` パラメーターで md(x) の内容を直接渡すこともできます
+        {
+          routePath: '/content-route',
+          content: '# Demo2',
+        },
+      ];
+    },
+  };
+}
+```
+
+`addPages` は 2 つの引数を受け取ります。`config` は現在のドキュメントサイトの設定、`isProd` は現在のビルドが本番用かどうかを示します。
+
+### routeGenerated
+
+- **型**: `(routeMeta: RouteMeta[]) => void | Promise<void>`
+
+このフックは、すべてのルートのメタデータを受け取ります。各項目の構造は次のとおりです。
+
+```ts
+export interface RouteMeta {
+  // ルートのパス
+  routePath: string;
+  // ファイルの絶対パス
+  absolutePath: string;
+  // ページ名。チャンクのファイル名の一部になります
+  pageName: string;
+  // 現在のルートの言語
+  lang: string;
+}
+```
+
+例：
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    // プラグイン名
+    name: 'plugin-routes',
+    // ルートの生成後に実行するフック
+    async routeGenerated(routes, isProd) {
+      // ここで処理を行う
+    },
+  };
+}
+```
+
+### addRuntimeModules
+
+- **型**: `(config: UserConfig, isProd: boolean) => Record<string, string> | Promise<Record<string, string>>;`
+
+ランタイムモジュールを追加します。たとえば、`addRuntimeModules` を使ってコンパイル時の情報をドキュメントに公開できます。
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    // プラグイン名
+    name: 'plugin-name',
+    // ランタイムモジュールを追加する
+    async addRuntimeModules(config, isProd) {
+      const fetchSomeData = async () => {
+        // 非同期リクエストのモック
+        return { a: 1 };
+      };
+      const data = await fetchSomeData();
+      return {
+        'virtual-foo': `export default ${JSON.stringify(data)}`,
+      };
+    },
+  };
+}
+```
+
+これで、ランタイムコンポーネントで `virtual-foo` モジュールを使用できます。
+
+```jsx
+import myData from 'virtual-foo';
+
+export function MyComponent() {
+  return <div>{myData.a}</div>;
+}
+```
+
+:::tip ヒント
+
+このフックは `routeGenerated` フックの後に実行されます。
+
+:::
+
+### i18nSource
+
+- **型**: `(source: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>`
+
+多言語（i18n）テキストデータを追加または変更します。テーマの i18n テキストを拡張、上書きする場合に使用します。
+
+`source` は、次の構造を持つオブジェクトです。
+
+```ts
+{
+  [textKey: string]: {
+    [locale: string]: string;
+  }
+}
+```
+
+1 階層目の `textKey` はテキストのキー、2 階層目の `locale` は言語コード（`zh` や `en` など）、値はその言語に翻訳したテキストです。
+
+使用例：
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginForDoc(): RspressPlugin {
+  return {
+    // プラグイン名
+    name: 'plugin-name',
+    // 多言語テキストを追加、変更する
+    i18nSource(source) {
+      // 新しいテキストを追加する
+      return {
+        ...source,
+        customKey: {
+          zh: '自定义文案',
+          en: 'Custom Text',
+        },
+        anotherKey: {
+          zh: '另一个文案',
+          en: 'Another Text',
+        },
+      };
+    },
+  };
+}
+```
+
+プラグインがランタイムコンポーネントも提供する場合は、`useI18n` フックでこれらのテキストを読み取ります。
+
+```tsx
+import { useI18n } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const t = useI18n();
+  return <div>{t('customKey')}</div>;
+}
+```

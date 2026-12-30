@@ -11,13 +11,50 @@ import { localizePresetText } from '../../theme/presets/types';
 import { generateThemePrompt } from '../../theme/presets/generateThemePrompt';
 import styles from './ThemePresetSwitcher.module.scss';
 
+const TEXT = {
+  en: {
+    presets: 'Theme presets',
+    previewing: 'Previewing',
+    loading: 'Loading',
+    active: 'Active',
+    tryTheme: 'Try theme',
+    copied: 'Copied',
+    copy: 'Copy prompt',
+    loadFailed: 'Theme loading failed. Click the card to retry.',
+    copyFailed: 'Copy failed. Please try again.',
+  },
+  zh: {
+    presets: '主题预设',
+    previewing: '当前预览：',
+    loading: '加载中',
+    active: '使用中',
+    tryTheme: '点击预览',
+    copied: '已复制',
+    copy: '复制提示词',
+    loadFailed: '主题加载失败，请点击卡片重试。',
+    copyFailed: '复制失败，请重试。',
+  },
+  ja: {
+    presets: 'テーマプリセット',
+    previewing: 'プレビュー中：',
+    loading: '読み込み中',
+    active: '使用中',
+    tryTheme: 'プレビュー',
+    copied: 'コピーしました',
+    copy: 'プロンプトをコピー',
+    loadFailed:
+      'テーマの読み込みに失敗しました。カードをクリックして再試行してください。',
+    copyFailed: 'コピーに失敗しました。もう一度お試しください。',
+  },
+};
+
 export function ThemePresetSwitcher() {
   if (import.meta.env.SSG_MD) {
     return null;
   }
 
   const lang = useLang();
-  const isZh = lang === 'zh';
+  const text = TEXT[lang as keyof typeof TEXT] ?? TEXT.en;
   const isDark = useDark();
   const { presets, activePreset, selectPreset, loadPreset, loadingId, error } =
     useThemePreset();
@@ -30,11 +67,7 @@ export function ThemePresetSwitcher() {
 
   return (
     <div className={styles.switcher}>
-      <div
-        className={styles.grid}
-        role="group"
-        aria-label={isZh ? '主题预设' : 'Theme presets'}
-      >
+      <div className={styles.grid} role="group" aria-label={text.presets}>
         {presets.map(preset => {
           const selected = activePreset.id === preset.id;
           const colors = preset.preview[isDark ? 'dark' : 'light'];
@@ -95,16 +128,10 @@ export function ThemePresetSwitcher() {
                 <span className={styles.name}>{preset.name}</span>
                 <span className={styles.badge}>
                   {loadingId === preset.id
-                    ? isZh
-                      ? '加载中'
-                      : 'Loading'
+                    ? text.loading
                     : selected
-                      ? isZh
-                        ? '使用中'
-                        : 'Active'
-                      : isZh
-                        ? '点击预览'
-                        : 'Try theme'}
+                      ? text.active
+                      : text.tryTheme}
                 </span>
               </span>
               <span className={styles.description}>
@@ -121,9 +148,7 @@ export function ThemePresetSwitcher() {
       </div>
       <div className={styles.actions}>
         <span className={styles.status} role="status">
-          {isZh
-            ? `当前预览：${activePreset.name}`
-            : `Previewing ${activePreset.name}`}
+          {text.previewing} {activePreset.name}
         </span>
         <button
           type="button"
@@ -153,29 +178,11 @@ export function ThemePresetSwitcher() {
             className={styles.actionIcon}
             aria-hidden="true"
           />
-          <span>
-            {copyStatus === 'copied'
-              ? isZh
-                ? '已复制'
-                : 'Copied'
-              : isZh
-                ? '复制提示词'
-                : 'Copy prompt'}
-          </span>
+          <span>{copyStatus === 'copied' ? text.copied : text.copy}</span>
         </button>
       </div>
-      {error ? (
-        <p role="alert">
-          {isZh
-            ? '主题加载失败，请点击卡片重试。'
-            : 'Theme loading failed. Click the card to retry.'}
-        </p>
-      ) : null}
-      {copyStatus === 'error' ? (
-        <p role="alert">
-          {isZh ? '复制失败，请重试。' : 'Copy failed. Please try again.'}
-        </p>
-      ) : null}
+      {error ? <p role="alert">{text.loadFailed}</p> : null}
+      {copyStatus === 'error' ? <p role="alert">{text.copyFailed}</p> : null}
     </div>
   );
 }

@@ -1,0 +1,137 @@
+---
+description: ページ全体のレイアウトコンテナとなる Layout コンポーネントです。独自の拡張のための豊富なスロット props を提供します。
+overviewHeaders: []
+---
+
+import { SlotPreviewToggle } from '../../../components/SlotPreview';
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# Layout
+
+`Layout` は Rspress の中核となるレイアウトコンポーネントで、ページ全体のレイアウトコンテナです。豊富なスロット props により、eject せずにデフォルトテーマのレイアウトを拡張できます。
+
+## 使い方 \{#usage}
+
+Layout コンポーネントは、[カスタムテーマ](/guide/basic/custom-theme)で使用します。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout beforeNavTitle={<div>独自の内容</div>} />;
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+## スロット props \{#slot-props}
+
+`Layout` コンポーネントは、デフォルトテーマのレイアウトを拡張するためのスロット props を提供します。
+
+下のボタンをクリックすると、ページ上のスロットの位置をプレビューできます。
+
+<SlotPreviewToggle />
+
+<details>
+
+```tsx filename="theme/index.tsx"
+import {
+  Layout as BasicLayout,
+  getCustomMDXComponent as basicGetCustomMDXComponent,
+} from '@rspress/core/theme-original';
+
+const Layout = () => (
+  <BasicLayout
+    /* トップページの Hero セクションの前 */
+    beforeHero={<div>beforeHero</div>}
+    /* トップページの Hero セクションの後 */
+    afterHero={<div>afterHero</div>}
+    /* トップページの Features セクションの前 */
+    beforeFeatures={<div>beforeFeatures</div>}
+    /* トップページの Features セクションの後 */
+    afterFeatures={<div>afterFeatures</div>}
+    /* ドキュメントページの Footer セクションの前 */
+    beforeDocFooter={<div>beforeDocFooter</div>}
+    /* ドキュメントページの Footer セクションの後 */
+    afterDocFooter={<div>afterDocFooter</div>}
+    /* ドキュメントページの先頭 */
+    beforeDoc={<div>beforeDoc</div>}
+    /* ドキュメントページの末尾 */
+    afterDoc={<div>afterDoc</div>}
+    /* ドキュメントの内容の前 */
+    beforeDocContent={<div>beforeDocContent</div>}
+    /* ドキュメントの内容の後 */
+    afterDocContent={<div>afterDocContent</div>}
+    /* ナビゲーションバーの前 */
+    beforeNav={<div>beforeNav</div>}
+    /* ナビゲーションバーの後 */
+    afterNav={<div>afterNav</div>}
+    /* 左上のナビゲーションタイトルの前 */
+    beforeNavTitle={<span>😄</span>}
+    /* ナビゲーションタイトル */
+    navTitle={<div>独自のナビゲーションタイトル</div>}
+    /* 左上のナビゲーションタイトルの後 */
+    afterNavTitle={<div>afterNavTitle</div>}
+    /* ナビゲーションメニューの前 */
+    beforeNavMenu={<div>beforeNavMenu</div>}
+    /* ナビゲーションメニューの後 */
+    afterNavMenu={<div>afterNavMenu</div>}
+    /* 左側のナビゲーション項目の前後（デスクトップとモバイル） */
+    beforeLeftNavItems={<li>beforeLeftNavItems</li>}
+    afterLeftNavItems={<li>afterLeftNavItems</li>}
+    /* 右側のナビゲーション項目の前後（デスクトップとモバイル） */
+    beforeRightNavItems={<li>beforeRightNavItems</li>}
+    afterRightNavItems={<li>afterRightNavItems</li>}
+    /* 左サイドバーの上 */
+    beforeSidebar={<div>beforeSidebar</div>}
+    /* 左サイドバーの下 */
+    afterSidebar={<div>afterSidebar</div>}
+    /* 右側の目次の上 */
+    beforeOutline={<div>beforeOutline</div>}
+    /* 右側の目次の下 */
+    afterOutline={<div>afterOutline</div>}
+    /* ページの最上部 */
+    top={<div>top</div>}
+    /* ページの最下部 */
+    bottom={<div>bottom</div>}
+    /* カスタム MDX コンポーネント */
+    components={{
+      h1: props => {
+        const { h1: OriginalH1, p: OriginalP } = basicGetCustomMDXComponent();
+        return (
+          <>
+            <OriginalH1 {...props} />
+            <OriginalP>
+              これは、すべての H1 見出しの後に追加される独自の段落です。
+            </OriginalP>
+          </>
+        );
+      },
+    }}
+  />
+);
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+</details>
+
+### ナビゲーションリストのカスタマイズ \{#custom-navigation-lists}
+
+<VersionBadge version="2.0.22" />
+
+`beforeLeftNavItems` / `afterLeftNavItems` と `beforeRightNavItems` / `afterRightNavItems` を使うと、左右のナビゲーションリストの前後に項目を挿入できます。`NavList` は、デスクトップとモバイルに自動的に適応します。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout, NavList } from '@rspress/core/theme-original';
+
+const customItems = [{ text: 'Community', link: '/community' }];
+
+export function Layout() {
+  return <BasicLayout afterRightNavItems={<NavList items={customItems} />} />;
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+`items` は [`themeConfig.nav`](/api/config/config-theme#nav) と同じ構造です。配置はスロットによって決まります。

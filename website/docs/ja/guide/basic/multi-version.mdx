@@ -1,0 +1,142 @@
+---
+description: シンプルな設定、わかりやすいディレクトリ構造、ナビゲーションバーのバージョン切り替え、バージョン別の検索で、複数バージョンのドキュメントを管理する方法を説明します。
+---
+
+# マルチバージョン \{#multi-version}
+
+Rspress のデフォルトテーマは、複数バージョンのドキュメントに対応しています。このガイドでは、有効化と構成の方法を説明します。
+
+## `multiVersion` の設定 \{#multiversion-config}
+
+`multiVersion` で、バージョンの一覧とデフォルトのバージョンを設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  multiVersion: {
+    default: 'v1',
+    versions: ['v1', 'v2'],
+  },
+});
+```
+
+`default` はデフォルトのバージョン、`versions` はバージョンの一覧です。
+
+## 複数バージョンのドキュメントを追加する \{#add-multi-version-docs}
+
+設定したバージョンの一覧に基づいて、`docs` ディレクトリにバージョンごとのドキュメントを追加します。
+
+```tree
+docs
+├── v1
+│   ├── index.mdx
+│   └── guide
+│       └── index.mdx
+└── v2
+    ├── index.mdx
+    └── guide
+        └── index.mdx
+```
+
+Rspress の規約ベースのルーティングでは、デフォルトのバージョンのパスプレフィックスは省略されます。たとえば、`v1/index.mdx` は `/`、`v2/index.mdx` は `/v2/` としてレンダリングされます。
+
+:::tip ヒント
+
+ドキュメント内のリンクに、バージョンのプレフィックスを手動で付ける必要はありません。現在のドキュメントのバージョンに応じて自動的に追加されます。たとえば、`v2/index.mdx` の `/guide/` は `/v2/guide/` としてレンダリングされます。
+
+:::
+
+## 多言語対応との併用 \{#using-with-i18n}
+
+マルチバージョンは[多言語対応](/guide/basic/i18n)と併用できます。両方を有効にすると、ディレクトリ構造は**最上位がバージョン、その中が言語のサブディレクトリ**になります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  lang: 'en',
+  locales: [
+    {
+      lang: 'en',
+      label: 'English',
+    },
+    {
+      lang: 'zh',
+      label: '简体中文',
+    },
+  ],
+  multiVersion: {
+    default: 'v1',
+    versions: ['v1', 'v2'],
+  },
+});
+```
+
+ドキュメントディレクトリは次のように構成します。
+
+```tree
+docs
+├── v1
+│   ├── en
+│   │   ├── _nav.json
+│   │   ├── index.md
+│   │   └── guide
+│   │       └── index.md
+│   └── zh
+│       ├── _nav.json
+│       ├── index.md
+│       └── guide
+│           └── index.md
+└── v2
+    ├── en
+    │   ├── _nav.json
+    │   ├── index.md
+    │   └── guide
+    │       └── index.md
+    └── zh
+        ├── _nav.json
+        ├── index.md
+        └── guide
+            └── index.md
+```
+
+生成されるルートは `/{version}/{lang}/` の形式になります。
+
+| ファイルパス     | ルート                                                                     |
+| ---------------- | -------------------------------------------------------------------------- |
+| `v1/en/index.md` | `/`（デフォルトのバージョン + デフォルト言語。両方のプレフィックスを省略） |
+| `v1/zh/index.md` | `/zh/`                                                                     |
+| `v2/en/index.md` | `/v2/`                                                                     |
+| `v2/zh/index.md` | `/v2/zh/`                                                                  |
+
+## コンポーネントで現在のバージョンを取得する \{#get-the-current-version-in-components}
+
+コンポーネントでは、[`useVersion`](/ui/hooks/use-version) で現在のバージョンを取得できます。
+
+```tsx
+import { useVersion } from '@rspress/core/runtime';
+
+export default () => {
+  const version = useVersion();
+  return <div>現在のバージョン: {version}</div>;
+};
+```
+
+## バージョン別の検索 \{#version-specific-search}
+
+`search.versioned` はデフォルトで `true` なので、現在選択されているバージョンのインデックスだけが検索されます。すべてのバージョンを横断して検索するには、`false` に設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  multiVersion: {
+    default: 'v1',
+    versions: ['v1', 'v2'],
+  },
+  search: {
+    versioned: false,
+  },
+});
+```

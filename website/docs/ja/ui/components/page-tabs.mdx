@@ -1,0 +1,80 @@
+---
+description: 1 つのページ内に複数のサブタブを作成する PageTabs コンポーネントです。
+tag: experimental
+overviewHeaders: []
+---
+
+import { PageTabs, PageTab, Tag } from '@rspress/core/theme';
+
+# PageTabs
+
+:::info
+
+PageTabs コンポーネントは、ページ内にサブタブを作成し、1 つのページを複数のビューに分割します。アンカーと目次を正しく保つため、各ページで使用できる PageTabs は 1 つだけです。
+
+:::
+
+<PageTabs>
+
+<PageTab label="API">
+
+## 基本的な使い方 \{#basic-usage}
+
+```mdx filename="docs/guide/getting-started.mdx"
+# はじめに
+
+import { PageTabs, PageTab } from '@rspress/core/theme';
+
+<PageTabs>
+<PageTab label="PageTab 1">
+
+## Foo
+
+</PageTab>
+
+<PageTab label="PageTab 2">
+
+## Bar
+
+</PageTab>
+</PageTabs>
+```
+
+## MDX フラグメントを使う \{#using-mdx-fragments}
+
+ページを複数のサブページに分割するには、[MDX フラグメント](../../guide/use-mdx/components.mdx)の使用をおすすめします。
+
+```mdx filename="docs/guide/getting-started.mdx"
+# はじめに
+
+import { PageTabs, PageTab } from '@rspress/core/theme';
+import Foo from './fragments/_foo.mdx';
+import Bar from './fragments/_bar.mdx';
+
+<PageTabs>
+  <PageTab label="PageTab 1">
+    <Foo />
+  </PageTab>
+  <PageTab label="PageTab 2">
+    <Bar />
+  </PageTab>
+</PageTabs>
+```
+
+</PageTab>
+
+<PageTab label="仕組み">
+
+## 動的な目次 \{#dynamic-toc}
+
+V1 のユーザーから寄せられた多くのフィードバックにより、見出しを含む [MDX フラグメント](../../guide/use-mdx/components.mdx)を使うと、目次の静的な抽出に失敗しやすいことがわかりました。
+
+Rspress V2 では、動的な目次が導入されました。[MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver) で DOM の変化を監視し、実行時に目次を生成します。[MDX フラグメント](../../guide/use-mdx/components.mdx)を最大限に活用しながら目次を正確に保てるため、`<PageTabs />` コンポーネントが実現できました。
+
+```ts
+import { useDynamicTOC } from '@rspress/core/theme';
+```
+
+</PageTab>
+
+</PageTabs>

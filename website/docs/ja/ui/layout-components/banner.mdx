@@ -1,0 +1,112 @@
+---
+description: ページの上部に、閉じられる通知を表示します。リンクの追加と背景色のカスタマイズに対応しています。
+overviewHeaders: []
+---
+
+# Banner
+
+`Banner` は、ページの上部に通知バナーを表示します。リンクによる移動と、閉じる機能に対応しています。
+
+## 使い方 \{#usage}
+
+Banner コンポーネントは、カスタム Layout で使用します。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout, Banner } from '@rspress/core/theme';
+import { useLang } from '@rspress/core/runtime';
+
+const Layout = () => {
+  const lang = useLang();
+  return (
+    <BasicLayout
+      beforeNav={
+        <Banner
+          href="/"
+          message={
+            lang === 'en'
+              ? '🚧 Rspress 2.0 document is under development'
+              : '🚧 Rspress 2.0 のドキュメントは作成中です'
+          }
+        />
+      }
+    />
+  );
+};
+
+export { Layout };
+```
+
+## 背景色 \{#background-colors}
+
+Banner のデフォルトのグラデーションは `--rp-c-brand` に従います。単色や独自のグラデーションに置き換えるには、グローバル CSS で `--rp-banner-background` を設定します。
+
+```css
+:root {
+  --rp-banner-background: linear-gradient(90deg, #0f766e, #1e40af);
+}
+```
+
+## Props
+
+```ts
+type BannerProps = {
+  /** Banner を表示するかどうか。デフォルトは true */
+  display?: boolean;
+  /** 独自の CSS クラス名 */
+  className?: string;
+} & (
+  | {
+      /** 閉じた状態の保存方法。デフォルトは 'localStorage' */
+      storage?: 'localStorage' | 'sessionStorage' | false;
+      /** 閉じた状態を保存するキー。デフォルトは 'rp-banner-closed' */
+      storageKey?: string;
+      /** クリック時に移動するリンク */
+      href: string;
+      /** 表示するメッセージ */
+      message: string | ReactNode;
+    }
+  | {
+      /** 全面的にカスタマイズした内容 */
+      customChildren: ReactNode;
+    }
+);
+```
+
+### display
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+Banner を表示するかどうかを制御します。
+
+### storage
+
+- **型**: `'localStorage' | 'sessionStorage' | false`
+- **デフォルト**: `'localStorage'`
+
+ユーザーが Banner を閉じた後の状態の保存方法です。保存を無効にするには `false` を設定します。
+
+### storageKey
+
+- **型**: `string`
+- **デフォルト**: `'rp-banner-closed'`
+
+閉じた状態を保存するキーです。
+
+### href
+
+- **型**: `string`
+
+Banner をクリックしたときに移動するリンクです。
+
+### message
+
+- **型**: `string | ReactNode`
+
+Banner に表示するメッセージです。
+
+### customChildren
+
+- **型**: `ReactNode`
+
+Banner の内容を全面的にカスタマイズします。このプロパティを使うと、`href` と `message` は無視されます。

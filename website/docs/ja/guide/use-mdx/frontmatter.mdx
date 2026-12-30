@@ -1,0 +1,46 @@
+---
+description: title、description、pageType、sidebar、outline など、YAML の frontmatter でページのメタデータを定義する方法を説明します。
+---
+
+# Frontmatter
+
+Markdown ファイルの先頭に frontmatter を追加できます。3 つのハイフン `---` で囲んだ [YAML](https://yaml.org/) のブロックで、メタデータを定義するために使用します。
+
+たとえば、[title](/api/config/config-frontmatter#title) でページのタイトルを指定できます。デフォルトでは、ページの H1 見出しが HTML ドキュメントのタイトルになります。別のタイトルにするには、frontmatter で設定します。
+
+```mdx
+---
+title: マイホームページ
+---
+
+これは**トップページの内容**です。
+```
+
+[description](/api/config/config-frontmatter#description) でページの説明を指定することもできます。デフォルトでは、`h1` 見出しの下にある、内容を持つ最初の段落が説明として抽出されます（[説明の決定方法](/guide/advanced/custom-head#how-description-is-determined)を参照）。抽出結果が適切でない場合は上書きできます。
+
+```mdx
+---
+description: SEO とソーシャルシェア用の、トップページの簡単な紹介。
+---
+```
+
+たとえば、[head](/api/config/config-frontmatter#head) で [Open Graph](https://ogp.me/) 用のカスタムメタタグを指定できます。
+
+```yaml
+---
+head:
+  - - meta
+    - property: og:url
+      content: https://example.com/foo/
+  - - meta
+    - property: og:image
+      content: https://example.com/bar.jpg
+# - - [htmlTag]
+#   - [attributeName]: [attributeValue]
+#     [attributeName]: [attributeValue]
+---
+```
+
+:::tip
+使用できる frontmatter のオプションは [Frontmatter 設定](/api/config/config-frontmatter)、コードから frontmatter にアクセスする方法は [useFrontmatter](/ui/hooks/use-frontmatter) を参照してください。
+:::

@@ -32,12 +32,15 @@ import { HomeSections } from './components/HomeSections';
 import { Tag } from './components/Tag';
 import { ToolStack } from './components/ToolStack';
 import { PresetOutline } from './components/PresetDocChrome';
+import { JA_LOCALES } from './searchLocales';
 import { defaultThemePresetId, themePresets } from './presets/registry';
 import {
   useThemePreset,
   ThemePresetProvider,
 } from './presets/ThemePresetProvider';
 import './index.css';
+
+const SEARCH_LOCALES = { ...ZH_LOCALES, ...JA_LOCALES };
 
 function HomeLayout(props: HomeLayoutProps) {
   return (
@@ -75,7 +78,7 @@ function WebsiteLayout() {
   const t = useI18n<typeof import('i18n')>();
   const { pathname } = useLocation();
   const { activePreset, activeModule } = useThemePreset();
-  const isHomePage = pathname === '/' || pathname === '/zh/';
+  const isHomePage = ['/', '/zh/', '/ja/'].includes(pathname);
   return (
     <SlotPreviewLayout
       layout={activeModule?.Layout}
@@ -120,7 +123,7 @@ const Search = () => {
           facetFilters: [`lang:${lang}`],
         },
       }}
-      locales={ZH_LOCALES}
+      locales={SEARCH_LOCALES}
     />
   );
 };
@@ -147,7 +150,7 @@ function getCustomMDXComponent() {
               <p>
                 {t('ejectOnlyDescription').split('<link>')[0]}{' '}
                 <Link
-                  href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                  href={`${lang === 'en' ? '' : `/${lang}`}/guide/basic/custom-theme`}
                 >
                   {t('customThemeLink')}
                 </Link>{' '}
@@ -161,7 +164,7 @@ function getCustomMDXComponent() {
             <p>
               {t('nonEjectableDescription').split('<link>')[0]}
               <Link
-                href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
+                href={`${lang === 'en' ? '' : `/${lang}`}/guide/basic/custom-theme`}
               >
                 {' '}
                 {t('customThemeLink')}

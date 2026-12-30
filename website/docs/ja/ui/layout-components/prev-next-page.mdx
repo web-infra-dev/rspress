@@ -1,0 +1,36 @@
+---
+description: ページの下部に前後のページへのリンクをレンダリングする PrevNextPage コンポーネントです。
+overviewHeaders: []
+---
+
+# PrevNextPage
+
+`PrevNextPage` は、ページの下部に前後のページへのリンクをレンダリングします。
+
+## 使い方 \{#usage}
+
+```tsx preview
+import { PrevNextPage as BasicPrevNextPage } from '@rspress/core/theme-original';
+
+export default function PrevNextPage() {
+  return <BasicPrevNextPage />;
+}
+```
+
+このコンポーネントに props はありません。前後のページへのリンクは、サイドバーの順序に基づいて自動的に計算されます。
+
+## 仕組み \{#how-it-works}
+
+コンポーネントは、内部で `usePrevNextPage` フックを使って前後のページの情報を取得します。
+
+```ts
+import { usePrevNextPage } from '@rspress/core/theme';
+
+const { prevPage, nextPage } = usePrevNextPage();
+// prevPage: { text: string; link: string } | null
+// nextPage: { text: string; link: string } | null
+```
+
+- 前後のページは、サイドバーでの現在のページの位置に基づいて自動的に計算されます
+- 現在のページが最初のページの場合、`prevPage` は `null` になります
+- 現在のページが最後のページの場合、`nextPage` は `null` になります

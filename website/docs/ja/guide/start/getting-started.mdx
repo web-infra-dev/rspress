@@ -1,0 +1,277 @@
+---
+description: スキャフォールドまたは手動で Rspress プロジェクトを作成し、開発サーバーの起動、本番ビルド、ローカルプレビューの基本的な流れを学びます。
+---
+
+# クイックスタート \{#quick-start}
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+import { Prompt } from '@rspress/core/theme';
+import { quickStartPrompts } from '../../../../theme/prompts/quickStart';
+
+<Prompt
+  title="Rspress プロジェクトをワンショットで開始"
+  description="このプロンプトを AI Agent に渡すと、サイトの作成、テーマカラーの選択、開発サーバーの起動まで行えます。"
+  prompt={quickStartPrompts.ja}
+/>
+
+## 環境の準備 \{#environment-preparation}
+
+Rspress は、JavaScript ランタイムとして [Node.js](https://nodejs.org/)、[Deno](https://deno.com/)、[Bun](https://bun.sh/) に対応しています。
+
+次のいずれかのインストールガイドに従って、ランタイムを準備してください。
+
+- [Node.js のインストール](https://nodejs.org/en/download)
+- [Bun のインストール](https://bun.com/docs/installation)
+- [Deno のインストール](https://docs.deno.com/runtime/getting_started/installation/)
+
+:::tip バージョンの要件
+
+Rspress には Node.js 20.19 以上または 22.12 以上が必要です。
+
+:::
+
+## Rspress プロジェクトを作成する \{#create-a-rspress-project}
+
+新しい Rspress プロジェクトを始めるには、`create-rspress` スキャフォールドの使用をおすすめします。
+
+<PackageManagerTabs command="create rspress@latest" />
+
+スキャフォールドでは、プロジェクトの名前またはパス、多言語対応の有無、カスタマイズ用の `theme` フォルダーの作成の有無、追加するツールやスキルを質問されます。
+
+デフォルトでは、生成されたプロジェクトで Git リポジトリが初期化されます。省略するには `--no-git` を指定します。
+
+プロジェクトの作成後、ターミナルに表示される次の手順に従ってください。
+
+```bash
+cd rspress-project
+npm install
+npm run dev
+```
+
+開発サーバーが起動すると、ローカルの URL が表示されます。ブラウザで開くと、生成されたドキュメントサイトを確認できます。
+
+### テンプレート \{#templates}
+
+Rspress には次のテンプレートが組み込まれています。
+
+| テンプレート  | 説明                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| `basic`       | デフォルトテーマを使用する、最小構成の Rspress ドキュメントサイトを作成します。 |
+| `basic-theme` | カスタマイズ用の `theme` フォルダーを含む、単一言語のサイトを作成します。       |
+| `i18n`        | 英語と中国語の内容を含む、多言語のドキュメントサイトを作成します。              |
+| `i18n-theme`  | カスタマイズ用の `theme` フォルダーを含む、多言語のサイトを作成します。         |
+
+### 追加ツール \{#optional-tools}
+
+プロジェクトの作成時に、リントやフォーマットのツールを選択できます。
+
+| ツール     | 用途                                          |
+| ---------- | --------------------------------------------- |
+| `rslint`   | リント用に Rslint を追加します。              |
+| `eslint`   | リント用に ESLint を追加します。              |
+| `prettier` | フォーマット用に Prettier を追加します。      |
+| `biome`    | リントとフォーマット用に Biome を追加します。 |
+
+### 追加スキル \{#optional-skills}
+
+ドキュメントサイトを AI Agent で保守する場合は、プロジェクトの作成時に Agent Skills を選択できます。CLI がプロジェクトに `.agents/skills` ディレクトリを生成し、選択したスキルを追加します。
+
+ほとんどのドキュメントサイトでは、次のスキルをおすすめします。
+
+- [rspress-docs-generator](https://github.com/rstackjs/agent-skills#rspress-docs-generator): AI Agent による Rspress ドキュメントサイトの作成と保守を支援します。特に、モノレポでドキュメントサイト専用の Rspress プロジェクトを管理している場合に適しています。
+- [rspress-best-practices](https://github.com/rstackjs/agent-skills#rspress-best-practices): Rspress のプロジェクト構造、設定、MDX、テーマ、デプロイに関する指針を AI Agent に提供します。
+- [rspress-description-generator](https://github.com/rstackjs/agent-skills#rspress-description-generator): SEO、検索、AI 向け出力に使うページの説明を、AI Agent が作成、保守できるようにします。
+
+`basic-theme` または `i18n-theme` テンプレートを選んだ場合は、次のスキルがデフォルトで選択されます。
+
+- [rspress-custom-theme](https://github.com/rstackjs/agent-skills#rspress-custom-theme): CSS 変数、レイアウトのスロット、テーマコンポーネントの上書きなど、AI Agent が Rspress のテーマをカスタマイズできるようにします。
+
+これらのスキルは、Rspress サイトの実行時の動作には影響しません。AI Agent がプロジェクトを編集、保守する際のローカルな指針を提供するだけです。AI Agent を使わない場合は、選択を解除するか、Enter を押してスキップできます。
+
+Agent Skills やその他の AI 関連機能について詳しくは、[AI](/guide/start/ai) を参照してください。
+
+### カレントディレクトリ \{#current-directory}
+
+カレントディレクトリにプロジェクトを作成するには、プロジェクトのパスに `.` を入力します。
+
+```bash
+◆  Create Rspress Project
+
+◇  Project name or path
+│  .
+```
+
+カレントディレクトリが空でない場合は、続行してファイルを上書きするかどうかを確認されます。
+
+### 非対話モード \{#non-interactive-mode}
+
+CLI オプションを渡すと、対話なしでプロジェクトを作成できます。
+
+```bash
+npx -y create-rspress@latest my-docs --template basic-theme --tools rslint,prettier
+```
+
+多言語テンプレートも作成できます。
+
+```bash
+npx -y create-rspress@latest my-docs --template i18n
+```
+
+`theme` フォルダーを含む多言語サイトを作成する場合：
+
+```bash
+npx -y create-rspress@latest my-docs --template i18n-theme
+```
+
+Agent Skills を明示的に追加することもできます。
+
+```bash
+npx -y create-rspress@latest my-docs --template basic-theme --skill rspress-docs-generator,rspress-best-practices,rspress-description-generator
+```
+
+`create-rspress` が対応するすべての CLI フラグ：
+
+```bash
+Usage: create-rspress [dir] [options]
+
+Options:
+
+  -h, --help                display help for command
+  -d, --dir <dir>           create project in specified directory
+  -t, --template <tpl>      specify the template to use
+  --no-git                  skip Git repository initialization
+  --tools <tool>            add additional tools, comma separated
+  --skill <skill>           add optional skills, comma separated
+  --override                override files in target directory
+  --packageName <name>      specify the package name
+  --template-version <ver>  specify the npm template version
+
+Available templates:
+  basic, basic-theme, i18n, i18n-theme
+
+Optional tools:
+  eslint, rslint, biome, prettier
+
+Optional skills:
+  rspress-docs-generator, rspress-best-practices, rspress-custom-theme, rspress-description-generator
+```
+
+## 手動セットアップ \{#manual-setup}
+
+既存のプロジェクトに Rspress を追加する場合や、最小限のファイルを自分で作成する場合は、まずディレクトリを作成します。
+
+```bash
+mkdir rspress-app && cd rspress-app
+```
+
+`package.json` を初期化します。
+
+```bash
+npm init -y
+```
+
+Rspress をインストールします。
+
+<PackageManagerTabs command="install @rspress/core -D" />
+
+最初のドキュメントを作成します。
+
+```bash
+mkdir docs && echo '# Hello world' > docs/index.md
+```
+
+`package.json` に次のスクリプトを追加します。
+
+```json
+{
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview"
+  }
+}
+```
+
+設定ファイルを作成します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  root: 'docs',
+});
+```
+
+`tsconfig.json` を作成します。
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["DOM", "ES2023"],
+    "jsx": "react-jsx",
+    "target": "ES2023",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "useDefineForClassFields": true,
+
+    /* モジュール */
+    "module": "ESNext",
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedSideEffectImports": true,
+    "isolatedModules": true,
+
+    /* 型チェック */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["docs", "theme", "rspress.config.ts"],
+  "mdx": {
+    "checkMdx": true
+  }
+}
+```
+
+## 開発サーバーを起動する \{#start-dev-server}
+
+次のコマンドでローカルの開発サーバーを起動します。
+
+```bash
+npm run dev
+```
+
+:::tip ヒント
+
+dev コマンドでは、`rspress dev --port 8080 --host 0.0.0.0` のように、`--port` と `--host` で開発サーバーのポート番号とホストを指定できます。
+
+:::
+
+## 本番用にビルドする \{#build-for-production}
+
+次のコマンドで本番用のバンドルをビルドします。
+
+```bash
+npm run build
+```
+
+デフォルトでは、本番用のファイルが `doc_build` ディレクトリに出力されます。
+
+## ローカルでプレビューする \{#preview-locally}
+
+次のコマンドでローカルのプレビューサーバーを起動します。
+
+```bash
+npm run preview
+```
+
+プレビューサーバーは `doc_build` の本番用出力を配信します。
+
+## 次のステップ \{#next-steps}
+
+- [基本機能](/guide/basic/conventional-route)では、ルーティング、トップページ、静的アセット、デプロイなど、ドキュメントサイトの一般的な機能を学べます。
+- [MDX の使用](/guide/use-mdx/components)では、MDX の書き方と、ドキュメントでのコンポーネントの使い方を学べます。
+- [設定](/api/config/config-basic)では、Rspress が対応するすべての設定オプションを確認できます。

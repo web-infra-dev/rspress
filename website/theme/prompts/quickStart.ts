@@ -61,4 +61,35 @@ npx -y create-rspress@latest my-docs --template basic-theme --skill rspress-docs
 - 组织导航：https://rspress.rs/zh/guide/basic/auto-nav-sidebar.md
 - 配置多语言：https://rspress.rs/zh/guide/basic/i18n.md
 - 其他任务：https://rspress.rs/llms.txt`,
+  ja: `Rspress のドキュメントサイトをセットアップしてください。
+
+コマンドを実行する前に、最新のクイックスタートガイド https://rspress.rs/ja/guide/start/getting-started.md を読んでください。セットアップ方法はバージョンによって変わる可能性があるため、記憶に頼らず、最新の CLI とリンク先のドキュメントを使用してください。ドキュメントページの URL に .md を付けると、Markdown として読めます。
+
+## 新しいサイト
+
+新しいフォルダーに、または既存の monorepo のワークスペースパッケージとしてサイトを作成します。
+
+npx -y create-rspress@latest my-docs --template basic-theme --skill rspress-docs-generator,rspress-best-practices,rspress-custom-theme
+
+- my-docs は指定されたパスに置き換えてください。monorepo では、既存のワークスペース構成とパッケージマネージャーに従ってください。
+- 単一言語のサイトには basic-theme を使用します。複数言語が必要な場合は i18n-theme を使用します。このテンプレートには英語と中国語のサンプルが含まれています。
+- どちらのテンプレートにも、カスタマイズ用の theme/ フォルダーが含まれています。--skill オプションは、以下の作業で使うローカルのガイドをインストールします。
+- 対話形式の質問を避けるため、パスとテンプレートを明示的に渡してください。現在のオプションは npx -y create-rspress@latest --help で確認できます。
+- 空のフォルダーを使用してください。すでに Rspress サイトがある場合は、上書きして作成し直さず、内容を確認して更新してください。
+
+## テーマと配色
+
+https://rspress.rs/ja/guide/basic/custom-theme.md と https://rspress.rs/ja/ui/vars.md を読み、インストール済みの rspress-custom-theme スキルを使用してください。
+
+ユーザーの好みまたは既存のブランドに合わせて配色を選んでください。どちらも指定がない場合は、プロジェクトの内容に合う配色を選んでください。theme/index.css の CSS 変数で、リンクとトップページの背景を含め、ライトとダークの両方に配色を適用します。theme/index.tsx にある @rspress/core/theme-original の再エクスポートは残してください。
+
+## セットアップの完了
+
+プロジェクトのパッケージマネージャーで依存関係をインストールし、開発サーバーを起動して、表示されたローカル URL を開いてください。トップページが読み込まれることを確認し、プロジェクトのパス、選んだテンプレートと配色、ローカル URL を報告してください。失敗した手順がある場合は、修正してから完了を報告してください。
+
+以降の作業では、先に関連するドキュメントを読んでください。
+- ページの作成：https://rspress.rs/ja/guide/use-mdx/frontmatter.md
+- ナビゲーションの構成：https://rspress.rs/ja/guide/basic/auto-nav-sidebar.md
+- 言語の設定：https://rspress.rs/ja/guide/basic/i18n.md
+- その他の作業：https://rspress.rs/llms.txt`,
 };

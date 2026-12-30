@@ -1,0 +1,64 @@
+---
+description: トップページの Hero セクションの下に機能カードのグリッドをレンダリングする HomeFeature コンポーネントです。
+overviewHeaders: []
+features:
+  - title: '高速'
+    details: 'Rspress のビルドは高速です'
+    icon: '⚡'
+    span: 3
+  - title: 'MDX ファースト'
+    details: 'どこでも MDX'
+    icon: '🧩'
+    span: 3
+---
+
+# HomeFeature
+
+このコンポーネントは[トップページ](/guide/basic/home-page)の一部です。`HomeFeature` は、トップページの Hero セクションの下に機能のグリッドをレンダリングします。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme)で変更または上書きできます。
+
+mdx ファイルの frontmatter で `features` を設定すると、コンポーネントが [`useFrontmatter`](/ui/hooks/use-frontmatter) で自動的に読み取ります。設定オプションの詳細は [Frontmatter 設定](/api/config/config-frontmatter#features)を参照してください。
+
+```tsx preview
+import { HomeFeature as BasicHomeFeature } from '@rspress/core/theme-original';
+
+export default function HomeFeature() {
+  return <BasicHomeFeature />;
+}
+```
+
+## Props
+
+### features
+
+- **型**: `Feature[]`
+- **デフォルト**: frontmatter から読み取り
+
+```ts
+interface Feature {
+  /**
+   * 機能のアイコン。次の形式に対応：
+   * - 絵文字: '🚀'
+   * - HTML 文字列: '<span class="icon">...</span>'
+   * - SVG 文字列: '<svg>...</svg>'
+   * - 画像の URL: '/icons/feature.svg' または 'https://example.com/icon.png'
+   */
+  icon: string;
+  /** 機能のタイトル */
+  title: string;
+  /** 機能の説明。HTML 文字列に対応 */
+  details: string;
+  /** グリッドの列幅。2、3、4、6 に対応。デフォルトは 4 */
+  span?: 2 | 3 | 4 | 6;
+  /** カードをクリックしたときに移動するリンク */
+  link?: string;
+}
+```
+
+- `span` は、各カードが占めるグリッドの列数を制御します。全体は 12 列です
+- `icon` には、絵文字、HTML 文字列、SVG 文字列、画像の URL を使用できます
+- `details` には HTML 文字列を使用できます
+- `link` を設定すると、カードをクリックして移動できるようになります

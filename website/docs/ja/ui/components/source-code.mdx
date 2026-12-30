@@ -1,0 +1,49 @@
+---
+description: GitHub または GitLab のリポジトリのソースコードへのリンクをレンダリングする SourceCode コンポーネントです。
+overviewHeaders: []
+---
+
+# SourceCode
+
+`SourceCode` は、リポジトリのソースコードへのリンクをレンダリングします。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx" preview
+import { SourceCode } from '@rspress/core/theme';
+
+<SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/core/src/theme/components/SourceCode/index.tsx" />
+```
+
+`SourceCode` は見出しと同じ行に置くこともできます。リンクはドキュメントの見出しに表示されますが、目次には含まれず、見出しのアンカーも変わりません。
+
+```mdx
+import { SourceCode } from '@rspress/core/theme';
+
+## Google Analytics <SourceCode href="https://github.com/rstackjs/rspress-plugins" />
+```
+
+## Props
+
+```ts
+interface SourceCodeProps {
+  /** ソースコードのリンク */
+  href: string;
+  /** コードホスティングのプラットフォーム。表示するアイコンが決まります */
+  platform?: 'github' | 'gitlab';
+}
+```
+
+### href
+
+- **型**: `string`
+- **必須**
+
+ソースコードの URL です。
+
+### platform
+
+- **型**: `'github' | 'gitlab'`
+- **デフォルト**: `'github'`
+
+GitHub と GitLab のアイコンを切り替えます。

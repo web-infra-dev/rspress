@@ -1,0 +1,58 @@
+[MDX フラグメントと React コンポーネント](/guide/use-mdx/components#fragments)、[カスタムテーマ](/guide/basic/custom-theme)、[規約ベースのルーティング](/guide/basic/conventional-route)、[多言語対応](/guide/basic/i18n)を取り入れた、推奨のファイル構成は次のとおりです。
+
+```tree
+├── docs
+│   ├── components  # ドキュメントで使う React コンポーネント
+│   │   └── Example.tsx
+│   ├── zh
+│   │   ├── fragments   # zh のドキュメントフラグメント
+│   │   │   └── example.mdx
+│   │   └── index.mdx
+│   └── en
+│       ├── fragments   # en のドキュメントフラグメント
+│       │   └── example.mdx
+│       └── index.mdx
+└── theme
+    ├── components # テーマ用の React コンポーネント
+    │   └── DocFooter.tsx
+    └── index.tsx
+```
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    exclude: ['*/components/**/*', '*/fragments/**/*'], // これらのディレクトリのファイルはルートとして登録されません
+  },
+  lang: 'en',
+  locales: [
+    {
+      lang: 'zh',
+      label: '中文',
+    },
+    {
+      lang: 'en',
+      label: 'English',
+    },
+  ],
+});
+```
+
+```json filename="tsconfig.json"
+{
+  "compilerOptions": {
+    "lib": ["DOM", "ESNext"],
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "paths": {
+      "i18n": ["./i18n.json"],
+      "@theme": ["./theme/index.tsx"]
+    }
+  },
+  "include": ["docs", "theme", "rspress.config.ts"],
+  "mdx": {
+    "checkMdx": true
+  }
+}
+```

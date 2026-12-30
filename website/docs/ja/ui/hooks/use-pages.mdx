@@ -1,0 +1,40 @@
+---
+description: サイト内のすべてのページのメタデータにアクセスする usePages フックです。
+---
+
+# usePages
+
+`usePages` は、サイト内のすべてのページのメタデータを返します。ブログの一覧など、独自の[概要ページ](/guide/advanced/overview-page)を作成する場合に便利です。
+
+- **型**: `() => { pages: PageData['pages'] }`
+
+次の実例では、`/blog/index` ページで、現在の言語の `/blog/*` にあるブログ記事を取得し、frontmatter の `date` フィールドの降順で並べ替えます。
+
+```tsx
+import { useLang, usePages } from '@rspress/core/runtime';
+
+const useBlogPages = () => {
+  const { pages } = usePages();
+  const lang = useLang();
+  const defaultDate = new Date('1970-01-01');
+
+  const getDate = (page: (typeof pages)[number]) =>
+    page.frontmatter?.date
+      ? new Date(page.frontmatter.date as string)
+      : defaultDate;
+
+  const blogPages = pages
+    .filter(page => page.lang === lang)
+    .filter(
+      page =>
+        page.routePath.includes('/blog/') && !page.routePath.endsWith('/blog/'),
+    )
+    .sort((a, b) => {
+      return getDate(b).getTime() - getDate(a).getTime();
+    });
+
+  return blogPages;
+};
+```
+
+> `usePages` は HMR に対応していません。ドキュメントを追加または削除した後は、開発サーバーを再起動して一覧を更新してください。

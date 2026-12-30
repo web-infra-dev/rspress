@@ -4,6 +4,7 @@ export default {
   description: {
     en: 'Mintlify-inspired grid, square corners, and a numbered outline.',
     zh: '参考 Mintlify，采用方角、细分隔线与编号目录。',
+    ja: 'Mintlify に着想を得た、グリッド、直角の角、番号付きの目次。',
   },
   palette: ['#136e3c', '#e3efe7', '#f1f2f1', '#202020'],
   preview: {

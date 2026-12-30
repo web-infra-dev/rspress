@@ -1,0 +1,95 @@
+---
+description: 'Agent Skills、llms.txt、Markdown ドキュメント、AGENTS.md を使って、コーディング Agent が Rspress を扱えるようにする方法を説明します。'
+---
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+# AI
+
+Rspress は、AI が機能、設定、ベストプラクティスを理解し、日々の開発やトラブルシューティングでより正確に支援できるよう、次の機能を提供しています。
+
+- [Agent Skills](#agent-skills)
+- [llms.txt](#llmstxt)
+- [Markdown ドキュメント](#markdown-docs)
+- [WebMCP](#webmcp)
+- [AGENTS.md](#agentsmd)
+
+## Agent Skills
+
+Agent Skills は、コーディング Agent にインストールできる分野別の知識パックです。対応する場面で、より正確で専門的な提案や操作ができるようになります。
+
+[rstackjs/agent-skills](https://github.com/rstackjs/agent-skills) リポジトリには、Rstack エコシステム向けのスキルが多数あります。Rspress に関するスキルは次のとおりです。
+
+- [rspress-docs-generator](https://github.com/rstackjs/agent-skills#rspress-docs-generator): Rspress ドキュメントサイトの作成と保守におすすめです。特に、モノレポでドキュメントサイト専用の Rspress プロジェクトを管理している場合に適しています。
+- [rspress-best-practices](https://github.com/rstackjs/agent-skills#rspress-best-practices): 設定、CLI のワークフロー、コンテンツの構成、frontmatter、MDX、テーマ、i18n、検索、静的アセット、デプロイ、デバッグに関する Rspress のベストプラクティスです。
+- [rspress-v2-upgrade](https://github.com/rstackjs/agent-skills#rspress-v2-upgrade): Rspress プロジェクトを v1 から v2 に移行します。
+- [rspress-custom-theme](https://github.com/rstackjs/agent-skills#rspress-custom-theme): CSS 変数、Layout のスロット、コンポーネントのラップや eject で Rspress のテーマをカスタマイズします。
+- [rspress-description-generator](https://github.com/rstackjs/agent-skills#rspress-description-generator): Rspress のドキュメントファイルの `description` frontmatter を生成、保守します。
+
+スキルに対応したコーディング Agent では、[skills](https://www.npmjs.com/package/skills) パッケージを使って、次のコマンドで特定のスキルをインストールできます。
+
+<PackageManagerTabs
+  command="skills add rstackjs/agent-skills --skill rspress-docs-generator"
+  dlx
+/>
+
+インストール後は、自然言語のプロンプトでスキルを呼び出せます。例：
+
+```
+現在の機能ブランチに合わせて、このモノレポの Rspress ドキュメントプロジェクトを更新してください
+```
+
+## llms.txt
+
+[llms.txt](https://llmstxt.org/) は、LLM がプロジェクトのドキュメントを見つけて利用しやすくするための標準です。Rspress はこの標準に従い、次の 2 つのファイルを公開しています。
+
+- [llms.txt](https://rspress.rs/llms.txt): すべてのドキュメントページのタイトル、リンク、簡単な説明を含む構造化された索引ファイル。
+
+```
+https://rspress.rs/llms.txt
+```
+
+- [llms-full.txt](https://rspress.rs/llms-full.txt): すべてのドキュメントページの内容全体を 1 つにまとめたファイル。
+
+```
+https://rspress.rs/llms-full.txt
+```
+
+用途に応じて選択してください。
+
+- `llms.txt` はサイズが小さく、消費トークンも少ないため、AI が必要なページだけを取得する用途に適しています。
+- `llms-full.txt` にはドキュメントの全内容が含まれるため、AI が個別のリンクをたどる必要がありません。AI に Rspress 全体を理解させたい場合に最適ですが、消費トークンが多いため、大きなコンテキストウィンドウに対応した AI ツールでの使用をおすすめします。
+
+Rspress には [SSG-MD](/guide/basic/ssg-md) も組み込まれており、独自のドキュメントサイト向けに `llms.txt` 準拠のファイルを生成できます。v2.1.0 以降、デフォルトで有効です。
+
+## Markdown ドキュメント \{#markdown-docs}
+
+Rspress のすべてのドキュメントページには、AI に直接渡せる `.md` のプレーンテキスト版があります。各ページのタイトルの下にある「Markdown をコピー」または「Markdown リンクをコピー」をクリックすると、Markdown の内容またはリンクを取得できます。
+
+```
+https://rspress.rs/guide/start/introduction.md
+```
+
+Markdown のリンクや内容を渡すと、AI が特定の章に集中できます。的を絞ったトラブルシューティングや、特定のトピックを調べる場合に便利です。
+
+## WebMCP
+
+このドキュメントサイトでは [WebMCP](/guide/basic/webmcp) を使って、ドキュメントの閲覧、キーワードによるページの検索、ページの移動を行うツールを Agent に提供しています。Rspress プロジェクトでは、WebMCP がデフォルトで有効です。
+
+## AGENTS.md
+
+Rspress プロジェクトに `AGENTS.md` ファイルを作成できます。このファイルは [AGENTS.md](https://agents.md/) の仕様に従い、プロジェクトの重要な情報を Agent に提供します。
+
+`AGENTS.md` の内容の例：
+
+```markdown wrapCode
+# AGENTS.md
+
+## ドキュメント
+
+- Rspress: https://rspress.rs/llms.txt
+- Rsbuild: https://rsbuild.rs/llms.txt
+- Rspack: https://rspack.rs/llms.txt
+```
+
+プロジェクトの構造や全体のアーキテクチャなどの情報を追加してカスタマイズすると、Agent がプロジェクトをよりよく理解できます。

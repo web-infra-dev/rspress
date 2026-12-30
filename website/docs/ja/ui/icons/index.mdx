@@ -1,0 +1,254 @@
+---
+description: Rspress の組み込みアイコンの一覧と、カスタムテーマで置き換える方法を説明します。
+tag: theme-only
+---
+
+# 組み込みアイコン \{#built-in-icons}
+
+import { SvgWrapper, SourceCode } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
+
+Rspress は、`SvgWrapper` コンポーネントでアイコンをレンダリングします。アイコンには、URL または svgr の React コンポーネントを使用できます。
+
+```ts
+type Icon = React.FC<React.SVGProps<SVGSVGElement>> | string;
+```
+
+Rspress が `IconGithub` を使用する例を次に示します。
+
+```mdx preview
+import { SvgWrapper, IconGithub } from '@rspress/core/theme';
+
+<SvgWrapper icon={IconGithub} width={24} height={24} />
+```
+
+## 使い方 \{#usage}
+
+Rspress の組み込みアイコンを置き換えるには、[カスタムテーマ - 再エクスポート](/guide/basic/custom-theme#reexport)を使用します。
+
+```tsx filename="theme/index.tsx"
+export { IconGithub, IconCodeTypeScript } from './my-icons';
+export * from '@rspress/core/theme-original';
+```
+
+Rspress が使用するすべてのアイコンは次のとおりです。
+
+<SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/core/src/theme/icons.ts" />
+
+```tsx preview
+import {
+  SvgWrapper,
+  IconGithub,
+  IconGitlab,
+  IconAnthropic,
+  IconOpenAI,
+  IconMarkdown,
+  IconNpm,
+  IconYarn,
+  IconPnpm,
+  IconBun,
+  IconDeno,
+  IconVlt,
+  IconJsdelivr,
+  IconUnpkg,
+  IconArrowDown,
+  IconArrowRight,
+  IconClose,
+  IconCopy,
+  IconDeprecated,
+  IconDown,
+  IconEdit,
+  IconEmpty,
+  IconExperimental,
+  IconExternalLink,
+  IconFile,
+  IconHeader,
+  IconJump,
+  IconLink,
+  IconLoading,
+  IconMenu,
+  IconMoon,
+  IconOpenInChat,
+  IconScrollToTop,
+  IconSearch,
+  IconSmallMenu,
+  IconSuccess,
+  IconSun,
+  IconTitle,
+  IconWrap,
+  IconWrapped,
+  IconCodeAstro,
+  IconCodeBiome,
+  IconCodeC,
+  IconCodeCpp,
+  IconCodeCss,
+  IconCodeDocker,
+  IconCodeEnv,
+  IconCodeEslint,
+  IconCodeFile,
+  IconCodeGit,
+  IconCodeGo,
+  IconCodeGraphql,
+  IconCodeHtml,
+  IconCodeJava,
+  IconCodeJavaScript,
+  IconCodeJson,
+  IconCodeLess,
+  IconCodeMarkdown,
+  IconCodeMdx,
+  IconCodeNode,
+  IconCodePrettier,
+  IconCodePython,
+  IconCodeReact,
+  IconCodeReactTs,
+  IconCodeRstack,
+  IconCodeRust,
+  IconCodeSass,
+  IconCodeShell,
+  IconCodeSql,
+  IconCodeSvelte,
+  IconCodeSvg,
+  IconCodeTailwind,
+  IconCodeToml,
+  IconCodeTsConfig,
+  IconCodeTypeScript,
+  IconCodeTypeScriptDef,
+  IconCodeVite,
+  IconCodeVue,
+  IconCodeWebpack,
+  IconCodeXml,
+  IconCodeYaml,
+} from '@rspress/core/theme';
+
+export default () => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {[
+        {
+          label: 'ブランドアイコン',
+          icons: [
+            IconGithub,
+            IconGitlab,
+            IconAnthropic,
+            IconOpenAI,
+            IconMarkdown,
+            IconNpm,
+            IconYarn,
+            IconPnpm,
+            IconBun,
+            IconDeno,
+            IconVlt,
+            IconJsdelivr,
+            IconUnpkg,
+          ],
+        },
+        {
+          label: 'インターフェースアイコン',
+          icons: [
+            IconArrowDown,
+            IconArrowRight,
+            IconClose,
+            IconCopy,
+            IconDeprecated,
+            IconDown,
+            IconEdit,
+            IconEmpty,
+            IconExperimental,
+            IconExternalLink,
+            IconFile,
+            IconHeader,
+            IconJump,
+            IconLink,
+            IconLoading,
+            IconMenu,
+            IconMoon,
+            IconOpenInChat,
+            IconScrollToTop,
+            IconSearch,
+            IconSmallMenu,
+            IconSuccess,
+            IconSun,
+            IconTitle,
+            IconWrap,
+            IconWrapped,
+          ],
+        },
+        {
+          label: 'コードブロックのファイルアイコン',
+          icons: [
+            IconCodeFile,
+            IconCodeTypeScript,
+            IconCodeTypeScriptDef,
+            IconCodeJavaScript,
+            IconCodeReact,
+            IconCodeReactTs,
+            IconCodeJson,
+            IconCodeNode,
+            IconCodeTsConfig,
+            IconCodeRstack,
+            IconCodeHtml,
+            IconCodeCss,
+            IconCodeSass,
+            IconCodeLess,
+            IconCodeMarkdown,
+            IconCodeMdx,
+            IconCodeVue,
+            IconCodeSvelte,
+            IconCodeAstro,
+            IconCodeVite,
+            IconCodeWebpack,
+            IconCodeTailwind,
+            IconCodeEslint,
+            IconCodeBiome,
+            IconCodePrettier,
+            IconCodeYaml,
+            IconCodeToml,
+            IconCodeShell,
+            IconCodeRust,
+            IconCodeGo,
+            IconCodePython,
+            IconCodeJava,
+            IconCodeC,
+            IconCodeCpp,
+            IconCodeDocker,
+            IconCodeGit,
+            IconCodeEnv,
+            IconCodeSvg,
+            IconCodeGraphql,
+            IconCodeSql,
+            IconCodeXml,
+          ],
+        },
+      ].map(({ label, icons }) => (
+        <div key={label}>
+          <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 8 }}>
+            {label}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {icons.map((Icon, idx) => (
+              <SvgWrapper icon={Icon} key={idx} width={24} height={24} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+```
+
+## ファイル名や拡張子のアイコンを追加する \{#add-icons-for-more-filenames-or-extensions}
+
+<VersionBadge version="2.2.0" />
+
+[`filename`](/guide/use-mdx/code-blocks#filename) を使う場合、専用のアイコンがないファイル名や拡張子には、`theme/index.tsx` で `codeBlockIcons` をエクスポートしてアイコンを追加できます。たとえば、`justfile` は `filename="justfile"` のコードブロックに一致し、`.zig` は `main.zig` のように `.zig` で終わるファイル名に一致します。
+
+```tsx filename="theme/index.tsx"
+import IconJust from './assets/just.svg';
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+export const codeBlockIcons = {
+  justfile: IconJust,
+  '.zig': IconZig,
+};
+```

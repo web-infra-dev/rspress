@@ -1,0 +1,22 @@
+---
+description: 現在のページの frontmatter メタデータにアクセスする useFrontmatter フックです。
+---
+
+# useFrontmatter
+
+`useFrontmatter` は、現在のページの [frontmatter](/api/config/config-frontmatter) をオブジェクトで返します。
+
+- **型**: `() => { frontmatter: FrontMatterMeta }`
+
+例：frontmatter でページに `beta` が指定されている場合に、独自のバッジをレンダリングします。
+
+```tsx
+import { useFrontmatter } from '@rspress/core/runtime';
+
+export default function BetaBadge() {
+  const { frontmatter } = useFrontmatter();
+  return frontmatter.beta ? <span>Beta</span> : null;
+}
+```
+
+> ページの他のメタデータ（タイトル、ルート、目次など）も必要な場合は、[`usePage`](./use-page) と組み合わせて使用してください。

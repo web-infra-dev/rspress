@@ -1,0 +1,73 @@
+---
+description: 'dev、build、preview、eject など、Rspress の CLI コマンドとオプションを説明します。'
+---
+
+# コマンド \{#commands}
+
+このページでは、Rspress の組み込みコマンドとよく使うオプションを紹介します。
+
+`dev`、`build`、`preview` では、省略可能な引数 `[root]` でドキュメントのルートディレクトリを指定できます。省略した場合は設定ファイルの `root` が使われ、`root` も未設定の場合はカレントディレクトリの `docs` が使われます。
+
+## rspress dev
+
+`rspress dev` コマンドは、ドキュメントのプレビューとデバッグ用にローカル開発サーバーを起動します。
+
+```txt
+使い方:
+  $ rspress dev [root]
+
+オプション:
+  --port <port>          サーバーのポート番号を設定
+  --host [host]          サーバーがリッスンするホストを設定
+  --base <base>          ベースパスを設定し、config.base を上書き
+  -v, --version          バージョン番号を表示
+  -h, --help             このヘルプを表示
+  -c, --config <config>  設定ファイルを指定（相対パスまたは絶対パス）
+```
+
+## rspress build
+
+`rspress build` コマンドは、本番環境向けにドキュメントサイトをビルドします。
+
+```txt
+使い方:
+  $ rspress build [root]
+
+オプション:
+  --base <base>          ベースパスを設定し、config.base を上書き
+  -h, --help             このヘルプを表示
+  -c, --config <config>  設定ファイルを指定（相対パスまたは絶対パス）
+```
+
+## rspress preview
+
+`rspress preview` コマンドは、`rspress build` の出力ファイルをローカルでプレビューします。
+
+```txt
+使い方:
+  $ rspress preview [root]
+
+オプション:
+  --port <port>          サーバーのポート番号を設定
+  --host [host]          サーバーがリッスンするホストを設定
+  --base <base>          ベースパスを設定し、config.base を上書き
+  -h, --help             このヘルプを表示
+  -c, --config <config>  設定ファイルを指定（相対パスまたは絶対パス）
+```
+
+## rspress eject
+
+`rspress eject` コマンドは、組み込みのテーマコンポーネントをプロジェクトにコピーし、カスタマイズできるようにします。
+
+```txt
+使い方:
+  $ rspress eject [component]
+
+オプション:
+  -h, --help             このヘルプを表示
+  -c, --config <config>  設定ファイルを指定（相対パスまたは絶対パス）
+```
+
+省略可能な引数 `[component]` には、eject するテーマコンポーネントを指定します。省略すると、eject 可能なコンポーネントの一覧が表示されます。
+
+eject すると、コンポーネントのファイルが `theme/components/<ComponentName>` に配置されます。カスタマイズしたものを使うには、`theme/index.tsx` でそのコンポーネントを再エクスポートします。

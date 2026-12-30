@@ -1,0 +1,184 @@
+---
+date: 2026-12-09
+authors: ['sooniter']
+description: 'Rspress 2.2 では、コードブロックのファイル名アイコン、コンパイル時の画像サイズの付与、ページの h1 をカスタマイズする DocHeader コンポーネント、Prompt コンポーネントの改善、トップページの新しいグラデーション、コミュニティのショーケースページを追加しました。'
+sidebar: false
+pageType: doc
+head:
+  - - meta
+    - property: og:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
+  - - meta
+    - property: og:image:width
+      content: '1731'
+  - - meta
+    - property: og:image:height
+      content: '909'
+  - - meta
+    - name: twitter:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-2.png
+---
+
+import { Prompt } from '@rspress/core/theme';
+
+_2026 年 12 月 9 日_
+
+# Rspress 2.2 のリリース \{#announcing-rspress-22}
+
+![Rspress 2.2 のリリースバナー](https://assets.rspack.rs/rspress/assets/rspress-banner-v2-2.png)
+
+Rspress 2.2 をリリースしました。主な内容は次のとおりです。
+
+- **コードブロックの `filename` メタとファイルアイコン**：コードブロックの上に、tree shaking 可能な組み込みアイコン付きでファイルパスを表示します。
+- **コンパイル時の画像サイズの付与**：`markdown.image.addDimensions` で固有の `width` と `height` を挿入し、レイアウトのずれを防ぎます。
+- **ページの `<h1>` をカスタマイズする新しい `DocHeader` コンポーネント**：ドキュメントのタイトルとヘッダーの操作を簡単にカスタマイズできます。
+- **`Prompt` コンポーネントの改善**：SSG-MD の Markdown 出力をより簡潔にし、モバイルのボタンのレイアウトを改善しました。
+- **デフォルトのトップページのグラデーションを更新**：いかにも AI が作ったような青紫のグラデーションをやめ、デフォルトのトップページと `Banner` のグラデーションを更新しました。
+- **コミュニティのショーケースページ**：Rspress で構築されたサイトを閲覧し、自分のプロジェクトを投稿できます。
+
+## コードブロックの filename メタとファイルアイコン \{#code-block-filename-meta-and-file-icons}
+
+コードブロックで、`title` に加えて `filename` メタ属性を使用できるようになりました。
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+Rspress は、コンパイル時に `@rspress/core/theme` から一致する組み込みアイコンを選択します。まずファイル名と拡張子を確認し、次にコードブロックの言語、最後に `IconCodeFile` を使用します。使われないアイコンは、tree shaking によりビルドから除外されます。
+
+`theme/index.tsx` の `codeBlockIcons` で、組み込みのファイルアイコンを置き換えたり、他の拡張子のアイコンを登録したりできます。詳しくは[コードブロック](/guide/use-mdx/code-blocks#filename)と[アイコン](/ui/icons/)を参照してください。
+
+## コンパイル時の画像サイズの付与 \{#compile-time-image-dimensions}
+
+[`markdown.image.addDimensions`](/api/config/config-markdown#markdownimageadddimensions) は、コンパイル時に画像の固有サイズを読み取り、ローカルの Markdown 画像と、`src` がリテラルの MDX `<img>` タグに `width` と `height` 属性を挿入します。これにより、画像の読み込み前にブラウザがレイアウトのスペースを確保でき、累積レイアウトシフト（CLS）が減ります。
+
+既存の `width` や `height` 属性と、スプレッド属性を使う MDX タグは変更されません。
+
+リモート画像については、`sizes` に既知のサイズを宣言してビルド中のネットワークリクエストを避けるか、`remote.origins` で信頼できるホストを指定してコンパイル時の取得を許可できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+Rspress は、サイズの判定に必要な分だけ画像を読み込み、同じコンパイル内で繰り返し参照される場合は結果をキャッシュします。リモートリクエストではリダイレクトをたどりません。`checkDeadImages` は引き続き通常どおり動作します。
+
+## ページの h1 をカスタマイズする新しい DocHeader コンポーネント \{#new-docheader-component-for-customizing-page-h1}
+
+デフォルトの MDX `h1` レンダラーから、専用の [`DocHeader`](/ui/layout-components/doc-header) コンポーネントを切り出しました。ページの `<h1>` のヘッダー領域をすっきりとカスタマイズできます。
+
+`DocHeader` は、`<h1>` タイトル、frontmatter の `tag`、組み込みの LLMs の操作（`LlmsCopyButton` と `LlmsViewOptions`）を、`<h1>` を囲む余分な DOM を追加せずに Fragment でまとめます。
+
+カスタムテーマで `@rspress/core/theme-original` の `DocHeader` をラップすると、タイトルの前後に内容を挿入したり、デフォルトの `tag` と `actions` を上書き、非表示にしたりできます。
+
+```tsx filename="theme/index.tsx"
+import {
+  DocHeader as BasicDocHeader,
+  type DocHeaderProps,
+} from '@rspress/core/theme-original';
+
+export function DocHeader(props: DocHeaderProps) {
+  return (
+    <BasicDocHeader
+      {...props}
+      beforeTitle={<div className="status-badge">社内限定</div>}
+      tag={null}
+    />
+  );
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+DOM の構造と要素の配置を完全に制御する必要がある場合は、コンポーネントを直接 eject します。
+
+```bash
+npx rspress eject DocHeader
+```
+
+## `Prompt` コンポーネントの改善 \{#prompt-component-improvements}
+
+私たちのドキュメントでの実際の使用経験をもとに、[`Prompt`](/ui/components/prompt) コンポーネントをいくつか改善しました。
+
+- **簡潔な SSG-MD の Markdown 出力**：SSG-MD のビルドで、`Prompt` はタイトル、任意の説明、プロンプト本文を `<prompt>...</prompt>` で囲んだ構造化された Markdown（`custom` モードでは小見出しと children）をレンダリングするようになりました。対話用のボタンなどは省略されるため、`.md` ファイルや `llms.txt` を読む AI Agent は、余計なもののない指示を受け取れます。
+- **モバイルの操作レイアウトの改善**：狭い画面では、コピーと展開・折りたたみのボタンがヘッダーの下に右揃えで配置され、タイトルや説明を圧迫しなくなりました。
+- **カードのタイポグラフィの分離**：コピー可能なプロンプトカードに `rp-not-doc` が適用され、ドキュメントのスタイルやカスタムテーマの上書きがプロンプトの UI に影響しなくなりました。`custom` の MDX プロンプトは、標準のドキュメントのタイポグラフィを維持します。
+
+<Prompt
+  title="Agent で Rspress 2.2 を要約する"
+  description="カードを展開してプロンプトを読むか、コピーして Agent に渡してください。"
+  prompt={`Rspress 2.2 のリリース記事の Markdown 版を読んでください：
+https://rspress.rs/blog/rspress-v2-2.md
+
+- Rspress サイトを保守する人にとって最も役立つ変更を 3 つ要約してください。
+- 各変更について、デフォルトで動作するか設定が必要かを示し、関連するドキュメントのリンクを含めてください。`}
+  />
+
+## デフォルトのトップページのグラデーションの更新 \{#updated-default-homepage-gradients}
+
+以前のデフォルトのトップページのテーマは、青紫の放射状グラデーションと紫のアクセント（`#a673ff`）を使っていました。この見た目は、ありきたりな AI 生成サイト（「AI slop」）を連想させるものとして広く知られるようになりました。
+
+Rspress 2.2 では、青紫のデフォルトを、ライトモードとダークモードの両方で `--rp-c-bg` に滑らかに溶け込む、控えめな暖色と空色の柔らかなグラデーションに置き換えました。また、ダークモードで主要ボタンのコントラストを高める `--rp-home-hero-button-bg` を導入し、Hero のブランドタイトルの固定幅の制約をなくしました。
+
+[`Banner`](/ui/layout-components/banner) コンポーネントのデフォルトのグラデーションも、固定の紫ではなく `--rp-c-brand` から生成されるようになりました。`--rp-banner-background` でいつでもカスタマイズでき、トップページの色は [CSS 変数](/ui/vars)で調整できます。
+
+## コミュニティのショーケースページ \{#community-showcase-page}
+
+Rspress のサイトに[ショーケース](/showcase)ページを追加しました。Lynx、Module Federation、Re.Pack、React Native Testing Library、JumpServer、Xiaomi MiMo など、Rspress で構築されたドキュメントサイト、ブログ、プロジェクトを紹介しています。
+
+Rspress でサイトを構築していますか？コミュニティからの投稿を歓迎します。[GitHub Discussions #607](https://github.com/web-infra-dev/rspress/discussions/607) でサイトを共有すると、ショーケースページに掲載されます。
+
+サイトに[プリセット](/ui/themes)ページも追加しました。`Ruixen` などのテーマプリセットをプレビューし、サイトに適用するための AI Agent 用プロンプトをコピーできます。
+
+## その他の改善 \{#more-improvements}
+
+- **サイトマップの HTML リンク**：本番ビルドで、各ページの HTML の `<head>` に `<link rel="sitemap" type="application/xml">` タグが自動的に追加されるようになりました。設定や無効化には [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag) を使用します。
+- **新しい [`CdnTabs`](/ui/components/cdn-tabs) コンポーネント**：npm パッケージ内の CSS と JavaScript ファイルの CDN URL と HTML タグを生成します。jsDelivr と unpkg のタブが組み込まれており、`additionalTabs` で独自の CDN プロバイダーを追加できます。
+- **[`PackageManagerTabs`](/ui/components/package-manager-tabs) がデフォルトで [`vlt`](https://www.vlt.io/open-source/client) に対応**：デフォルトのパッケージマネージャーのタブに `vlt` が加わりました。
+- **Markdown として表示と、同梱の Agent スキル**：`llmsUI` により、ページメニューに **Markdown として表示**が追加されました。また、`@rspress/core` の npm パッケージに、公式の Rspress Agent スキル（`rspress-best-practices`、`rspress-custom-theme`、`rspress-description-generator`、`rspress-docs-generator`）が直接含まれるようになりました。
+
+## アップグレードのチェックリスト \{#upgrade-checklist}
+
+- [ ] `@rspress/core` と、プロジェクトで使用している公式プラグインを更新します。例：
+
+  ```json filename="package.json"
+  {
+    "devDependencies": {
+      "@rspress/core": "~2.2.0",
+      "@rspress/plugin-preview": "~2.2.0",
+      "@rspress/plugin-twoslash": "~2.2.0"
+    }
+  }
+  ```
+
+- [ ] 必要に応じて [`markdown.image.addDimensions`](/api/config/config-markdown#markdownimageadddimensions) を有効にし、コンパイル時に画像サイズを挿入してレイアウトのずれを減らします。
+- [ ] トップページや `Banner` のグラデーションの CSS 変数をカスタマイズしている場合は、アップグレード後にライトテーマとダークテーマのスタイルを確認してください。
+- [ ] ドキュメントのヘッダーや LLMs の操作をカスタマイズするために MDX の `h1` コンポーネントを上書きしていた場合は、代わりに [`DocHeader`](/ui/layout-components/doc-header) のラップまたは eject を検討してください。
+
+変更履歴の全文は [Rspress 2.2 のリリースノート](https://github.com/web-infra-dev/rspress/releases/tag/v2.2.0)を参照してください。
+
+このリリースに貢献してくださったすべての方に感謝します。[GitHub](https://github.com/web-infra-dev/rspress) でフィードバックを共有するか、[Discord](https://discord.gg/mkVw5zPAtf) の会話にご参加ください。

@@ -1,0 +1,133 @@
+---
+title: rspress-plugin-third-parties
+description: YouTube 動画、ツイート、Google マップの埋め込み、Google Analytics や Tag Manager の追加、スクリプトの読み込みの制御を Rspress で行う方法を説明します。
+---
+
+# rspress-plugin-third-parties <SourceCode href="https://github.com/rstackjs/rspress-plugins/tree/main/packages/rspress-plugin-third-parties" />
+
+import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
+
+このプラグインは、YouTube、Twitter/X、Google Maps のコンポーネント、Google Analytics と Google Tag Manager との連携、スクリプトを読み込むタイミングを制御する `Script` コンポーネントを提供します。
+
+:::note
+これはコミュニティが保守する連携機能です。
+
+- プラグインの作者が保守する[ドキュメントとデモ](https://sanjaiyan-dev.github.io/rspress-plugin-third-parties/)。
+- コンポーネントのすべてのオプションを記載した[プラグインの README](https://github.com/rstackjs/rspress-plugins/tree/main/packages/rspress-plugin-third-parties#readme)。
+
+:::
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add rspress-plugin-third-parties -D" />
+
+## サイト全体のアクセス解析 \{#global-analytics}
+
+すべてのページに Google Analytics を追加するには、`rspress.config.ts` でプラグインを登録し、`G-XXXXXXXXXX` を GA4 の測定 ID に置き換えます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginThirdParties } from 'rspress-plugin-third-parties/plugin';
+
+export default defineConfig({
+  plugins: [
+    pluginThirdParties({
+      googleAnalytics: { gaId: 'G-XXXXXXXXXX' },
+    }),
+  ],
+});
+```
+
+クライアント側のページ移動を計測するには、[GA4 のシングルページアプリケーションの測定](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications)を設定してください。
+
+## コンポーネント \{#components}
+
+コンポーネントは MDX ページまたはカスタムテーマでインポートします。以下の YouTube と Tweet の例では、ソースコードと一緒にライブプレビューを表示しています。
+
+### `<YouTubeEmbed />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/YouTubeEmbed.tsx" />
+
+動画のサムネイルを表示し、再生をクリックすると YouTube プレーヤーを読み込みます。
+
+```mdx preview
+import { YouTubeEmbed } from 'rspress-plugin-third-parties';
+
+<YouTubeEmbed
+  videoid="sSbDtQTtwBY"
+  playlabel="Digital Tamizh - A Lineage of Logic, A Future of Code (Unreal Engine Showcase)"
+/>
+```
+
+### `<TweetEmbed />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/TweetEmbed.tsx" />
+
+Twitter/X の投稿を埋め込みます。サイトのライトテーマとダークテーマに追従します。
+
+```mdx preview
+import { TweetEmbed } from 'rspress-plugin-third-parties';
+
+<TweetEmbed id="2017178323550605790" />
+```
+
+### `<GoogleMapsEmbed />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/GoogleMapsEmbed.tsx" />
+
+Google マップを埋め込みます。この例を使うには、プレースホルダーを Google Maps Embed API キーに置き換えてください。
+
+```mdx
+import { GoogleMapsEmbed } from 'rspress-plugin-third-parties';
+
+<GoogleMapsEmbed
+  apiKey="YOUR_GOOGLE_MAPS_API_KEY"
+  mode="place"
+  q="Point Pedro, Sri Lanka"
+  height={400}
+/>
+```
+
+### `<Script />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/Script.tsx" />
+
+外部スクリプトまたはインラインスクリプトを読み込みます。外部スクリプトは、ページを移動しても重複して読み込まれません。デフォルトの方式は `afterInteractive` です。ページの読み込みが終わり、ブラウザがアイドル状態になるまで待つには `lazyOnload` を使用します。
+
+```mdx
+import { Script } from 'rspress-plugin-third-parties';
+
+<Script src="https://example.com/widget.js" strategy="lazyOnload" />
+```
+
+### `<GoogleTagManager />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/GoogleTagManager.tsx" />
+
+カスタムテーマのレイアウトに Google Tag Manager を追加します。
+
+```mdx
+import { GoogleTagManager } from 'rspress-plugin-third-parties';
+
+<GoogleTagManager gtmId="GTM-XXXXXXX" />
+```
+
+### `<GoogleAnalytics />`
+
+<SourceCode href="https://github.com/rstackjs/rspress-plugins/blob/main/packages/rspress-plugin-third-parties/src/components/GoogleAnalytics/index.tsx" />
+
+カスタムテーマのレイアウトに GA4 を追加します。グローバルプラグインで同じ測定 ID をすでに登録している場合、このコンポーネントは不要です。
+
+```mdx
+import { GoogleAnalytics } from 'rspress-plugin-third-parties';
+
+<GoogleAnalytics gaId="G-XXXXXXXXXX" />
+```
+
+Google Analytics の設定後は、イベントハンドラーで `sendGAEvent` を使ってカスタムイベントを送信できます。
+
+```ts
+import { sendGAEvent } from 'rspress-plugin-third-parties';
+
+sendGAEvent('event', 'documentation_feedback', { sentiment: 'yes' });
+```

@@ -1,0 +1,20 @@
+---
+description: マルチバージョンのドキュメントで、現在のドキュメントのバージョンを取得する useVersion フックです。
+---
+
+# useVersion
+
+`useVersion` は、マルチバージョンが有効な場合に、現在のドキュメントのバージョンを返します。
+
+- **型**: `() => string`
+
+UI に現在のバージョンを表示したり、バージョンごとに処理を分けたりする場合に使用します。
+
+```tsx
+import { useVersion } from '@rspress/core/runtime';
+
+export default function VersionTag() {
+  const version = useVersion();
+  return <div>現在のドキュメントのバージョン: {version}</div>;
+}
+```

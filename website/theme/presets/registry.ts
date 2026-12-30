@@ -10,6 +10,7 @@ export const themePresets: readonly ThemePreset[] = [
     description: {
       en: 'Bright blue. The familiar default theme.',
       zh: '明亮的蓝色，熟悉的默认主题。',
+      ja: '明るい青を基調とした、おなじみのデフォルトテーマ。',
     },
     palette: ['#0095ff', '#ffffff', '#f8f8f9', '#242424'],
     preview: {

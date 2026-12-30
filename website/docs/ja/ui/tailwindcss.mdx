@@ -1,0 +1,88 @@
+---
+description: 'Rsbuild プラグインとグローバルスタイルで Tailwind CSS v4 を Rspress に組み込み、MDX でユーティリティクラスを使う方法を説明します。'
+---
+
+# Tailwind CSS
+
+[Tailwind CSS](https://tailwindcss.com/) は、独自のユーザーインターフェースをすばやく構築するための、ユーティリティファーストの CSS フレームワークです。Rspress の MDX ファイルで使うと、ドキュメントのスタイルを効率よく整えられます。例：
+
+```mdx filename="docs/foo.mdx"
+# Foo
+
+<div className="text-3xl font-bold underline">Hello world!</div>
+```
+
+Rspress は [Rsbuild](https://rsbuild.rs/) をベースにしているため、Rsbuild が推奨するプラグインで Tailwind CSS v4 を組み込めます。詳しくは次のページを参照してください。
+
+- [Rsbuild - Tailwind CSS v4](https://rsbuild.rs/guide/styling/tailwindcss)
+- [Rsbuild - Tailwind CSS v3](https://rsbuild.rs/guide/styling/tailwindcss-v3)
+- [Rsbuild - Tailwind CSS プラグイン](https://rsbuild.rs/plugins/list/plugin-tailwindcss)
+
+以下では、Tailwind CSS v4 を Rspress に組み込む手順を説明します。
+
+:::tip
+
+Rspress の組み込みコンポーネントはすべて BEM の命名規則を使用し、内部で Tailwind CSS を使用していません。Tailwind CSS の依存関係とビルドプラグインはプロジェクト側で管理するため、Rspress とのバージョンの競合を避けられます。
+
+:::
+
+import { PackageManagerTabs, Steps } from '@rspress/core/theme';
+
+<Steps>
+
+### 依存関係をインストールする \{#install-dependencies}
+
+<PackageManagerTabs command="add @rsbuild/plugin-tailwindcss tailwindcss -D" />
+
+### Tailwind CSS ファイルを作成する \{#create-tailwind-css-file}
+
+プロジェクトのルートに `tailwind.css` を作成します。
+
+```css filename="tailwind.css"
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+:::tip
+
+Tailwind CSS v4 は、Sass、Less、Stylus などの CSS プリプロセッサーとの併用を想定していません。`@import 'tailwindcss';` は `.css` ファイルの先頭に置いてください。
+
+:::
+
+:::tip ダークモード
+
+Rspress は `html` 要素の `.dark` クラスでダークモードを切り替えるため、`@custom-variant` の設定が必要です。詳しくは [Tailwind Docs - Dark Mode](https://tailwindcss.com/docs/dark-mode) を参照してください。
+
+:::
+
+### Rspress を設定する \{#configure-rspress}
+
+`rspress.config.ts` の `globalStyles` オプションで、Tailwind CSS ファイルを読み込みます。
+
+```ts filename="rspress.config.ts"
+import * as path from 'node:path';
+import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  root: path.join(__dirname, 'docs'),
+  globalStyles: path.join(__dirname, 'tailwind.css'),
+  builderConfig: {
+    plugins: [pluginTailwindcss()],
+  },
+});
+```
+
+プロジェクトですでに PostCSS を設定している場合は、Rsbuild のガイドに従って、代わりに `@tailwindcss/postcss` を使うこともできます。
+
+### 使い方 \{#usage}
+
+これで、MDX ファイルで Tailwind のユーティリティクラスを使用できます。
+
+```mdx filename="docs/foo.mdx"
+# Foo
+
+<div className="text-3xl font-bold underline">Hello world!</div>
+```
+
+</Steps>

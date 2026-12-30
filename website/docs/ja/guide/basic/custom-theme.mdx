@@ -1,0 +1,203 @@
+---
+description: CSS 変数、BEM クラス名、スロットによるコンポーネントのラップ、組み込みコンポーネントの eject で、テーマをカスタマイズする方法を説明します。
+---
+
+# カスタムテーマ \{#custom-theme}
+
+import { Prompt } from '@rspress/core/theme';
+import { SlotPreviewToggle } from '../../../components/SlotPreview';
+
+<Prompt
+  title="ワンクリックでカスタムテーマを作成"
+  description="このプロンプトを AI Agent に送ると、カスタムテーマの設計と構築を手伝ってもらえます。"
+  prompt={`公式のカスタムテーマガイド https://rspress.rs/ja/guide/basic/custom-theme.md を参照し、現在の Rspress プロジェクトのカスタムテーマを作成してください。
+
+1. \`npx skills add rstackjs/agent-skills --skill rspress-custom-theme\` を実行し、\`rspress-custom-theme\` skill をインストールします。
+2. \`rspress-custom-theme\` skill を使ってプロジェクトの内容と私のスタイルの好みを把握し、テーマを設計・実装します。`}
+   />
+
+{/* Keep this list separate from the numbered steps in the prompt. */}
+
+1. CSS については、[CSS 変数](#css-variables)と [BEM クラス名](#bem-classname)でカスタマイズできます。
+
+2. JS / React については、ESM の再エクスポートに基づく、tree shaking 可能なランタイムインターフェースを提供しています。組み込みコンポーネントを変更または置き換えて、独自のトップページ、サイドバー、検索コンポーネントなどを作成できます。
+
+   これには 2 つの方法があります。
+   - [**wrap**](#wrap): props やスロットを使って、Rspress の組み込みコンポーネントを**ラップ**し、機能を追加します。
+   - [**eject**](#eject): コンポーネント全体を直接**上書き**します。[`rspress eject`](../../api/commands.mdx#rspress-eject) コマンドでソースコードをローカルにコピーし、直接変更できます。
+
+以下では、手軽な方法から順に説明します。
+
+## CSS 変数 \{#css-variables}
+
+Rspress は、よく使う CSS 変数を公開しています。CSS 変数の上書きは、組み込みの React コンポーネントを書き換えるより簡単で、保守もしやすくなります。[UI - CSS 変数](../../ui/vars.mdx)のページで変数を確認し、次のように上書きします。
+
+```tree
+├── docs
+│   └── index.mdx
+├── theme
+│   ├── index.tsx
+│   └── index.css  <-- CSS 変数のコードをここにコピーしてスタイルを上書き
+└── rspress.config.ts
+```
+
+```tsx filename="theme/index.tsx"
+import './index.css';
+export * from '@rspress/core/theme-original';
+```
+
+`rspress.config.ts` の [globalStyles](/api/config/config-basic#globalstyles) を使う方法もあります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  globalStyles: path.join(__dirname, 'styles/index.css'), // ご自身の CSS ファイルを指定
+});
+```
+
+## BEM クラス名 \{#bem-classname}
+
+Rspress の組み込みコンポーネントは、すべて BEM の命名規則に従っています。[CSS 変数](#css-variables)と同様に、クラス名を使ってスタイルを上書きできます。
+
+```css
+.rp-[component-name]__[element-name]--[modifier-name] {
+  /* スタイル */
+}
+```
+
+例：
+
+```css
+.rp-nav {
+}
+.rp-link {
+}
+.rp-tabs {
+}
+.rp-codeblock {
+}
+.rp-codeblock__title {
+}
+.rp-codeblock__description {
+}
+.rp-nav-menu__item,
+.rp-nav-menu__item--active {
+}
+```
+
+## ESM の再エクスポートで組み込みコンポーネントを上書きする \{#reexport}
+
+デフォルトでは、プロジェクトのルートに `theme` ディレクトリを作成し、その中に `index.ts` または `index.tsx` を作成してテーマコンポーネントをエクスポートします。
+
+```tree
+├── docs
+├── theme
+│   └── index.tsx
+└── rspress.config.ts
+```
+
+`theme/index.tsx` は、`@rspress/core/theme-original` の組み込みコンポーネントを使って記述できます。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout beforeNavTitle={<div>独自の内容</div>} />;
+
+export { Layout }; //[!code highlight]
+export * from '@rspress/core/theme-original'; //[!code highlight]
+```
+
+**ESM の再エクスポート**で組み込みコンポーネントを上書きすると、Rspress の内部でも、再エクスポートしたものが優先して使われます。
+
+:::note @rspress/core/theme-original について
+
+`@rspress/core/theme-original` は循環参照を避けるためのものです。テーマをカスタマイズするときにだけ使用してください。
+
+```tree
+├── docs
+│   └── index.mdx <-- use "@rspress/core/theme"
+├── theme
+│   └── index.tsx <-- use "@rspress/core/theme-original"
+└── rspress.config.ts
+```
+
+1. `docs` ディレクトリでは、`theme/index.tsx` を指す `@rspress/core/theme` を使用します。
+
+2. `theme` ディレクトリでは、常に Rspress の組み込みテーマコンポーネントを指す `@rspress/core/theme-original` を使用します。
+
+:::
+
+### Wrap：props やスロットを渡す \{#wrap}
+
+ラップとは、再エクスポートするコンポーネントに props を追加することです。次の例では、ナビゲーションバーのタイトルの前に内容を挿入します。
+
+import { Tabs, Tab } from '@rspress/core/theme';
+
+<Tabs>
+<Tab label="theme/index.tsx">
+
+```tsx
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+import { useI18n } from '@rspress/core/runtime';
+
+const Layout = () => {
+  const t = useI18n();
+  return <BasicLayout beforeNavTitle={<div>{t('some content')}</div>} />;
+};
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+</Tab>
+
+<Tab label="i18n.json">
+
+```json
+{
+  "some content": {
+    "zh": "一些内容",
+    "en": "some content"
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+:::tip
+
+[`Layout`](/ui/layout-components/layout) コンポーネントには、ラップ専用のスロット props が多数用意されています。これらを使ってデフォルトテーマのレイアウトを拡張できます。下のボタンをクリックすると、このページでスロットの位置をプレビューできます。
+
+<SlotPreviewToggle />
+
+:::
+
+### Eject：コンポーネント全体を直接上書きする \{#eject}
+
+eject とは、Rspress の組み込みコンポーネントを独自のものに完全に置き換えることです。[`rspress eject [component]`](../../api/commands.mdx#rspress-eject) コマンドで組み込みコンポーネントのソースコードをローカルにコピーし、直接変更できます。
+
+1. CLI を実行します。指定したコンポーネントのソースコードがローカルの `theme/components` ディレクトリに eject されます。依存するコンポーネントは eject されません。
+
+2. `theme/index.tsx` の再エクスポートを更新します。
+
+```tsx filename="theme/index.tsx"
+// DocFooter コンポーネントを eject した場合
+export { DocFooter } from './components/DocFooter';
+export * from '@rspress/core/theme-original';
+```
+
+3. 必要に応じて `theme/components/DocFooter.tsx` を変更します。
+
+Rspress のコンポーネントは、eject しやすいよう細かく分割されています。eject できるコンポーネントは[レイアウトコンポーネント](/ui/layout-components/)を参照してください。
+
+:::warning 本当に eject が必要ですか？
+
+eject すると保守コストが増えます。Rspress を更新しても、eject したコンポーネントには自動で反映されないため、変更を手動で比較してマージする必要があります。
+
+まずラップで要件を満たせるか確認し、足りない場合にだけ eject を使用してください。
+
+:::

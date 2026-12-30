@@ -1,0 +1,59 @@
+---
+description: Hero セクション、機能カード、カスタムコンポーネントなど、frontmatter でトップページの内容を設定する方法を説明します。
+---
+
+# トップページ \{#homepage}
+
+Rspress には、すぐに使えるトップページ用レイアウトが用意されています。frontmatter で `pageType: home` を設定すると、サイトのトップページを手早く作成できます。
+
+トップページの内容は frontmatter で定義します。型の全体は [Frontmatter 設定](/api/config/config-frontmatter.html#hero)を参照してください。簡単な例を示します。
+
+```yaml filename="docs/index.mdx"
+---
+pageType: home
+title: Rspress
+titleSuffix: 'Rsbuild-based Static Site Generator'
+
+hero:
+  name: Rspress
+  text: ドキュメントソリューション
+  tagline: モダンなドキュメント開発の技術スタック
+  actions:
+    - theme: brand
+      text: はじめに
+      link: /en/guide/introduction
+    - theme: alt
+      text: クイックスタート
+      link: /en/guide/getting-started
+
+features:
+  - title: 'MDX をサポート'
+    details: MDX は、Markdown の中で React コンポーネントを使える強力な記述方法です。
+    icon: 📦
+  - title: '豊富な機能'
+    details: 多言語対応や全文検索などを標準でサポートします。
+    icon: 🎨
+  - title: 'カスタマイズ可能'
+    details: テーマの UI とビルド処理をカスタマイズできます。
+    icon: 🚀
+---
+```
+
+## トップページのコンポーネント \{#home-components}
+
+Rspress のトップページは次のコンポーネントで構成されています。[カスタムテーマ - ESM の再エクスポート](/guide/basic/custom-theme#reexport)でカスタマイズできます。
+
+- [HomeHero](/ui/layout-components/home-hero)
+- [HomeFeature](/ui/layout-components/home-feature)
+- [HomeFooter](/ui/layout-components/home-footer)
+- [HomeBackground](/ui/layout-components/home-background)
+
+:::tip
+
+[`HomeLayout`](/ui/layout-components/home-layout) コンポーネントを上書きすると、トップページ全体をカスタマイズできます。その場合、トップページに関する設定とこれらの frontmatter フィールドは無効になります。
+
+:::
+
+## 設定の詳細 \{#configuration-details}
+
+トップページで使える frontmatter のすべてのオプションは、[Frontmatter 設定](/api/config/config-frontmatter.html#hero)を参照してください。

@@ -1,0 +1,107 @@
+---
+description: Rspress は、ファイルシステムルーティングでファイルパスを URL ルートに対応付けます。frontmatter の pageType と、独自のルート設定にも対応しています。
+---
+
+# 規約ベースのルーティング \{#conventional-route}
+
+## 概要 \{#what-is-it}
+
+Rspress はファイルシステムルーティングを採用しています。各ページのファイルパスがそのままルートのパスに対応するため、プロジェクトのルートを把握しやすくなります。
+
+たとえば、`docs` ディレクトリの `foo.md` のルートは `/foo` になります。
+
+## 対応付けのルール \{#mapping-rules}
+
+Rspress は、ルートディレクトリとすべてのサブディレクトリを自動的にスキャンし、ファイルパスをルートのパスに対応付けます。たとえば、次のファイル構造があるとします。
+
+```tree
+docs
+├── foo
+│   ├── bar.md
+│   └── index.md
+├── zoo.md
+└── index.md
+```
+
+`bar.md` のルートは `/foo/bar`、`/foo/index.md` のルートは `/foo/` になります。
+
+具体的な対応付けのルールは次のとおりです。
+
+| ファイルパス    | ルートのパス | `cleanUrl: false` のパス |
+| --------------- | ------------ | ------------------------ |
+| `index.md`      | `/`          | `/index.html`            |
+| `/zoo.md`       | `/zoo`       | `/zoo.html`              |
+| `/foo/index.md` | `/foo/`      | `/foo/index.html`        |
+| `/foo/bar.md`   | `/foo/bar`   | `/foo/bar.html`          |
+
+:::warning
+
+同じ名前のファイルとフォルダーは作成しないでください。ルーティングが競合します。たとえば、次のファイル構造は使用できません。
+
+```tree
+docs
+├── foo
+│   └── index.md
+└── foo.md
+```
+
+:::
+
+## TSX のルーティング \{#tsx-routing}
+
+規約ベースのルーティングでは、`.md(x)` ファイルに加えて、`.tsx` ファイルもルートコンポーネントとして使用できます。デフォルトでは、`.tsx` ファイルからエクスポートしたコンポーネントが自動的にルートとして登録されます。例：
+
+```tsx filename="foo.tsx"
+export default () => {
+  return <div>foo</div>;
+};
+```
+
+レイアウトをカスタマイズするには、`frontmatter` をエクスポートしてレイアウトの種類を宣言します。
+
+```tsx filename="foo.tsx"
+export const frontmatter = {
+  // レイアウトの種類を宣言する
+  // このカスタムレイアウトにはサイドバーが表示されません
+  pageType: 'custom',
+};
+```
+
+`pageType` の各値の意味は [API ドキュメント](/api/config/config-frontmatter#pagetype)を参照してください。
+
+## 動作のカスタマイズ \{#custom-behavior}
+
+ルーティングの動作をカスタマイズするには、設定ファイルの `route` フィールドを使用します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    // これらのファイルはルートとして登録されます（glob パターンに対応）
+    include: ['other-dir/**/*'],
+    // これらのファイルはルートとして登録されません（glob パターンに対応）
+    exclude: ['components/**/*', 'fragments/**/*'],
+  },
+});
+```
+
+## `_` で始まるファイルはデフォルトで除外されます \{#exclude-files-starting-with-\_-by-default}
+
+import RouteConvention from '@ja/fragments/route-convention.mdx';
+
+<RouteConvention />
+
+## ベストプラクティス \{#best-practices}
+
+プロジェクトの構造をわかりやすく保つため、ドキュメントのファイルは `docs` ディレクトリに置くことをおすすめします。カスタムコンポーネントやユーティリティ関数など、ドキュメント以外のものは、できるだけ `docs` の外に置いてください。`docs` に置く必要がある場合は、`route.exclude` で除外します。
+
+:::tip
+
+カスタムコンポーネントやドキュメントの断片を `docs` ディレクトリに置く場合は、`route.exclude` を使用してください。使用しないと、それらのファイルが自動的にルートとして登録され、予期しない動作の原因になります。
+
+:::
+
+import FileStructure from '../../fragments/file-structure.mdx';
+
+<FileStructure />

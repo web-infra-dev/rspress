@@ -1,0 +1,90 @@
+---
+description: Hero、Features、Footer の各セクションを含む、トップページ全体のレイアウトをレンダリングする HomeLayout コンポーネントです。
+overviewHeaders: []
+---
+
+# HomeLayout
+
+`HomeLayout` は[トップページ](/guide/basic/home-page)のレイアウトコンポーネントで、Hero、Features、Footer の各セクションをまとめてレンダリングします。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme)で変更または上書きできます。
+
+```tsx filename="theme/index.tsx"
+import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+
+export default function HomeLayout() {
+  return <BasicHomeLayout />;
+}
+```
+
+`HomeLayout` コンポーネントは、[`useFrontmatter`](/ui/hooks/use-frontmatter) で frontmatter の `hero` と `features` の設定を読み取ります。設定オプションの詳細は [Frontmatter 設定](/api/config/config-frontmatter#hero)を参照してください。
+
+### カスタムスロット \{#custom-slots}
+
+スロット props を使うと、各セクションの前後に独自の内容を挿入できます。
+
+```tsx filename="theme/index.tsx"
+import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+
+export default function HomeLayout() {
+  return (
+    <BasicHomeLayout
+      beforeHero={<div>Hero の前の内容</div>}
+      afterHero={<div>Hero の後の内容</div>}
+      beforeFeatures={<div>Features の前の内容</div>}
+      afterFeatures={<div>Features の後の内容</div>}
+      beforeHeroActions={<div>Hero のボタンの前の内容</div>}
+      afterHeroActions={<div>Hero のボタンの後の内容</div>}
+    />
+  );
+}
+```
+
+## Props
+
+### beforeHero
+
+- **型**: `React.ReactNode`
+
+Hero セクションの前に挿入する内容です。
+
+### afterHero
+
+- **型**: `React.ReactNode`
+
+Hero セクションの後に挿入する内容です。
+
+### beforeHeroActions
+
+- **型**: `React.ReactNode`
+
+Hero のボタンの前に挿入する内容です。[HomeHero](/ui/layout-components/home-hero) コンポーネントに渡されます。
+
+### afterHeroActions
+
+- **型**: `React.ReactNode`
+
+Hero のボタンの後に挿入する内容です。[HomeHero](/ui/layout-components/home-hero) コンポーネントに渡されます。
+
+### beforeFeatures
+
+- **型**: `React.ReactNode`
+
+Features セクションの前に挿入する内容です。
+
+### afterFeatures
+
+- **型**: `React.ReactNode`
+
+Features セクションの後に挿入する内容です。
+
+## サブコンポーネント \{#sub-components}
+
+`HomeLayout` は、内部で次のコンポーネントを使用します。
+
+- [HomeBackground](/ui/layout-components/home-background) - トップページの背景
+- [HomeHero](/ui/layout-components/home-hero) - Hero セクション
+- [HomeFeature](/ui/layout-components/home-feature) - Features セクション
+- [HomeFooter](/ui/layout-components/home-footer) - Footer セクション

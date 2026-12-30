@@ -1,0 +1,35 @@
+---
+description: ナビゲーションとロケーションの情報にアクセスするための、react-router-dom から再エクスポートされたルーターフックです。
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# ルーターフック \{#router-hooks}
+
+Rspress は `react-router-dom` のルーティングユーティリティを再エクスポートしています。依存関係を追加しなくても、ナビゲーションとロケーションのデータにアクセスできます。
+
+- **型**: 対応する `react-router-dom` のフックと同じシグネチャ
+
+よく使うフックは `useLocation`、`useNavigate`、`useParams`、`useSearchParams`、`useMatches` などです。
+
+<VersionBadge version="2.1.0" />
+
+Rspress 2.1.0 以降、ルーティングには React Router の **Data モード**を使用しています。
+
+```tsx
+import { useLocation, useNavigate } from '@rspress/core/runtime';
+
+export default function LocationDebugger() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <div>
+      <div>現在のパス: {location.pathname}</div>
+      <button type="button" onClick={() => navigate('/')}>
+        ホームに戻る
+      </button>
+    </div>
+  );
+}
+```

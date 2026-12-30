@@ -1,0 +1,37 @@
+Rspress は、多言語テキストを取得するための [`useI18n`](/ui/hooks/use-i18n) フックを提供しています。使い方は次のとおりです。
+
+```tsx
+import { useI18n } from '@rspress/core/runtime';
+
+const MyComponent = () => {
+  const t = useI18n();
+
+  return <div>{t('gettingStarted')}</div>;
+};
+```
+
+`i18n.json` を使用している場合は、`tsconfig.json` で `paths` を設定すると、型のヒントが効くようになります。
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "i18n": ["./i18n.json"]
+    }
+  }
+}
+```
+
+コンポーネントでは次のように使用します。
+
+```tsx
+import { useI18n } from '@rspress/core/runtime';
+
+const MyComponent = () => {
+  const t = useI18n<typeof import('i18n')>();
+
+  return <div>{t('gettingStarted')}</div>;
+};
+```
+
+これで、`i18n.json` で定義したすべてのテキストキーに型のヒントが表示されます。

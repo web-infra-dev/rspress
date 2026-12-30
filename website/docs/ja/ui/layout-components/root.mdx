@@ -1,0 +1,37 @@
+---
+description: アプリケーション全体のラッパーとなる Root コンポーネントです。独自の Provider で囲むために使用します。
+overviewHeaders: []
+---
+
+# Root
+
+`Root` は、Layout やグローバル UI コンポーネントを含むすべての内容を囲む、アプリケーション全体のラッパーコンポーネントです。
+
+ソースコードは次のとおりです。
+
+```tsx
+export function Root({ children }: RootProps) {
+  return <>{children}</>;
+}
+```
+
+## 使い方 \{#usage}
+
+eject して、独自の Provider で囲むことができます。
+
+```tsx filename="theme/components/Root/index.tsx"
+import type { RootProps } from '@rspress/core/theme';
+
+export function Root({ children }: RootProps) {
+  return <YourProvider>{children}</YourProvider>;
+}
+```
+
+## Props
+
+### children
+
+- **型**: `ReactNode`
+- **必須:** はい
+
+レンダリングする子要素です。アプリケーション全体の内容を含みます。

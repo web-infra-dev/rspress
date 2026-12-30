@@ -1,0 +1,54 @@
+import { Tabs, Tab } from '@rspress/core/theme';
+import { Border } from '../../components/Border';
+
+[ドキュメントディレクトリ](/api/config/config-basic#root)では、MDX フラグメントや React コンポーネントを [route.exclude](/api/config/config-basic#routeexclude) でルーティングから除外する必要があります。便宜のため、[route.excludeConvention](/api/config/config-basic#routeexcludeconvention) により「\_」で始まるファイルはデフォルトで除外されます。
+
+ドキュメントディレクトリの外にある隣接ディレクトリにコンポーネントを置くこともできます。例：
+
+```tree
+docs
+├── _button.mdx
+└── index.mdx
+components
+└── button.tsx
+```
+
+<Tabs>
+<Tab label="docs/index.mdx">
+
+```mdx
+import ButtonFragment from './_button.mdx';
+import Button from '../../components/button';
+
+<ButtonFragment />
+<Button />
+```
+
+</Tab>
+<Tab label="docs/_button.mdx">
+
+```mdx file="./_button.mdx"
+
+```
+
+</Tab>
+<Tab label="components/button.tsx">
+
+```tsx
+const Button = () => <button>これは tsx のボタンです</button>;
+export default Button;
+```
+
+</Tab>
+</Tabs>
+
+次のようにレンダリングされます。
+
+<Border className='rp-toc-exclude'>
+
+import Button from './_button.mdx';
+
+<Button />
+<button>これは tsx のボタンです</button>
+
+</Border>

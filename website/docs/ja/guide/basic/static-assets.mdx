@@ -1,0 +1,180 @@
+---
+description: サイトのロゴ、favicon、MDX ファイル内の画像や動画、独自の静的アセットを置く public フォルダーの設定方法を説明します。
+---
+
+# 静的アセット \{#static-assets}
+
+## はじめに \{#introduction}
+
+Rspress では、次のような静的アセットを使用できます。
+
+- MDX ファイルで使用する画像、動画などの静的アセット
+- サイト左上のロゴ画像
+- サイトの favicon
+- トップページのロゴ画像
+- その他の静的アセット
+
+このページでは、それぞれの使い方を説明します。
+
+:::tip ヒント
+
+以下で「ドキュメントのルート」とは、`rspress.config.ts` の `root` フィールドで指定したディレクトリを指します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  root: 'docs',
+});
+```
+
+:::
+
+## MDX ファイルで使用する静的アセット \{#static-assets-used-in-mdx-files}
+
+Markdown や MDX ファイルでは静的アセットをインポートできます。内部では [Rsbuild - 静的アセット](https://rsbuild.rs/guide/basic/static-assets)を使用しています。
+
+### 通常の静的アセット \{#regular-static-assets}
+
+たとえば、次のディレクトリ構造があるとします。
+
+```tree
+docs
+├── guide
+│   ├── index.mdx
+│   └── demo.png
+```
+
+画像が Markdown ファイルと同じディレクトリにある場合は、次のように参照します。
+
+```mdx
+![](./demo.png)
+```
+
+`.mdx` ファイルでは、`img` タグを直接使用することもできます。
+
+```mdx
+<img src="./demo.png" />
+```
+
+どちらの書き方も、次のように変換されます。
+
+```mdx filename="index.mdx"
+import image from './demo.png';
+
+<img src={image}>
+```
+
+動画や音声ファイルなどの静的アセットもインポートできます。その他の使い方は Rsbuild に準じます。
+
+### public フォルダー \{#public-folder}
+
+ドキュメントディレクトリ配下の `public` フォルダーには、静的アセットを保存します。これらのアセットはビルド時に処理されず、URL で直接参照できます。
+
+- 開発サーバーを起動すると、これらのアセットは [base](/api/config/config-basic#base) のルートパス（デフォルトは `/`）で配信されます。
+- 本番ビルドを実行すると、これらのアセットは [doc_build ディレクトリ](/api/config/config-basic#outdir)にコピーされます。
+
+たとえば、`robots.txt`、`manifest.json`、`favicon.ico` などのファイルを public フォルダーに置けます。
+
+`public` フォルダーに静的アセットを置く例を示します。ルートディレクトリが `docs` で、次のディレクトリ構造があるとします。
+
+```tree
+docs
+├── public
+│   └── demo.png
+├── index.mdx
+```
+
+上記の `index.mdx` では、絶対パスで `demo.png` を参照できます。
+
+```mdx
+![](/demo.png)
+```
+
+サイトに `base` パスを設定していて、`img` タグで絶対パスを使う場合は、`@rspress/core/runtime` の `normalizeImagePath` を使って `src` に `base` パスを付けてください。
+
+```tsx filename="guide.mdx"
+import { normalizeImagePath } from '@rspress/core/runtime';
+
+<img src={normalizeImagePath('/demo.png')} />;
+```
+
+## 左上のロゴ \{#upper-left-logo}
+
+Rspress では、左上のロゴ画像を `logo` フィールドで指定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logo: 'https://avatars.githubusercontent.com/u/56892468?s=200&v=4',
+});
+```
+
+`logo` フィールドには文字列とオブジェクトを指定できます。
+
+`logo` が文字列の場合は、次の形式に対応しています。
+
+- **外部リンク**: 上記の例のように指定します。
+- **絶対パス**: `/rspress-logo.png` のように指定します。この場合、**ドキュメントのルート**の `public` フォルダーにある `rspress-logo.png` が表示されます。
+- **相対パス**: `./docs/public/rspress-logo.png` のように指定します。この場合、プロジェクトのルートを基準に `rspress-logo.png` が解決され、表示されます。
+
+ダークモードとライトモードで異なるロゴを使う場合は、オブジェクト形式を使用します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logo: {
+    light: 'https://avatars.githubusercontent.com/u/56892468?s=200&v=4',
+    dark: 'https://avatars.githubusercontent.com/u/56892468?s=200&v=4',
+  },
+});
+```
+
+`light` はライトモード、`dark` はダークモードのロゴのパスです。どちらの値も、上記の文字列形式と同じ形式に対応しています。
+
+## Favicon
+
+Rspress では、サイトの favicon を `icon` フィールドで指定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  icon: 'https://avatars.githubusercontent.com/u/56892468?s=200&v=4',
+});
+```
+
+`icon` フィールドには文字列または URL を指定できます。
+
+- **外部リンク**: 上記の例のように指定します。
+- **絶対パス**: `/favicon.ico` のように指定します。この場合、**ドキュメントのルート**の `public` フォルダーにある `favicon.ico` が表示されます。
+- **相対パス**: `./docs/public/favicon.ico` のように指定します。この場合、プロジェクトのルートを基準に `favicon.ico` が解決され、表示されます。
+- `file://` プロトコルまたは `URL`: `file:///local_path/favicon.ico` のように指定します。この場合、ローカルの絶対パス `/local_path/favicon.ico` が直接使用されます。
+
+## トップページのロゴ \{#homepage-logo}
+
+トップページの [frontmatter 設定](/api/config/config-frontmatter.html#hero)で、`hero.image.src` にロゴ画像を指定します。例：
+
+```mdx filename="index.mdx"
+---
+pageType: home
+
+hero:
+  image:
+    src: https://avatars.githubusercontent.com/u/56892468?s=200&v=4
+    alt: Rspress
+---
+```
+
+`src` は文字列で、次の形式に対応しています。
+
+- **外部リンク**: 上記の例のように指定します。
+- **絶対パス**: `/rspress-logo.png` のように指定します。この場合、**ドキュメントのルート**の `public` フォルダーにある `rspress-logo.png` が表示されます。
+
+## その他の静的アセット \{#other-static-assets}
+
+カスタム HTTP レスポンスヘッダー用の Netlify の `_headers` ファイルなど、特定の静的アセットをデプロイする必要がある場合があります。
+
+その場合は、ドキュメントのルート配下の `public` フォルダー（`docs/public` など）に直接置いてください。ビルド時に、**public フォルダー内のすべてのアセットが出力ディレクトリに自動的にコピー**され、サイトと一緒にデプロイされます。

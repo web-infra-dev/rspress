@@ -1,0 +1,49 @@
+---
+description: ドキュメントのソースファイルの編集ページに移動する「このページを編集」リンクをレンダリングする EditLink コンポーネントです。
+overviewHeaders: []
+---
+
+# EditLink
+
+`EditLink` は、ドキュメントのソースファイルの編集ページ（GitHub など）に移動する「このページを編集」リンクをレンダリングします。
+
+## 使い方 \{#usage}
+
+このコンポーネントは、[DocFooter](/ui/layout-components/doc-footer) と右側の目次パネルの両方に自動的にレンダリングされるため、手動で使用する必要はありません。
+
+```tsx preview
+import { EditLink as BasicEditLink } from '@rspress/core/theme-original';
+
+export default function EditLink() {
+  return <BasicEditLink />;
+}
+```
+
+## Props
+
+| プロパティ  | 型        | デフォルト | 説明                                                                                                                                                                                          |
+| ----------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isOutline` | `boolean` | `false`    | `true` の場合、目次パネル用に編集アイコン付きのコンパクトなスタイルでレンダリングします。`false` の場合、ドキュメントのフッター用にデフォルトのテキストリンクのスタイルでレンダリングします。 |
+
+## 関連する設定 \{#related-configuration}
+
+`rspress.config.ts` で `editLink` を設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    editLink: {
+      docRepoBaseUrl:
+        'https://github.com/web-infra-dev/rspress/tree/main/website/docs',
+      text: '📝 GitHub でこのページを編集',
+    },
+  },
+});
+```
+
+- `docRepoBaseUrl` - ドキュメントのリポジトリのベース URL
+- `text` - リンクに表示するテキスト
+
+`editLink` が未設定の場合、このコンポーネントは何もレンダリングしません。

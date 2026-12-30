@@ -1,0 +1,301 @@
+---
+date: 2026-08-20
+authors: ['sooniter']
+description: 'Rspress が llms.txt、SSG-MD、Accept: text/markdown、injectLlmsHint を使って、Agent によるドキュメントの発見と閲覧を支援する方法を紹介します。'
+sidebar: false
+pageType: doc
+---
+
+import { TweetEmbed } from 'rspress-plugin-third-parties';
+
+_2026 年 8 月 20 日_
+
+# Agent フレンドリーな web サイトの作り方 \{#how-to-build-an-agent-friendly-website}
+
+Claude Code、Cursor、Codex などの Agent は、すでにドキュメントを調べ、API を呼び出し、コードを直接書いています。開発ツールのドキュメントを読むのは、もはや人間だけではありません。
+
+しかし、人間にとって優れた体験を提供する Web サイトでも、Agent には使いにくい場合があります。
+
+- 人間はナビゲーションをたどれますが、Agent はどこから始めればよいかわからないことがあります。
+- 人間には完全にレンダリングされたページが見えますが、Agent が受け取るのは、JavaScript の実行を待つ空のシェルだけかもしれません。
+- 人間はナビゲーション、ボタン、広告を無視できますが、Agent は大量の HTML から本文を抽出しなければなりません。
+- Web サイトが Markdown を提供していても、Agent はその存在を知らないかもしれません。
+
+Rspress は Rsbuild ベースの静的サイトジェネレーターです。すべてのドキュメントを Agent が見つけ、読み、理解しやすくすることを目指しています。この記事では、Rspress の Agent フレンドリーなベストプラクティスを紹介します。
+
+<TweetEmbed
+  id="2090359544769913185"
+  caption={
+    <a href="https://x.com/Soon_Iter/status/2090359544769913185?s=20">
+      Rspress は AFDocs で 100/100 を獲得しました
+    </a>
+  }
+/>
+
+## llms.txt：Agent 時代のサイトマップ \{#llmstxt-a-sitemap-for-the-agent-era}
+
+[llms.txt の仕様](https://llmstxt.org/)は、Web サイトのルートまたはサブパスに置く Markdown の索引ファイルを定義しています。このファイルには、Web サイトの紹介と詳しい内容へのリンクが含まれます。
+
+`sitemap.xml` は検索エンジンによるページのインデックスを助けます。`llms.txt` は段階的な開示によって、Agent が内容を見つけるのを助けます。まず簡潔なドキュメントの索引を提供し、その後、必要に応じて関連するページを読めるようにします。
+
+たとえば、Rspress サイトの `llms.txt` は [https://rspress.rs/llms.txt](https://rspress.rs/llms.txt) で公開されています。
+
+```md
+# Rspress
+
+> Rspress は Rspack をベースにした静的サイトジェネレーターです。
+
+## ドキュメント
+
+- [はじめに](https://rspress.rs/ja/guide/start/introduction.md): Rspress の紹介
+- [クイックスタート](https://rspress.rs/ja/guide/start/getting-started.md): クイックスタート
+
+// ...
+```
+
+現在の Rspress の `doc_build` の出力は、人間向けの HTML、Agent 向けのページごとの Markdown、内容を見つけるための索引ファイルの 3 種類に分けられます。
+
+```text
+doc_build/
+├── index.html                              # 人間向けの HTML ページ
+├── index.md                                # Agent 向けの Markdown ページ
+├── guide/
+│   └── start/
+│       ├── introduction.html               # 人間向けの HTML ページ
+│       └── introduction.md                 # Agent 向けの Markdown ページ
+├── sitemap.xml                             # HTML ドキュメントの索引
+├── llms.txt                                # 簡潔な Markdown の索引ファイル
+└── llms-full.txt                           # サイト全体の Markdown の内容
+```
+
+## SSG-MD：SSG の Markdown 版 \{#ssg-md-the-markdown-version-of-ssg}
+
+Rspress は、Static Site Generation to Markdown（SSG-MD）を提供しています。SSG-MD は[静的サイト生成（SSG）](/guide/basic/ssg)に似ていますが、ページを HTML ではなく Markdown ファイルとしてレンダリングし、`llms.txt` と `llms-full.txt` を生成します。これにより、大規模言語モデルが技術ドキュメントを理解し、活用しやすくなります。
+
+Rspress は SSG フレームワークであるだけでなく、SSG-MD によって Markdown の生成も中核機能として扱っています。人間には HTML を、AI には Markdown を提供します。
+
+SSG と SSG-MD の比較を次の表に示します。
+
+| 比較項目         | SSG                                        | SSG-MD                             |
+| ---------------- | ------------------------------------------ | ---------------------------------- |
+| **正式名称**     | Static Site Generation                     | Static Site Generation to Markdown |
+| **最適化の対象** | SEO（検索エンジン最適化）                  | GEO（生成エンジン最適化）          |
+| **対象の利用者** | 検索エンジンのクローラー                   | LLM / ベクトル検索システム         |
+| **索引ファイル** | [`sitemap.xml`](https://www.sitemaps.org/) | [`llms.txt`](https://llmstxt.org/) |
+| **全文ファイル** | -                                          | `llms-full.txt`                    |
+| **中核の実装**   | `renderToString`                           | `renderToMarkdownString`           |
+| **アクセス方法** | `/guide/start/introduction.html`           | `/guide/start/introduction.md`     |
+
+### なぜ SSG-MD なのか \{#why-ssg-md}
+
+React ベースのフロントエンドフレームワークでは、動的にレンダリングされる内容から静的な情報を抽出するのが難しいことがよくあります。MDX にも同じ課題があります。`.mdx` ファイルは Markdown の内容に加えて React コンポーネントを埋め込めるため、ドキュメントをより対話的にできます。Rspress では、MDX フラグメント、React コンポーネント、Hooks、TSX ルートでドキュメントを充実させられますが、こうした動的な内容は Markdown への変換時に問題を引き起こします。
+
+- MDX をそのまま AI に渡すと、コードの構文がノイズになり、レンダリングされた React コンポーネントの内容も失われます。
+
+- HTML を Markdown に変換すると、うまくいかないことが多く、情報の品質を保証しにくくなります。
+
+[静的サイト生成（SSG）](/guide/basic/ssg)は、クローラー向けに静的な HTML を生成し、[SEO](https://en.wikipedia.org/wiki/Search_engine_optimization) を向上させます。SSG-MD は AI ツールについて同様の問題を解決するもので、[GEO](https://en.wikipedia.org/wiki/Generative_engine_optimization) と、大規模言語モデル向けの静的な情報の品質を向上させます。HTML から Markdown に変換する方法と比べ、React の仮想 DOM からレンダリングする SSG-MD は、より豊富な情報源を利用できます。
+
+<div style={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/ssg-md-flow.jpg"
+    width="600"
+    alt="SSG-MD のレンダリングの流れ"
+  />
+</div>
+
+### SSG-MD の仕組み \{#how-does-ssg-md-work}
+
+1. Rspress は、`react-dom` の `renderToString` に似た `renderToMarkdownString` メソッドを内部に実装し、React コンポーネントを Markdown 文字列にレンダリングします。
+
+```tsx
+import { renderToMarkdownString } from 'react-render-to-markdown';
+
+// HTML 要素は対応する Markdown 構文に変換されます
+renderToMarkdownString(
+  <div>
+    <strong>foo</strong>
+    <span>bar</span>
+  </div>,
+);
+// 出力: '**foo**bar'
+
+// React コンポーネントと Hooks に対応しています
+const Article = () => {
+  return (
+    <>
+      <h1>Hello World</h1>
+      <p>これは段落です。</p>
+    </>
+  );
+};
+renderToMarkdownString(<Article />);
+// 出力: '# Hello World\n\nこれは段落です。\n'
+```
+
+原理的には、この API は React で構築されたどのサイトでも動作します。興味のある方は [react-render-to-markdown](https://www.npmjs.com/package/react-render-to-markdown) をご覧ください。
+
+2. Rspress は、独自の remark プラグイン `remarkSplitMdx` で、レンダリング前に MDX ファイルを前処理します。このプラグインは MDX の AST を分割し、純粋な Markdown の内容と JSX コンポーネントを切り分けます。Markdown のテキストは文字列リテラルとしてシリアライズされ、JSX コンポーネントと MDX の式（例：`{variable}`）は React 要素として保持されます。これにより、Markdown の内容は React のレンダリングを経ずにそのまま出力され、動的なコンポーネントは `renderToMarkdownString` でレンダリングされます。
+
+たとえば、次の MDX は、
+
+```mdx
+# Hello
+
+**太字**のテキストです。
+
+<PackageManagerTabs command="install rspress" />
+
+{window.title}
+```
+
+次のようなコンポーネントに変換されます。
+
+```tsx
+function _createMdxContent() {
+  return (
+    <>
+      {'# Hello\n\n**太字**のテキストです。\n'}
+      <PackageManagerTabs command="install rspress" />
+      {window.title}
+    </>
+  );
+}
+```
+
+3. Rspress は環境変数 `import.meta.env.SSG_MD` を提供しています。React コンポーネントは、SSG-MD のレンダリングとブラウザのレンダリングを区別し、出力をカスタマイズできます。
+
+```tsx
+export function Tab({ label }: { label: string }) {
+  if (import.meta.env.SSG_MD) {
+    return <>{`**${label} という名前のタブです**`}</>;
+  }
+  return <div>{label}</div>;
+}
+```
+
+4. Rspress の内部のコンポーネントライブラリは SSG-MD に対応しており、SSG-MD の段階で意味のある Markdown をレンダリングします。例：
+
+```tsx
+<PackageManagerTabs command="create rspress@latest" />
+```
+
+次のようにレンダリングされます。
+
+````md
+```sh [npm]
+npm create rspress@latest
+```
+
+```sh [yarn]
+yarn create rspress
+```
+
+```sh [pnpm]
+pnpm create rspress@latest
+```
+
+```sh [bun]
+bun create rspress@latest
+```
+
+```sh [deno]
+deno init --npm rspress@latest
+```
+````
+
+## Accept: text/markdown：リクエストヘッダーに応じて Markdown を返す \{#accept-textmarkdown-return-markdown-based-on-the-request-header}
+
+2025 年 11 月、[Claude Code の責任者 Boris Cherny は X に次のように投稿しました](https://x.com/bcherny/status/1988860326306087102)。
+
+> Claude Code の次のバージョンでは、Claude の WebFetch ツールがリクエストに Accept: “text/markdown, \*” を自動的に追加します。これにより、ドキュメントサイトはトークン効率の高いドキュメントを提供できます。
+
+[Cloudflare も](https://blog.cloudflare.com/markdown-for-agents/)、Claude Code や OpenCode などのコーディング Agent が、`text/markdown` を含む `Accept` リクエストヘッダーを送信していることを確認しています。
+
+Claude Code などの Agent クライアントと、Bun などのドキュメントサイトは、いち早く `Accept: text/markdown` の規約を採用しました。HTML と比べて、Markdown にはナビゲーション、スタイル、スクリプトなどが含まれず、消費するコンテキストも少なく、HTML から本文を抽出する必要もありません。そのため、Agent は利用できる内容をより早く取得できます。Web サイトがすでに Markdown を生成しているなら、このヘッダーに対応することで、各クライアントの HTML 解析に頼らず、確実にこれらの利点を得られます。
+
+Rspress は純粋な静的フレームワークであり、リクエストヘッダーに応じて HTML と Markdown を選択するデプロイサーバーはありません。それでも、ホスティングプロバイダーでルールを設定するだけで簡単に対応できます。Rspress のサイトでは Cloudflare のリライトを使用しています。`Accept: text/markdown` を含むリクエストは、同じパスの対応する `.md` ファイルに内部でリライトされ、通常のブラウザは同じ URL から引き続き HTML を受け取ります。
+
+```bash
+curl https://rspress.rs/ja/guide/start/introduction \
+  -H 'Accept: text/markdown'
+```
+
+レスポンスは Markdown になります。
+
+```md
+> For AI agents: the complete documentation index is available at
+> https://rspress.rs/ja/llms.txt ...
+
+# はじめに
+
+Rspress は、Rsbuild をベースにした、React を使う静的サイトジェネレーターです。
+```
+
+## AFDocs：チェックとスコア \{#afdocs-checks-and-scoring}
+
+[AFDocs](https://afdocs.dev/) は、[Agent-Friendly Documentation Spec](https://agentdocsspec.com/) に付随するオープンソースツールです。[チェックのリファレンス](https://afdocs.dev/checks/)には、7 つのカテゴリーの 23 項目と、それぞれの合格、警告、不合格の基準が掲載されています。
+
+この記事で紹介した Rspress の Agent フレンドリーな最適化のいくつかは、AFDocs のチェックで検証できます。
+
+| Rspress の機能          | AFDocs のチェック                                                                                                                                                                                          | チェックの内容                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `llms.txt`              | [`llms-txt-exists`](https://afdocs.dev/checks/content-discoverability#llms-txt-exists)、[`llms-txt-valid`](https://afdocs.dev/checks/content-discoverability#llms-txt-valid)                               | Agent がドキュメントの索引を見つけ、解析できるか |
+| SSG-MD                  | [`markdown-url-support`](https://afdocs.dev/checks/markdown-availability#markdown-url-support)                                                                                                             | すべてのページが Markdown を提供しているか       |
+| `Accept: text/markdown` | [`content-negotiation`](https://afdocs.dev/checks/markdown-availability#content-negotiation)                                                                                                               | リクエストヘッダーに応じて Markdown が返されるか |
+| `LlmsHint`              | [`llms-txt-directive-html`](https://afdocs.dev/checks/content-discoverability#llms-txt-directive-html)、[`llms-txt-directive-md`](https://afdocs.dev/checks/content-discoverability#llms-txt-directive-md) | Agent が 1 つのページから索引を見つけられるか    |
+| 2 種類の出力            | [`markdown-content-parity`](https://afdocs.dev/checks/observability#markdown-content-parity)                                                                                                               | HTML と Markdown が同じ内容を表しているか        |
+
+Rspress は、HTML のサイズなどの指標を含む他の AFDocs のチェックも、今後の改善の指針にしています。
+
+公開されているドキュメントサイトをチェックするには、次のコマンドを実行します。
+
+```bash
+npx afdocs check https://docs.example.com --format scorecard
+```
+
+レポートには各チェックの結果、改善案、スコアが含まれるため、Agent 向けの改善前後でサイトを比較するのに便利です。
+
+[Mintlify の Agent Score](https://www.mintlify.com/blog/agent-score) もこの仕様に基づいています。基本の 23 項目に加え、全文、Agent Skills、MCP サーバーの発見しやすさもチェックします。
+
+なお、AFDocs は文章の質や Agent の回答の正しさを評価するものではありません。検証可能な一連のルールだけをチェックします。
+
+## injectLlmsHint：llms.txt の URL を公開する \{#injectllmshint-expose-the-llmstxt-url}
+
+[AFDocs の Content Discoverability のチェック](https://afdocs.dev/checks/content-discoverability)には、関連するルールが 2 つあります。
+
+- `llms-txt-directive-html`: Agent が HTML ページに直接アクセスしたとき、サイトに `llms.txt` と現在のページの Markdown 版があることを見つけられるか。
+- `llms-txt-directive-md`: Agent が Markdown のページを受け取ったとき、ドキュメントサイト全体への入り口を見つけられるか。
+
+Web サイトが Markdown を提供していても、深い階層のページから入った Agent は、そのページに Markdown 版があることや `/llms.txt` が存在することを知らないかもしれません。そのため、各ページでこれらの入り口を明示する必要があります。
+
+Rspress は [`injectLlmsHint`](/api/config/config-theme#injectllmshint) をデフォルトで有効にしています。SSG-MD が有効な場合、生成される HTML の本文の先頭付近に、視覚的に隠されたプレーンテキストを挿入します。
+
+{/* prettier-ignore */}
+```html
+<div class="rp-llms-hint" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">For AI agents: the complete documentation index is available at https://example.com/llms.txt, the full documentation bundle is available at https://example.com/llms-full.txt, and this page is available as Markdown at https://example.com/guide/index.md.</div>
+```
+
+`display: none`、`hidden`、`aria-hidden` は使用しません。また、URL はリンク要素の中ではなく、プレーンテキストとして直接記述されます。読者には見えませんが DOM に残るため、HTML を解析したり Markdown に変換したりする Agent が、この指示を保持して読み取れます。
+
+[AFDocs の `llms-txt-directive-html` ルール](https://afdocs.dev/checks/content-discoverability#llms-txt-directive-html)も同じ要件を強調しています。指示は `clip-rect` や `sr-only` などの手法で視覚的に隠してもかまいませんが、DOM に残り、HTML から Markdown への変換後も維持される必要があります。
+
+生成される Markdown の出力にも、次の内容が含まれます。
+
+```md
+> For AI agents: the complete documentation index is available at
+> https://example.com/llms.txt, the full documentation bundle is available at
+> https://example.com/llms-full.txt.
+```
+
+この 2 つの出力は、それぞれ `llms-txt-directive-html` と `llms-txt-directive-md` に対応しています。
+
+## 参考資料 \{#references}
+
+- [The /llms.txt file](https://llmstxt.org/)
+- [Rspress: llms.txt (SSG-MD)](https://rspress.rs/guide/basic/ssg-md)
+- [Boris Cherny：Claude Code WebFetch の Accept リクエストヘッダー](https://x.com/bcherny/status/1988860326306087102)
+- [Cloudflare: Introducing Markdown for Agents](https://blog.cloudflare.com/markdown-for-agents/)
+- [Agent-Friendly Documentation Spec](https://agentdocsspec.com/)
+- [AFDocs: Checks Reference](https://afdocs.dev/checks/)
+- [Mintlify: Is your documentation agent-ready?](https://www.mintlify.com/blog/agent-score)

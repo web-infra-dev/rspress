@@ -1,0 +1,102 @@
+---
+description: ページのレイアウト、グローバルコンポーネント、スタイル、head タグをカスタマイズする方法を説明します。
+---
+
+# ページのカスタマイズ \{#customizing-page}
+
+Rspress では、次の方法でページの内容をカスタマイズできます。
+
+- 独自のグローバルコンポーネントを追加する。
+- 独自のグローバルスタイルを追加する。
+- ページのレイアウト構造をカスタマイズする。
+
+## 独自のグローバルコンポーネント \{#custom-global-components}
+
+すべてのページに独自のグローバルコンポーネントが必要な場合は、`globalUIComponents` オプションを使用します。
+
+### 使い方 \{#how-to-use}
+
+`rspress.config.ts` に次の設定を追加します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  globalUIComponents: [path.join(__dirname, 'components', 'MyComponent.tsx')],
+});
+```
+
+`globalUIComponents` の各項目には、コンポーネントのファイルパス（文字列）またはタプルを指定できます。タプルの場合、1 番目がコンポーネントのファイルパス、2 番目がコンポーネントの props です。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  globalUIComponents: [
+    [
+      path.join(__dirname, 'components', 'MyComponent.tsx'),
+      {
+        foo: 'bar',
+      },
+    ],
+  ],
+});
+```
+
+import GlobalUIComponents from '@ja/fragments/global-ui-components.mdx';
+
+<GlobalUIComponents />
+
+## レイアウト構造のカスタマイズ \{#custom-layout-structure}
+
+Rspress は、ページのレイアウトをカスタマイズするための `pageType` を提供しています。
+
+### pageType を使う \{#using-pagetype}
+
+Rspress の規約ベースのルーティングは、2 種類のルートに対応しています。`.md(x)` ファイルで書くドキュメントルートと、`.jsx` または `.tsx` ファイルで書くコンポーネントルートです。
+
+ドキュメントルートでは、frontmatter に `pageType` フィールドを追加してページのレイアウトを指定します。
+
+```mdx filename="foo.mdx"
+---
+pageType: custom
+---
+```
+
+コンポーネントルートでは、`frontmatter` をエクスポートして `pageType` を指定します。
+
+```tsx filename="foo.tsx"
+export const frontmatter = {
+  // レイアウトの種類を宣言する
+  pageType: 'custom',
+};
+```
+
+`pageType` には次の値を指定できます。
+
+import PageType from '@ja/fragments/page-type.mdx';
+
+<PageType />
+
+### 個別のスイッチを使う \{#using-fine-grained-switches}
+
+ページ単位の `pageType` に加えて、frontmatter で次の項目を個別に切り替えられます。
+
+- `navbar`: 上部のナビゲーションバーを表示するかどうか。`false` にすると非表示になります。
+- `sidebar`: サイドバーを表示するかどうか。`false` にすると非表示になります。
+- `outline`: 目次を表示するかどうか。`false` にすると非表示になります。
+- `footer`: フッターを表示するかどうか。`false` にすると非表示になります。
+- `globalComponents`: グローバルコンポーネントを表示するかどうか。`false` にすると非表示になります。
+
+例：
+
+```mdx filename="foo.mdx"
+---
+navbar: false
+sidebar: false
+outline: false
+footer: false
+globalUIComponents: false
+---
+```

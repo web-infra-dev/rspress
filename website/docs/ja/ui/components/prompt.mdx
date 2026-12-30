@@ -1,0 +1,130 @@
+---
+icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>'
+description: Agent への指示や独自の MDX の内容を目立たせ、コピーできるようにする Prompt コンポーネントです。
+overviewHeaders: []
+tag: new
+---
+
+import { Prompt } from '@rspress/core/theme';
+
+# Prompt
+
+`Prompt` は、読者がコピーして AI ツールに直接貼り付けられる、再利用可能な指示を目立たせて表示します。
+
+## 使い方 \{#usage}
+
+使用する前に、MDX ファイルで `Prompt` をインポートします。
+
+```mdx filename="index.mdx"
+import { Prompt } from '@rspress/core/theme';
+
+<Prompt
+  title="Rspress プロジェクトをワンショットで開始"
+  description="このプロンプトをコピーして AI Agent に送ると、新しい Rspress サイトを自動的に作成できます。"
+  prompt={`次の公式クイックスタートガイドに従って Rspress プロジェクトを作成してください：
+https://rspress.rs/ja/guide/start/getting-started.md.
+
+1. \`create rspress@latest\` でプロジェクトを作成します。
+2. 依存関係をインストールします。
+3. 開発サーバーを起動します。
+4. サイトが正しくレンダリングされることを確認します。`}
+   />
+```
+
+<Prompt
+  title="Rspress プロジェクトをワンショットで開始"
+  description="このプロンプトをコピーして AI Agent に送ると、新しい Rspress サイトを自動的に作成できます。"
+  prompt={`次の公式クイックスタートガイドに従って Rspress プロジェクトを作成してください：
+https://rspress.rs/ja/guide/start/getting-started.md.
+
+1. \`create rspress@latest\` でプロジェクトを作成します。
+2. 依存関係をインストールします。
+3. 開発サーバーを起動します。
+4. サイトが正しくレンダリングされることを確認します。`}
+   />
+
+プロンプトの内容は折りたためます。カードのどこをクリックしても、プロンプト全体がコピーされます。
+
+## 内容のカスタマイズ \{#custom-content}
+
+`custom` を設定すると、上部の小見出しと外枠だけを残し、MDX の children で内側の内容をレンダリングします。この場合、コピーと折りたたみの機能はありません。
+
+```mdx filename="index.mdx"
+<Prompt custom>
+
+**hello** world
+
+</Prompt>
+```
+
+<Prompt custom>
+
+**hello** world
+
+</Prompt>
+
+:::tip
+プロンプトの内容が長い場合は、別のファイルに置いて `?raw` でインポートできます。
+
+```mdx filename="index.mdx"
+import { Prompt } from '@rspress/core/theme';
+import promptText from './_prompt.txt?raw';
+
+<Prompt
+  title="Rspress プロジェクトをワンショットで開始"
+  description="このプロンプトをコピーして AI Agent に送ってください。"
+  prompt={promptText}
+/>
+```
+
+:::
+
+## カスタムテーマで使う \{#use-with-custom-themes}
+
+`Prompt` コンポーネントを eject すると、スタイルと動作をカスタマイズできます。
+
+```bash
+npx rspress eject Prompt
+```
+
+コンポーネントが `theme/components/Prompt` にコピーされます。カスタマイズ後、`theme/index.tsx` で再エクスポートします。
+
+```tsx filename="theme/index.tsx"
+export { Prompt } from './components/Prompt';
+export * from '@rspress/core/theme-original';
+```
+
+## Props
+
+```ts
+interface PromptProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * コピーや折りたたみの機能なしで、独自の MDX の内容をレンダリングします。
+   * @default false
+   */
+  custom?: boolean;
+  /**
+   * プロンプトのヘッダーに表示する説明。
+   */
+  description?: string;
+  /**
+   * プロンプトブロックの見出し。
+   * @default 'Agent Prompt'
+   */
+  title?: string;
+  /**
+   * タイトルの上に表示する小見出し。
+   * @default 'For your Agent'
+   */
+  eyebrow?: string;
+  /**
+   * 初期状態で折りたたむかどうか。
+   * @default true
+   */
+  defaultCollapsed?: boolean;
+  /**
+   * 表示、コピーするプロンプトのテキスト。
+   */
+  prompt?: string;
+}
+```

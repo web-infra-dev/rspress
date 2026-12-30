@@ -1,0 +1,178 @@
+---
+description: searchHooks で検索機能を拡張し、キーワードの加工、結果の絞り込み、分析データの送信、独自データソースの追加を行う方法を説明します。
+---
+
+# 検索機能のカスタマイズ \{#customize-search-functions}
+
+次のような場合に、検索の動作をカスタマイズする必要があるかもしれません。
+
+- 不適切な単語を取り除くなど、検索キーワードを加工する。
+- デフォルトの全文検索の結果を絞り込む。
+- 検索キーワードを送信して分析する。
+- データベースを検索するなど、検索のデータソースをカスタマイズする。
+- 独自の検索データソースをレンダリングする。
+
+Rspress は、デフォルトテーマの検索コンポーネントを拡張するインターフェースを提供しており、検索の動作をカスタマイズできます。
+
+## `searchHooks` を理解する \{#understanding-searchhooks}
+
+Rspress の設定で `search.searchHooks` オプションを使い、検索コンポーネントのフックを登録します。
+
+```js
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  search: {
+    searchHooks: path.join(__dirname, './search.tsx'),
+  },
+});
+```
+
+`search.searchHooks` の値はファイルパスです。このファイルから `onSearch` などのフックをエクスポートすると、実行時の検索をカスタマイズできます。このファイルを **`searchHooks` モジュール**と呼びます。
+
+## searchHooks のフック関数 \{#hook-functions-in-searchhooks}
+
+`searchHooks` モジュールは `beforeSearch`、`onSearch`、`afterRender`、`render` に対応しています。
+
+:::tip
+
+`searchHooks` モジュールでは、必要なフック関数だけをエクスポートします。
+
+:::
+
+### beforeSearch
+
+`beforeSearch` フックは検索の開始前に実行されます。検索キーワードの加工や送信に使用します。
+
+> このフックは非同期処理に対応しています。
+
+例：
+
+```ts
+import type { BeforeSearch } from '@rspress/core/theme';
+
+const beforeSearch: BeforeSearch = (query: string) => {
+  // 検索前の処理を行う
+  console.log('beforeSearch');
+  // 処理済みのクエリを返す
+  return query.replace(' ', '');
+};
+
+export { beforeSearch };
+```
+
+### onSearch
+
+`onSearch` フックは、デフォルトの全文検索が終わった後に実行されます。検索結果の絞り込みや送信、独自の検索データソースの追加に使用します。
+
+> このフックは非同期処理に対応しています。
+
+例：
+
+```ts
+import type { OnSearch } from '@rspress/core/theme';
+import { RenderType } from '@rspress/core/theme';
+
+const onSearch: OnSearch = async (query, defaultSearchResult) => {
+  // クエリに基づいてデータをリクエストする
+  console.log(query);
+  // デフォルトの検索ソースの結果（配列）
+  console.log(defaultSearchResult);
+  // const customResult = await searchQuery(query);
+
+  // デフォルトの検索結果を直接操作する
+  defaultSearchResult.pop();
+
+  // 戻り値は配列です。各要素は検索ソースの結果で、最終的な検索結果に追加されます。
+  return [
+    {
+      group: 'Custom',
+      result: {
+        list: [
+          {
+            title: '検索結果 1',
+            path: '/search1',
+          },
+          {
+            title: '検索結果 2',
+            path: '/search2',
+          },
+        ],
+      },
+      renderType: RenderType.Custom,
+    },
+  ];
+};
+
+export { onSearch };
+```
+
+`onSearch` フックは、検索ソースの結果の配列を返します。各項目の構造は次のとおりです。
+
+```ts
+{
+  group: string; // UI に表示する検索結果のグループ名。
+  result: unknown;
+  renderType: RenderType; // 検索結果の種類。`RenderType.Default` または `RenderType.Custom`。デフォルトは `RenderType.Custom`。
+}
+```
+
+`result` は検索結果で、任意の構造にできます。`renderType` は結果のレンダリング方法を制御します。`RenderType.Default` の場合はデフォルトのレンダリング処理が、`RenderType.Custom` の場合は `render` 関数が使われます。
+
+### afterSearch
+
+`afterSearch` フックは、検索結果がレンダリングされた後に実行されます。最終的な検索キーワードと結果にアクセスするために使用します。
+
+> このフックは非同期処理に対応しています。
+
+例：
+
+```ts
+import type { AfterSearch } from '@rspress/core/theme';
+
+const afterSearch: AfterSearch = async (query, searchResult) => {
+  // 検索キーワード
+  console.log(query);
+  // 検索結果
+  console.log(searchResult);
+};
+
+export { afterSearch };
+```
+
+### render
+
+`render` 関数は、`onSearch` フックで追加した独自の検索ソースのデータをレンダリングします。そのため、通常は `onSearch` と一緒に使用します。使い方は次のとおりです。
+
+```tsx
+import type { RenderSearchFunction } from '@rspress/core/theme';
+
+// 上記の OnSearch フックの実装は省略
+
+interface ResultData {
+  list: {
+    title: string;
+    path: string;
+  }[];
+}
+
+// 各検索ソースのレンダリング関数
+const render: RenderSearchFunction<ResultData> = item => {
+  return (
+    <div>
+      {item.list.map(i => (
+        <div>
+          <a href={i.path}>{i.title}</a>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export { onSearch, render };
+```
+
+結果は次のようになります。
+
+![独自の検索ソースのレンダリング](https://lf3-static.bytednsdoc.com/obj/eden-cn/uhbfnupenuhf/rspress/custom-search-preview.png)

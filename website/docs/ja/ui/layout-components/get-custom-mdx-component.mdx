@@ -1,0 +1,36 @@
+---
+description: Rspress のドキュメントレイアウトで、デフォルトの MDX 要素のレンダラーを上書きするテーマ API、getCustomMDXComponent について説明します。
+overviewHeaders: []
+---
+
+# getCustomMDXComponent
+
+`getCustomMDXComponent` は、Rspress のドキュメントレイアウトがネイティブの Markdown と MDX 要素のレンダリングに使うデフォルトのコンポーネントを返します。見出し、リンク、コードブロック、画像、表などのレンダリング方法を上書きしたい場合に、カスタムテーマで使用します。
+
+## 使い方 \{#usage}
+
+カスタムテーマで `@rspress/core/theme-original` から `getCustomMDXComponent` をインポートし、同じ名前の新しい関数をエクスポートします。
+
+```tsx filename="theme/index.tsx"
+import { getCustomMDXComponent as getBasicCustomMDXComponent } from '@rspress/core/theme-original';
+
+function getCustomMDXComponent() {
+  const mdxComponents = getBasicCustomMDXComponent();
+  const { h1: H1, p: P } = mdxComponents;
+
+  return {
+    ...mdxComponents,
+    h1: props => (
+      <>
+        <H1 {...props} />
+        <P>h1 の下</P>
+      </>
+    ),
+  };
+}
+
+export { getCustomMDXComponent };
+export * from '@rspress/core/theme-original';
+```
+
+エクスポートした `getCustomMDXComponent` が、サイトのデフォルトを置き換えます。Rspress はドキュメントの内容をレンダリングする際にこれを呼び出し、返されたコンポーネントのマップを MDX に渡します。上記の例では、すべての H1 がデフォルトのレンダラーを維持したまま、その下に段落が追加されます。

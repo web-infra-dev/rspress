@@ -1,0 +1,113 @@
+---
+description: '@rspress/plugin-client-redirects でブラウザ側のページリダイレクトを設定する方法と、デプロイ時に必要なフォールバックの要件を説明します。'
+---
+
+# @rspress/plugin-client-redirects <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-client-redirects" />
+
+import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
+
+クライアント側のリダイレクトに使用します。
+
+:::warning
+このプラグインを使う前に、デプロイ環境でフォールバックページが正しく設定されていることを確認してください。詳しくは [SSG の再読み込み時の 404 に関するガイド](/guide/basic/ssg#refresh-404)を参照してください。
+
+注意：クライアント側のリダイレクトはサーバー側のリダイレクトと異なり、先にページが読み込まれてからリダイレクトされるため、一瞬画面がちらつきます。また、SSR には対応していません。デプロイ先がサーバー側のリダイレクト（301/302）に対応している場合は、SEO とユーザー体験の面からそちらを使用してください。
+:::
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-client-redirects -D" />
+
+## 使い方 \{#usage}
+
+設定ファイルに次の設定を記述します。
+
+```ts filename="rspress.config.ts"
+import { pluginClientRedirects } from '@rspress/plugin-client-redirects';
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  plugins: [
+    pluginClientRedirects({
+      redirects: [
+        {
+          from: '/docs/old1',
+          to: '/docs/new1',
+        },
+      ],
+    }),
+  ],
+});
+```
+
+## 設定 \{#configuration}
+
+このプラグインにはオブジェクトを渡せます。プロパティは次のとおりです。
+
+```ts
+type RedirectRule = {
+  from: string | string[];
+  to: string;
+};
+
+type RedirectsOptions = {
+  redirects?: RedirectRule[];
+};
+```
+
+### redirects
+
+- **型**: `RedirectRule[]`
+- **デフォルト**: `undefined`（リダイレクトなし）
+
+各ルールは、1 つ以上の元のパス（`from`）を移動先（`to`）に対応付けます。元のパスには正規表現の文字列も使用できます。
+
+:::note
+
+1 つの `to` に複数の `from` を対応させ、1 つのパスにリダイレクトできます。
+
+1 つの `from` に複数の `to` を対応させることはできません。リダイレクト先は一意である必要があります。
+
+:::
+
+## 例 \{#example}
+
+```ts
+import path from 'node:path';
+import { defineConfig } from '@rspress/core';
+import { pluginClientRedirects } from '@rspress/plugin-client-redirects';
+
+export default defineConfig({
+  root: path.join(__dirname, 'doc'),
+  plugins: [
+    pluginClientRedirects({
+      redirects: [
+        // /docs/old1 -> /docs/new1
+        {
+          from: '/docs/old1',
+          to: '/docs/new1',
+        },
+        // 複数の古いパスから新しいパスにリダイレクト
+        {
+          from: ['/docs/2022', '/docs/2023'],
+          to: '/docs/2024',
+        },
+        // 正規表現を使ってリダイレクト
+        {
+          from: '^/docs/old2',
+          to: '/docs/new2',
+        },
+        {
+          from: '/docs/old3$',
+          to: '/docs/new3',
+        },
+        // 外部 URL にリダイレクト
+        {
+          from: '/docs/old4',
+          to: 'https://example.com',
+        },
+      ],
+    }),
+  ],
+});
+```

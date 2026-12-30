@@ -6,6 +6,8 @@ export interface VersionBadgeProps {
   version: string;
 }
 
+const ADDED_IN = { en: 'Added in', zh: '新增于', ja: '追加：' };
+
 export function VersionBadge({ version }: VersionBadgeProps) {
   const lang = useLang();
   const normalizedVersion = version.trim().replace(/^v/i, '');
@@ -16,7 +18,8 @@ export function VersionBadge({ version }: VersionBadgeProps) {
         <Link
           href={`https://github.com/web-infra-dev/rspress/releases/tag/v${normalizedVersion}`}
         >
-          {lang === 'zh' ? '新增于' : 'Added in'} v{normalizedVersion}
+          {ADDED_IN[lang as keyof typeof ADDED_IN] ?? ADDED_IN.en} v
+          {normalizedVersion}
         </Link>
       </span>
     </div>

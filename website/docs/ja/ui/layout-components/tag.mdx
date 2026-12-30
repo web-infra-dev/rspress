@@ -1,0 +1,170 @@
+---
+description: サイドバーやナビゲーションバーにラベルを表示する Tag コンポーネントです。組み込みのタグ、SVG、画像に対応しています。
+tag: new
+overviewHeaders: []
+---
+
+import { Badge, Tag } from '@rspress/core/theme';
+
+# Tag
+
+Tag コンポーネントは、**サイドバーやナビゲーションバー**にラベルを表示します。一般的なタグ、SVG アイコン、画像、プレーンテキストなど、複数の形式に対応しています。
+
+## 使い方 \{#usage}
+
+[frontmatter](../../guide/use-mdx/frontmatter.mdx) に追加すると、サイドバーやナビゲーションバーに表示されます。
+
+```mdx filename="foo.mdx"
+---
+tag: new
+---
+
+# Foo
+
+テキスト
+```
+
+<Tag tag="new" />
+
+`,` で区切ると、複数のタグを指定できます。
+
+```mdx
+---
+tag: new, experimental
+---
+```
+
+<div style={{ display: 'flex', gap: '8px' }}>
+  <Tag tag="new, experimental" />
+</div>
+
+`_meta.json` でも使用できます。例：
+
+```json filename="_meta.json"
+[
+  {
+    "name": "foo",
+    "type": "file",
+    "tag": "new, experimental"
+  }
+]
+```
+
+:::tip
+
+**サイドバー**と**ナビゲーションバー**は、Tag コンポーネントを入り口としてラベルをレンダリングします。右側の**目次**はより柔軟で、見出し内の任意の React コンポーネントに対応しています。
+
+```mdx filename="index.mdx"
+# Foo
+
+### Bar <MyComponent />
+```
+
+:::
+
+## タグの種類 \{#tag-types}
+
+frontmatter に書きやすいよう、Tag コンポーネントは次の種類のタグに対応しています。
+
+### 一般的なタグ <Tag tag="new" /> \{#common-tags}
+
+コンポーネントには、`<Badge />` で表示される一般的なタグが組み込まれています。一覧は次のとおりです。
+
+| tag            | 対応する Badge の UI       |
+| -------------- | -------------------------- |
+| `new`          | <Tag tag="new" />          |
+| `experimental` | <Tag tag="experimental" /> |
+| `deprecated`   | <Tag tag="deprecated" />   |
+| `updated`      | <Tag tag="updated" />      |
+
+:::tip 一般的なタグの拡張
+
+Tag コンポーネントは eject できます。一般的なタグを拡張するには、wrap または eject で Tag コンポーネントを変更してください。tag の値は、props として Tag コンポーネントに渡されます。
+
+このサイトで、wrap を使って独自の `theme-only` タグを追加している例を示します。
+
+```tsx filename="theme/components/Tag/index.tsx"
+import {
+  Badge as BasicBadge,
+  Tag as BasicTag,
+} from '@rspress/core/theme-original';
+
+export const Tag = ({ tag }: { tag: string }) => {
+  if (tag === 'theme-only') {
+    return <BasicBadge text="theme-only" type="warning" />;
+  }
+  return <BasicTag tag={tag} />;
+};
+```
+
+```mdx filename="index.mdx"
+---
+tag: new, theme-only
+---
+```
+
+:::
+
+### SVG 文字列 \{#svg-string}
+
+SVG 文字列をタグとして直接渡せます。
+
+```mdx
+---
+tag: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+---
+```
+
+### 画像の URL \{#image-url}
+
+外部 URL、data URL、public フォルダーのパスをタグとして使用できます。
+
+```mdx
+---
+tag: https://example.com/icon.png
+---
+```
+
+```mdx
+---
+tag: data:image/svg+xml;base64,...
+---
+```
+
+```mdx
+---
+tag: /icons/status.svg
+---
+```
+
+### プレーンテキスト \{#plain-text}
+
+上記の形式に一致しないテキストは、プレーンテキストの Badge として表示されます。
+
+```tsx
+import { Tag } from '@rspress/core/theme';
+
+<Tag tag="v1.0.0" />
+<Tag tag="Beta" />
+```
+
+<div style={{ display: 'flex', gap: '8px' }}>
+  <Tag tag="v1.0.0" />
+  <Tag tag="Beta" />
+</div>
+
+## Props
+
+```ts
+interface TagProps {
+  /**
+   * タグの内容。次の形式に対応：
+   * - 一般的なタグ: 'new', 'experimental', 'deprecated', 'updated'
+   * - 複数の一般的なタグ: 'new, experimental'
+   * - SVG 文字列: '<svg>...</svg>'
+   * - 画像の URL: 'https://...'、'data:...'、または '/icons/status.svg'
+   * - プレーンテキスト: その他の任意の文字列
+   */
+  tag?: string;
+}
+```

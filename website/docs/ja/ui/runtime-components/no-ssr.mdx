@@ -1,0 +1,29 @@
+---
+description: サーバーサイドレンダリングを無効にし、クライアントでのみ内容をレンダリングする NoSSR コンポーネントです。
+overviewHeaders: []
+tag: deprecated
+---
+
+# NoSSR
+
+:::danger 非推奨
+
+`NoSSR` は非推奨です。代わりに [`BrowserOnly`](./browser-only) を使用してください。
+
+:::
+
+`NoSSR` は、配下のツリーのサーバーサイドレンダリングをスキップします。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx"
+import { NoSSR } from '@rspress/core/runtime';
+
+<NoSSR>
+  <ThirdPartyWidget />
+</NoSSR>
+```
+
+## 関連項目 \{#see-also}
+
+- [`BrowserOnly`](./browser-only) — ハイドレーション後にブラウザでのみ内容をレンダリングします。

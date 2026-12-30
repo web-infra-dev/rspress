@@ -1,0 +1,167 @@
+---
+description: '@rspress/plugin-twoslash で、TypeScript の型のホバー表示、補完、エラーの注釈を Rspress のコードブロックに追加する方法を説明します。'
+---
+
+# @rspress/plugin-twoslash <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-twoslash" />
+
+import { SourceCode, PackageManagerTabs, Tabs, Tab } from '@rspress/core/theme';
+
+[Twoslash](https://github.com/twoslashes/twoslash) を Rspress に組み込み、型情報付きのリッチな TypeScript コードブロックを生成します。
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-twoslash -D" />
+
+## 使い方 \{#usage}
+
+### 1. プラグインを登録する \{#1-register-the-plugin}
+
+```ts twoslash filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginTwoslash } from '@rspress/plugin-twoslash';
+
+export default defineConfig({
+  plugins: [pluginTwoslash()],
+});
+```
+
+### 2. twoslash でコードブロックを書く \{#2-write-code-blocks-with-twoslash}
+
+TypeScript のコードブロック内で特別なコメントを使うと、Twoslash の機能が有効になります。
+
+詳しい使い方は [Twoslash のドキュメント](https://twoslash.netlify.app/guide/)を参照してください。
+
+#### 型の抽出 \{#extract-type}
+
+<Tabs>
+<Tab label="レンダリング結果">
+
+```ts twoslash
+const hi = 'Hello';
+const msg = `${hi}, world`;
+//    ^?
+```
+
+</Tab>
+<Tab label="構文">
+
+````mdx
+```ts twoslash
+const hi = 'Hello';
+const msg = `${hi}, world`;
+//    ^?
+```
+````
+
+</Tab>
+</Tabs>
+
+#### 補完 \{#completions}
+
+<Tabs>
+<Tab label="レンダリング結果">
+
+```ts twoslash
+// @noErrors
+console.e;
+//       ^|
+```
+
+</Tab>
+<Tab label="構文">
+
+````mdx
+```ts twoslash
+// @noErrors
+console.e;
+//       ^|
+```
+````
+
+</Tab>
+</Tabs>
+
+#### ハイライト \{#highlighting}
+
+<Tabs>
+<Tab label="レンダリング結果">
+
+```ts twoslash
+function add(a: number, b: number) {
+  //     ^^^
+  return a + b;
+}
+```
+
+</Tab>
+<Tab label="構文">
+
+````mdx
+```ts twoslash
+function add(a: number, b: number) {
+  //     ^^^
+  return a + b;
+}
+```
+````
+
+</Tab>
+</Tabs>
+
+#### エラー \{#error}
+
+<Tabs>
+<Tab label="レンダリング結果">
+
+```ts twoslash
+// @noErrorValidation
+const str: string = 1;
+```
+
+</Tab>
+<Tab label="構文">
+
+````mdx
+```ts twoslash
+// @noErrorValidation
+const str: string = 1;
+```
+````
+
+</Tab>
+</Tabs>
+
+## 設定 \{#config}
+
+プラグインには、次の型のオブジェクトを渡せます。
+
+```ts twoslash
+import { TwoslashOptions } from 'twoslash';
+// ---cut-before---
+export interface PluginTwoslashOptions {
+  explicitTrigger?: boolean;
+  cache?: boolean;
+  twoslashOptions?: TwoslashOptions;
+}
+```
+
+### explicitTrigger
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+Twoslash で処理する TypeScript コードブロックを制御します。`false` に設定するとすべての TypeScript コードブロックを、`true` に設定すると `twoslash` を付けたブロックだけを処理します。
+
+### cache
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+[createTwoslasher](https://twoslash.netlify.app/refs/api#createtwoslasher) を呼び出す際に、コンパイラーオプションごとに TypeScript の言語サーバーをキャッシュします。
+
+### twoslashOptions
+
+- **型**: `TwoslashOptions`
+- **デフォルト**: `undefined`
+
+TypeScript のコンパイラーオプションなど、Twoslash にオプションを渡します。

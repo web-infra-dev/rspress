@@ -1,0 +1,210 @@
+---
+date: 2026-11-02
+authors: ['sooniter']
+description: 'Rspress 2.1 では、SSG-MD、拡張子なしの URL、アンカーのチェックがデフォルトで有効になり、WebMCP とサイトマップが組み込まれ、検索パネルのスタイルとスクロール位置の復元が改善されました。'
+sidebar: false
+pageType: doc
+head:
+  - - meta
+    - property: og:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-1.png
+  - - meta
+    - property: og:image:width
+      content: '1731'
+  - - meta
+    - property: og:image:height
+      content: '909'
+  - - meta
+    - name: twitter:image
+      content: https://assets.rspack.rs/rspress/assets/rspress-og-image-v2-1.png
+---
+
+import { Prompt } from '@rspress/core/theme';
+
+_2026 年 11 月 2 日_
+
+# Rspress 2.1 のリリース \{#announcing-rspress-210}
+
+![Rspress 2.1 のリリースバナー](https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png)
+
+Rspress 2.1 をリリースしました。主な内容は次のとおりです。
+
+- **SSG-MD がデフォルトで有効に**：追加の設定なしで `llms.txt` とページの Markdown を生成します。
+- **新しい WebMCP ツール**：ブラウザの Agent がドキュメントを直接検索、閲覧、移動できます。
+- **検索パネルのスタイルを更新**：デスクトップとモバイルのレイアウト、検索結果、結果がないときの表示を改善しました。
+- **Shiki の記法トランスフォーマーがデフォルトで有効に**：トランスフォーマーのインストールや設定なしで、コードの注釈を使用できます。
+- **サイトマップを組み込み、拡張子なしの URL とアンカーの検証をデフォルトで有効に**。
+- **React Router の Data モードに移行**：スクロール位置の復元と、新しいページ読み込みエラー画面を追加しました。
+
+このリリースでは、設定なしですぐに使える機能が増え、Rspress はゼロコンフィグにさらに一歩近づきました。
+
+## SSG-MD がデフォルトで有効に \{#ssg-md-enabled-by-default}
+
+[SSG-MD](/guide/basic/ssg-md) は、MDX と React コンポーネントを、Agent が読める Markdown にレンダリングします。
+
+Rspress のサイトは、[AFDocs の評価](https://x.com/Soon_Iter/status/2090359544769913185)で **100/100** を獲得しました。Rspress 2.1 以降、SSG-MD はデフォルトで有効なため、`llms: true` を明示的に設定する必要はありません。
+
+本番ビルドでは、HTML ページに加えて次のファイルが生成されます。
+
+```text
+doc_build/
+├── llms.txt           # 必要なページを選んで読むための索引
+├── llms-full.txt      # ドキュメントの全文
+└── guide/
+    ├── getting-started.html
+    └── getting-started.md
+```
+
+[Agent フレンドリーな Web サイトの作り方](/blog/agent-friendly-website)では、SSG-MD、llms.txt、Markdown のコンテンツネゴシエーションを組み合わせて、Agent によるドキュメントの発見と閲覧を支援する方法を紹介しています。
+
+## 組み込みの WebMCP ツール \{#built-in-webmcp-tools}
+
+[WebMCP](/guide/basic/webmcp) を使うと、Web サイトからブラウザの Agent にツールを提供できます。Rspress 2.1 では、次のドキュメント用ツールがデフォルトで有効です。
+
+| ツール             | 用途                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_site_info`    | サイト情報、言語、バージョン、ナビゲーション、現在のサイドバーを取得します                                                            |
+| `list_pages`       | 言語、バージョン、キーワードでページを絞り込みます                                                                                    |
+| `get_page`         | ページを移動せずに、特定のページのメタデータ、目次、[SSG-MD のドキュメント](/guide/basic/ssg-md)を読み取ります（SSG-MD と同時に有効） |
+| `get_current_page` | 現在のページのメタデータ、目次、[SSG-MD のドキュメント](/guide/basic/ssg-md)を読み取ります（SSG-MD と同時に有効）                     |
+| `search_docs`      | 現在の言語とバージョンのローカルのドキュメントインデックスを検索します                                                                |
+| `navigate`         | 内部ページに移動し、読み込みが完了するとページの情報を返します                                                                        |
+
+新しい [`useWebMcp`](/ui/hooks/use-web-mcp) フックを使うと、コンポーネントから独自のツールを登録できます。
+
+```tsx
+import { usePage, useWebMcp } from '@rspress/core/runtime';
+
+export function PageTitleTool() {
+  const { page } = usePage();
+
+  useWebMcp({
+    name: 'my_site_page_title',
+    description: '現在のページのタイトルを取得する',
+    annotations: { readOnlyHint: true },
+    execute: () => ({ title: page.title }),
+  });
+
+  return null;
+}
+```
+
+ツールは、コンポーネントのマウント時に登録され、アンマウント時に解除されます。サイト全体のツールはレイアウトコンポーネントで、ページ固有のツールはそのページで登録してください。
+
+<Prompt
+  title="Agent で WebMCP を試す"
+  description="このプロンプトを Codex などの Agent に送ると、ページが提供する WebMCP ツールを確認できます。"
+  prompt={`## タスク
+
+ブラウザで https://rspress.rs を開き、現在のページで利用できる WebMCP ツールを確認してください。ブラウザが返した実際のツール名と説明を使って、各ツールの名前を挙げ、何ができるかを 1 文で説明してください。
+
+## WebMCP の接続方法 \{#webmcp-connection-options}
+
+- ネイティブ接続：Agent 環境が WebMCP のブラウザ接続を提供している場合は、それを使ってページのツールを検出します。
+- CLI による代替手段：次のコマンドを実行し、ページを開いて読み込みを待ち、WebMCP ツールを JSON で一覧表示してからブラウザを閉じます。
+
+npx -y agent-browser@latest --session rspress-webmcp --json batch "open https://rspress.rs" "wait --load networkidle" "webmcp list" "close"
+
+Chrome がない場合は、先に npx -y agent-browser@latest install を実行してから再試行してください。コマンドの詳細は https://agent-browser.dev/webmcp を参照してください。
+
+HTML やドキュメントからツールを推測せず、実際のツールレジストリを読み取ってください。セットアップや検出に失敗した場合は、実際のエラーを報告し、ツールの一覧が正常に取得できて空だった場合と区別してください。`}
+/>
+
+組み込みツールを無効にするには、`webMcp: false` を設定します。`useWebMcp` で登録したカスタムツールには影響しません。
+
+## 検索パネルのスタイルの更新 \{#search-panel-styling-updates}
+
+デフォルトテーマのローカル検索パネルのスタイルを更新しました。
+
+- デスクトップのパネルを広くし、入力欄の枠線と検索結果ごとの影をなくしました。
+- モバイルでは左右に余白を設け、入力欄とキャンセルボタンのサイズを調整し、検索結果がパネル内でスクロールするようにしました。
+- 長いテキストを折り返し、結果がないときの余白のバランスを整えました。
+
+![更新された検索パネル](https://assets.rspack.rs/rspress/assets/rspress-full-text-search.png)
+
+[全文検索](/guide/start/introduction#full-text-search)を参照してください。
+
+## Shiki トランスフォーマーがデフォルトで有効に \{#shiki-transformers-enabled-by-default}
+
+Markdown のコードブロックと [`CodeBlockRuntime`](/ui/components/code-block-runtime) で、次の Shiki トランスフォーマーがデフォルトで有効になりました。
+
+| トランスフォーマー                 | 用途                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| `transformerNotationHighlight`     | `[!code highlight]` で行をハイライト                                    |
+| `transformerNotationWordHighlight` | `[!code word:text]` で一致する単語をハイライト                          |
+| `transformerNotationDiff`          | `[!code ++]` と `[!code --]` で追加行と削除行を表示                     |
+| `transformerNotationFocus`         | `[!code focus]` で行をフォーカス                                        |
+| `transformerNotationErrorLevel`    | `[!code error]` と `[!code warning]` でエラーと警告を表示               |
+| `transformerRemoveNotationEscape`  | `[\!code highlight]` のようにエスケープした記法をプレーンテキストで表示 |
+
+`@rspress/core/shiki-transformers` から `@shikijs/transformers` のすべてのエクスポートを再エクスポートしているため、別途パッケージをインストールしなくても、追加のトランスフォーマーをインポートできます。
+
+[`markdown.shiki.transformers`](/api/config/config-markdown#markdownshikitransformers) で、トランスフォーマーを追加したり、デフォルトのトランスフォーマーをカスタマイズしたりできます。同じ `name` のカスタムトランスフォーマーは対応するデフォルトを置き換え、それ以外は維持されます。例は [Shiki トランスフォーマー](/guide/use-mdx/code-blocks#shiki-transformers)を参照してください。
+
+## 組み込みのサイトマップ \{#built-in-sitemaps}
+
+Rspress 2.1 は、本番ビルド時にデフォルトで `sitemap.xml` を生成します。`@rspress/plugin-sitemap` のインストールは不要になりました。
+
+絶対 URL を生成するには、`siteOrigin` でデプロイ先のオリジンを、`base` でサブパスを設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  base: '/docs/',
+});
+```
+
+優先度、更新頻度、個別ページの項目は、トップレベルの [`sitemap`](/api/config/config-basic#sitemap) オプションで設定します。既存のプロジェクトでは、`@rspress/plugin-sitemap` の代わりに使用できます。
+
+サイトマップは `ssg: false` の場合も生成されます。別の方法でサイトマップを生成している場合は、`sitemap: false` を設定してください。
+
+## 拡張子なしの URL がデフォルトに \{#clean-urls-by-default}
+
+[`route.cleanUrls`](/api/config/config-basic#routecleanurls) のデフォルトが `false` から `true` に変わりました。通常のページへのリンクでは `.html` が省略され、たとえば `/guide/getting-started.html` は `/guide/getting-started` になります。
+
+`/foo` へのリクエストに対して、ホスティング環境が `/foo.html` を直接返せる必要があります。対応していない場合や `.html` を残したい場合は、`route.cleanUrls: false` を設定してください。
+
+## 内部アンカーの検証がデフォルトで有効に \{#internal-anchor-validation-by-default}
+
+[`markdown.link.checkAnchors`](/api/config/config-markdown#markdownlinkcheckanchors) のデフォルトが `false` から `true` に変わりました。リンク先のセクションが存在するかをチェックし、見出しの変更後に残った `/guide/config#old-heading` のような古いリンクを検出します。
+
+Markdown と MDX ページへの内部リンクについて、同じページ内、相対、絶対の各リンクを検証し、外部 URL はスキップします。動的に生成されるアンカーなど、静的に特定できないものは `markdown.link.checkAnchors.excludes` で除外するか、`checkAnchors: false` で検証を無効にしてください。
+
+## React Router の data モード \{#react-router-data-mode}
+
+Rspress は React Router の Data モードを使用するようになりました。デフォルトテーマのリンクと `useNavigate()` の呼び出しでは、移動先のデータとコードを読み込んでから、URL とページの内容を切り替えます。読み込み中は現在のページが表示されたままになります。
+
+React Router 7 では、`useNavigate()` が返す関数で `await` を使い、移動の完了を待てます。
+
+新しいエラーページ `ErrorLayout` は、ページの読み込みやレンダリングに失敗した場合に、再読み込みとホームへの移動の操作を提供します。開発時はエラーの詳細も表示します。カスタムテーマで `ErrorLayout` を置き換えることもできます。
+
+## スクロール位置の復元 \{#scroll-restoration}
+
+読者が「戻る」「進む」や再読み込みを行うと、スクロール位置が復元されます。たとえば、長いページの途中まで読んで別のページに移動し、戻ってきたときに、続きから読めます。アンカーへの移動も React Router が処理します。
+
+## アップグレードのチェックリスト \{#upgrade-checklist}
+
+- [ ] `@rspress/core` と、プロジェクトで使用している公式プラグインを更新します。例：
+
+  ```json filename="package.json"
+  {
+    "devDependencies": {
+      "@rspress/core": "~2.1.0",
+      "@rspress/plugin-preview": "~2.1.0",
+      "@rspress/plugin-twoslash": "~2.1.0"
+    }
+  }
+  ```
+
+- [ ] SSG-MD のために、サーバーレンダリングとの互換性を確認します。ブラウザに依存する内容は [`BrowserOnly`](/ui/runtime-components/browser-only) で囲んでください。`ssg: false` を設定しても SSG-MD は無効になりません。サーバーレンダリングに対応できないサイトでは、`ssg: false` と `llms: false` の両方が必要です。
+- [ ] `SearchPanel` のテーマのスタイルをカスタマイズしている場合は、アップグレード後にデスクトップとモバイルのレイアウトを目視で確認してください。
+- [ ] `markdown.shiki.transformers` から、手動で設定した[デフォルトの Shiki トランスフォーマー](#shiki-transformers-enabled-by-default)を削除します。
+- [ ] サイトマップの設定を確認します。`@rspress/plugin-sitemap` を組み込みの `sitemap` オプションに置き換えるか、別の方法で生成している場合は `sitemap: false` を設定してください。
+- [ ] `/foo` へのリクエストに `/foo.html` を直接返すなど、ホスティング環境が `.html` なしの URL に対応していることを確認します。以前のリンク形式を維持するには、`route.cleanUrls: false` を設定してください。
+- [ ] 本番ビルドを実行し、無効なアンカーを修正します。動的に生成されるアンカーは `markdown.link.checkAnchors.excludes` で除外するか、`checkAnchors: false` で検証を無効にしてください。
+
+変更履歴の全文は [Rspress 2.1 のリリースノート](https://github.com/web-infra-dev/rspress/releases/tag/v2.1.0)を参照してください。
+
+このリリースに貢献してくださったすべての方に感謝します。[GitHub](https://github.com/web-infra-dev/rspress) でフィードバックを共有するか、[Discord](https://discord.gg/mkVw5zPAtf) の会話にご参加ください。

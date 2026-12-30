@@ -1,0 +1,61 @@
+# AI 設定 \{#ai-config}
+
+Markdown の生成とブラウザの Agent ツールに関するオプションです。`llms` と `webMcp` は、`rspress.config.ts` のトップレベルのオプションです。
+
+## llms
+
+- **型**:
+
+```ts
+boolean | {
+  llmsTxt?: (context: LlmsTxtContext) => string | Promise<string>;
+  remarkSplitMdxOptions?: RemarkSplitMdxOptions;
+}
+```
+
+- **デフォルト**: `true`（v2.1.0 より前は `false`）
+
+[SSG-MD](/guide/basic/ssg-md) を有効にするかどうかを設定します。有効にすると `llms.txt`、`llms-full.txt`、各ページの Markdown ファイルが生成され、大規模言語モデルがドキュメントを理解しやすくなります。
+
+`llms` を有効にすると、Markdown のコピーと AI ツールの UI もデフォルトで有効になります。これらをカスタマイズまたは無効化するには、[`themeConfig.llmsUI`](/api/config/config-theme#llmsui) を使用します。
+
+`llmsTxt` を使うと、サイトのメタデータとページのセクションから `llms.txt` 全体の内容を組み立てられます。詳しくは [llms.txt のカスタマイズ](/guide/basic/ssg-md#customize-llmstxt)を参照してください。
+
+無効にするには `llms: false` を設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: false,
+});
+```
+
+:::warning
+
+コードが SSR に対応していない場合は、`llms: false` を設定し、代替として [@rspress/plugin-llms](/plugin/official-plugins/llms) を使用してください。
+
+:::
+
+詳しい使い方、設定オプション、実装の仕組みについては、[llms.txt（SSG-MD）](/guide/basic/ssg-md)を参照してください。
+
+## webMcp
+
+- **型**: `boolean | { exposedTo?: string[] }`
+- **デフォルト**: `true`
+
+組み込みのドキュメントツールを、ブラウザネイティブの WebMCP API を通じて公開します。`webMcp: false` を設定すると、組み込みツールだけが無効になります。その場合も、[`useWebMcp`](/ui/hooks/use-web-mcp) フックでカスタムツールを登録できます。WebMCP に対応していないブラウザでも、サイトは通常どおり表示されます。
+
+`exposedTo` を使うと、特定のセキュアオリジンにツールの検出を許可できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  webMcp: {
+    exposedTo: ['https://agent.example'],
+  },
+});
+```
+
+利用できるツール、ブラウザの要件、クロスオリジンアクセスについては [WebMCP](/guide/basic/webmcp) を参照してください。

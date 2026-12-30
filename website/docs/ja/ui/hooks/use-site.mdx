@@ -1,0 +1,22 @@
+---
+description: rspress.config.ts の正規化されたサイト設定にアクセスする useSite フックです。
+---
+
+# useSite
+
+`useSite` は、`rspress.config.ts` のサイト設定をシリアライズしたものを返します。
+
+- **型**: `() => { site: SiteData }`
+
+`rspress.config.ts` の [title](/api/config/config-basic#title) を取得する例を示します。
+
+```tsx preview
+import { useSite } from '@rspress/core/runtime';
+
+export default function SiteTitle() {
+  const { site } = useSite();
+  return <span>{site.title}</span>;
+}
+```
+
+> [`usePage`](./use-page) と組み合わせると、サイト全体の設定と現在のページのメタデータの両方を取得できます。

@@ -1,0 +1,450 @@
+---
+date: 2026-01-30
+authors: ['sooniter']
+description: '新しいテーマ、AI ネイティブな SSG-MD と llms.txt の生成、Shiki のコードハイライト、lazyCompilation、改善されたドキュメント開発体験を備えた Rspress 2.0 を正式にリリースしました。'
+sidebar: false
+pageType: doc
+---
+
+_2026 年 1 月 30 日_
+
+# Rspress 2.0 のリリース \{#announcing-rspress-20}
+
+![Rspress 2.0 のバナー](https://assets.rspack.rs/rspress/assets/banner.png)
+
+---
+
+Rspress 2.0 の正式リリースをお知らせします。
+
+Rspress は、[Rsbuild](https://rsbuild.rs/) をベースにした静的サイトジェネレーターで、開発者向けのドキュメントサイトツールとして設計されています。2023 年の最初のリリース以来、Rspress 1.x では **144 回のリリース**が行われ、**125 人のコントリビューター**が参加しました。**高速なコンパイル、規約ベースのルーティング、コンポーネントライブラリのプレビュー**を理由に Rspress を選び、美しく信頼できるドキュメントサイトを構築する開発者が増えています。
+
+コミュニティのフィードバックをもとに、Rspress 2.0 では[**テーマのデザイン**](#brand-new-theme)、[**AI ネイティブ**](#llms-txt-ssg-md)、[**ドキュメント開発体験**](#doc-dx)、[**Rslib との連携**](#rslib-rspress)などを大きく改善しました。
+
+## なぜ Rspress 2.0 なのか \{#why-rspress-20}
+
+Rspress 1.x は、ドキュメントサイトフレームワークのコンパイル性能の問題をすでに解決していましたが、ドキュメント開発ツールとしての中核の体験には、まだ課題が残っていました。2.0 では、コンパイル性能の追求にとどまらず、ドキュメントサイトの体験のその他の側面にも力を入れています。
+
+- **テーマのスタイル**：**より美しいデフォルトテーマ**と、複数の[カスタムテーマ](/guide/basic/custom-theme)の方法を提供し、1.x でテーマのカスタマイズ用の安定した API が不足していた問題を解決しました。
+
+- **AI ネイティブ**：ドキュメントは人間の読者だけでなく、Agent にも理解、活用しやすいものである必要があります。Rspress には [llms.txt](https://llmstxt.org/) の生成と、SSG から派生した [**SSG-MD**](/guide/basic/ssg-md) が組み込まれ、Agent 向けに質の高い Markdown を生成します。
+
+- **lazyCompilation による瞬時の起動**：[lazyCompilation](https://rspack.rs/guide/features/lazy-compilation) がデフォルトで有効です。リンクのホバー時のリソースのプリフェッチと組み合わせ、特定のルートにアクセスしたときに必要なファイルだけをビルドすることで、プロジェクトの規模にかかわらず**瞬時の起動**を実現します。
+
+- **Shiki のコードハイライト**：Shiki がデフォルトで組み込まれ、**ビルド時に構文ハイライト**を行います。テーマの切り替えや、[@rspress/plugin-twoslash](/plugin/official-plugins/twoslash) のようなトランスフォーマーによる拡張に対応し、より豊かなコードブロックの表示を実現します。
+
+- **ドキュメント開発体験**：`_nav.json` や `_meta.json` などの HMR を最適化し、IDE のヒント用の [json schema](/guide/basic/auto-nav-sidebar#json-schema-type-hint) を追加しました。リンク切れのチェックはデフォルトで有効になり、新しいファイルコードブロック構文で外部ファイルを参照できます。[@rspress/plugin-preview](/plugin/official-plugins/preview) と [@rspress/plugin-playground](https://rspress.rs/plugin/official-plugins/playground) も併用できるようになりました。
+
+- **Rslib との連携**：`create-rslib` でコンポーネントライブラリのプロジェクトを作成する際に、ドキュメントツールとして Rspress を選択し、コンポーネントのドキュメントサイトをすばやくセットアップできるようになりました。
+
+これは既存のアーキテクチャの包括的なアップグレードです。以下では、**新しいテーマ、質の高い llms.txt の生成、Shiki の統合、lazyCompilation** など、Rspress 2.0 の重要な機能を紹介します。
+
+![Rspress 2.0 の機能](https://assets.rspack.rs/rspress/assets/features.png)
+
+## 2.0 の新機能 \{#20-new-features}
+
+### 新しいテーマ \{#brand-new-theme}
+
+2.0 のデフォルトテーマは、デザイナーの [@Zovn Wei](https://x.com/wei_zhong41532) が体系的に刷新し、見た目と読みやすさが大きく向上しました。各コンポーネントは個別に置き換えられ、高度にカスタマイズできます。
+
+![新しいテーマ](https://assets.rspack.rs/rspress/assets/new-theme.png)
+
+#### テーマのカスタマイズ \{#theme-customization}
+
+[カスタムテーマ](/guide/basic/custom-theme)には、手軽なものから順に、CSS 変数、BEM クラス名、ESM の再エクスポートによる上書き、コンポーネントの eject の 4 つの方法があります。
+
+- **CSS 変数**：新しいテーマは、テーマカラー、コードブロック、トップページのスタイルなど、より多くの CSS 変数を公開しています。[CSS 変数](/ui/vars)のページですべての CSS 変数を対話的にプレビューして調整し、気に入った設定をプロジェクトに直接コピーできます。
+
+```css
+:root {
+  /* テーマカラーをカスタマイズ */
+  --rp-c-brand: #3451b2;
+  --rp-c-brand-dark: #2e4599;
+  /* コードブロックのスタイルをカスタマイズ */
+  --rp-code-block-bg: #1e1e1e;
+}
+```
+
+- **BEM クラス名**：組み込みコンポーネントはすべて [BEM の命名規則](https://getbem.com/)を採用しました。昔ながらの選択ですが、よく検討した上での決定です。CSS セレクターでスタイルを正確に調整でき、HTML の構造もわかりやすくなります。また、ユーザーが使う CSS フレームワークに依存しないため、[Tailwind](https://tailwindcss.com/)、[Less](https://lesscss.org/)、[Sass](https://sass-lang.com/) などを自由に選べます。Tailwind の V4 と V3 のどちらを使っても、Rspress の組み込み CSS とのバージョンの競合を心配する必要はありません。
+
+```css
+/* BEM の命名規則 */
+.rp-[component-name]__[element-name]--[modifier-name] {
+}
+
+/* BEM クラス名でコンポーネントのスタイルを簡単に上書き */
+.rp-nav__title {
+  height: 32px;
+}
+.rp-nav-menu__item--active {
+  color: purple;
+}
+```
+
+- **ESM の再エクスポートによる上書き**：CSS の変更だけでは足りない場合は、JS でより深くカスタマイズできます。`theme/index.tsx` で [ESM の再エクスポート](/guide/basic/custom-theme#reexport)を使うと、Rspress の任意の組み込みコンポーネントを**上書き**できます。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout beforeNavTitle={<div>独自の内容</div>} />;
+
+export { Layout }; //[!code highlight]
+export * from '@rspress/core/theme-original'; //[!code highlight]
+```
+
+- **コンポーネントの eject**：新しい [`rspress eject [component]`](/api/commands#rspress-eject) コマンドを使うと、指定したコンポーネントのソースコードが `theme/components/` ディレクトリにコピーされます。コードを自由に変更したり、AI に変更を任せたりして、深いカスタマイズを実現できます。
+
+```bash
+# DocFooter コンポーネントを theme ディレクトリに書き出す
+rspress eject DocFooter
+```
+
+#### ナビゲーションバーとサイドバーのタグ \{#navbar-and-sidebar-tags}
+
+Rspress 2.0 では [Tag コンポーネント](/ui/layout-components/tag)を実装しました。frontmatter の tag プロパティで、サイドバーやナビゲーションバーに UI の注釈を追加できます。
+
+```mdx
+---
+tag: new, experimental # H1 とサイドバーに表示
+---
+
+import { Tag } from '@rspress/core/theme';
+
+# Tag
+
+## 一般的なタグ <Tag tag="new" /> {/* 右側の目次に表示 */}
+```
+
+<div style={{ display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/tag-component.png"
+    width="600"
+    alt="サイドバーに表示された Tag コンポーネント"
+  />
+</div>
+
+#### 組み込みの多言語サポート \{#built-in-multi-language-support}
+
+1.x では、Rspress に含まれる UI テキストは英語だけでした。zh などの他の言語を使うには、すべての文字列を手動で設定する必要があり、手間がかかりました。2.0 のテーマには、zh、en、ja、ko、ru などの翻訳が組み込まれています。言語の設定と使用状況に基づいて自動的に tree shaking され、使用するテキストと言語だけがバンドルされます。組み込まれていない言語では en のテキストが使われます。[`i18nSource`](/api/config/config-basic#i18nsource) オプションで翻訳を拡張、上書きすることもできます。
+
+今後も組み込みの言語を増やしていく予定です。興味のある方は、[こちらのコントリビューターの Pull Request](https://github.com/web-infra-dev/rspress/pull/2827) をご覧ください。
+
+### llms.txt：質の高い Markdown を生成する SSG-MD \{#llms-txt-ssg-md}
+
+Rspress は [llms.txt](https://llmstxt.org/) の生成をコアに統合し、新しい SSG-MD（Static Site Generation to Markdown）機能を実装しました。
+
+React ベースの動的レンダリングのフロントエンドフレームワークでは、静的な情報の抽出が難しいことが多く、Rspress も同じ課題を抱えています。Rspress では、[MDX フラグメント](/guide/use-mdx/components)、React コンポーネント、Hooks、TSX ルートでドキュメントの表現力を高められますが、こうした動的な内容を Markdown テキストに変換する際には、次の問題があります。
+
+- MDX をそのまま AI に渡すと、大量のコード構文のノイズが含まれ、React コンポーネントの内容が失われます
+- HTML を Markdown に変換すると、うまくいかないことが多く、情報の品質が安定しません
+
+この問題を解決するため、Rspress 2.0 では [SSG-MD](/guide/basic/ssg-md) を導入しました。[静的サイト生成（SSG）](/guide/basic/ssg)に似た新機能ですが、ページを HTML ファイルではなく Markdown ファイルとしてレンダリングし、[llms.txt](https://llmstxt.org/) と llms-full.txt を生成します。
+
+<div style={{ display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/ssg-md-overview.jpg"
+    width="50%"
+    alt="SSG-MD 機能の概要"
+  />
+</div>
+
+HTML を Markdown に変換するような従来の方法と比べ、SSG-MD はレンダリング時に React の仮想 DOM などのより豊富な情報源を利用できるため、静的な情報の品質と柔軟性が高くなります。
+
+<div style={{ display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/ssg-md-flow.jpg"
+    width="600"
+    alt="SSG-MD のレンダリングの流れ"
+  />
+</div>
+
+有効にするのは簡単です。
+
+```typescript
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+});
+```
+
+ビルド後、次の構造が生成されます。
+
+```tree
+doc_build
+├── llms.txt
+├── llms-full.txt
+├── guide
+│   └── start
+│       └── introduction.md
+└── ...
+```
+
+カスタムコンポーネントでレンダリングする内容をカスタマイズしたい場合は、環境変数で制御できます。
+
+```tsx
+export function Tab({ label }: { label: string }) {
+  if (import.meta.env.SSG_MD) {
+    // SSG-MD モードではプレーンテキストの説明を出力
+    return <>{`**Tab: ${label}**`}</>;
+  }
+  // 通常は対話的なコンポーネントをレンダリング
+  return <div className="tab">{label}</div>;
+}
+```
+
+これにより、対話的なドキュメント体験を保ちながら、AI がコンポーネントの意味を理解しやすくなります。
+
+> 詳しくは [SSG-MD の使い方ガイド](/guide/basic/ssg-md)を参照してください
+
+### Shiki によるビルド時のコードブロックのハイライト \{#shiki-code-highlighting}
+
+Rspress 2.0 は、コードハイライトにデフォルトで [Shiki](https://shiki.style/) を使用します。1.x の Prism による実行時のハイライトと異なり、Shiki はコンパイル時にハイライトします。
+
+1. 複数のテーマスタイルに対応しています。[CSS 変数](/ui/vars)のページで、さまざまな Shiki テーマを切り替えてプレビューできます。
+1. twoslash などのカスタム[トランスフォーマー](https://shiki.style/guide/transformers)で機能を拡張し、表現の幅を広げられます。
+1. プログラミング言語は必要に応じてインポートされ、実行時の負荷やバンドルサイズは増えません。
+1. TextMate の文法に基づき、VS Code と同等の正確な構文ハイライトを実現します。
+
+Shiki で実現できるドキュメントの表現を感じていただけるよう、トランスフォーマーの例をいくつか紹介します。
+
+> [@rspress/plugin-twoslash](/plugin/official-plugins/twoslash) を使った例
+
+```ts twoslash
+const hi = 'Hello';
+const msg = `${hi}, world`;
+//    ^?
+```
+
+> [transformerNotationFocus](/guide/use-mdx/code-blocks#transformernotationfocus) を使った例
+
+```ts
+console.log('フォーカスなし');
+console.log('フォーカス'); // [!code focus]
+console.log('フォーカスなし');
+```
+
+> 詳しくは[コードブロック](/guide/use-mdx/code-blocks#shiki-transformers)を参照してください
+
+### ビルド性能：lazyCompilation と永続キャッシュ \{#build-performance-lazy-compilation-cache}
+
+Rspress 2.0 は、Rsbuild と Rspack 2.0 のプレリリース版を採用し、[lazyCompilation](https://rspack.rs/guide/features/lazy-compilation) と[永続キャッシュ](https://rsbuild.rs/config/performance/build-cache)をデフォルトで有効にしています。
+
+#### lazyCompilation
+
+[dev.lazyCompilation](https://rsbuild.rs/config/dev/lazy-compilation) がデフォルトで有効です。ページはアクセスしたときに初めてコンパイルされるため、開発時の起動が大幅に速くなり、ミリ秒単位のコールドスタートも可能です。また、リンクのホバー時に移動先のページをプリフェッチする仕組みも実装し、lazyCompilation と連携して、待ち時間を感じさせない開発体験を提供します。
+
+<div style={{ display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/lazy-compilation.gif"
+    width="600"
+    alt="lazyCompilation のデモ"
+  />
+</div>
+
+#### 永続キャッシュ \{#persistent-cache}
+
+2.0 では[永続キャッシュ](https://rsbuild.rs/config/performance/build-cache)もデフォルトで有効です。ウォームスタート時に以前のコンパイル結果を再利用し、ビルド速度を 30%〜60% 向上させます。プロジェクトで一度 `rspress dev` または `rspress build` を実行すると、次回以降の `rspress` の起動が目に見えて速くなります。
+
+### ドキュメント開発体験 \{#doc-dx}
+
+#### リンク切れのチェックがデフォルトで有効に \{#dead-link-checking-enabled-by-default}
+
+Rspress 2.0 では、リンク切れのチェックがデフォルトで有効です。ビルド時にドキュメント内の無効なリンクを自動的に検出し、問題をすばやく見つけて修正できます。
+
+```typescript
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkDeadLinks: true, // デフォルトで有効。false で無効化できます
+    },
+  },
+});
+```
+
+<div style={{ display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="https://assets.rspack.rs/rspress/assets/dead-link-check.png"
+    width="600"
+    alt="リンク切れのチェックの例"
+  />
+</div>
+
+> 詳しくは[リンク](/guide/use-mdx/link)を参照してください
+
+#### ファイルコードブロック \{#file-code-blocks}
+
+`file="./path/to/file"` 属性を使うと、外部ファイルをコードブロックの内容として参照し、サンプルコードを別のファイルで管理できます。
+
+````mdx
+```ts file="./_demo.ts"
+
+```
+````
+
+````mdx
+```tsx file="<root>/src/components/Button.tsx"
+
+```
+````
+
+> 詳しくは[ファイルコードブロック](/guide/use-mdx/code-blocks#file-code-block)を参照してください
+
+#### preview でのより柔軟なメタの使い方 \{#more-flexible-meta-usage-for-preview}
+
+[@rspress/plugin-preview](/plugin/official-plugins/preview) がメタ属性ベースになり、より柔軟で、ファイルコードブロックとも組み合わせやすくなりました。
+
+コードブロックで iframe プレビューを使う例を示します。
+
+````mdx
+```tsx preview="iframe-follow" file="./_demo.ts"
+
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx preview="iframe-follow"
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+さらに、[@rspress/plugin-playground](/plugin/official-plugins/playground) を plugin-preview と併用できるようになりました。` ```tsx playground ` のようにメタ属性で切り替えます。
+
+#### 設定ファイルの HMR 対応 \{#hmr-support-for-configuration-files}
+
+再設計された Rsbuild 用の[仮想モジュールプラグイン](https://github.com/rstackjs/rsbuild-plugin-virtual-module)により、`i18n.json`、`_nav.json`、`_meta.json`、ファイルコードブロック、`@rspress/plugin-preview` の iframe 関連の設定が HMR に対応しました。これらのファイルを変更すると、手動で再読み込みしなくてもページが自動的に更新されます。
+
+### Rslib & Rspress \{#rslib-rspress}
+
+`create-rslib` でプロジェクトを作成する際に、Rspress を選択できるようになりました。コンポーネントライブラリと一緒にドキュメントサイトをすばやくセットアップし、使い方ガイドの執筆、API リファレンスの表示、コンポーネントのライブプレビューを行えます。
+
+`npm create rslib@latest` を実行して Rspress を選択すると、次のファイル構造が生成されます。
+
+```tree
+├── docs
+│   └── index.mdx
+├── src
+│   └── Button.tsx
+├── package.json
+├── tsconfig.json
+├── rslib.config.ts
+└── rspress.config.ts
+```
+
+テンプレートには [rsbuild-plugin-workspace-dev](https://github.com/rstackjs/rsbuild-plugin-workspace-dev) プラグインが含まれており、Rspress の開発サーバーと一緒に Rslib の watch コマンドを自動的に実行します。
+
+`npm run doc` を実行するだけで Rspress の開発サーバーが起動し、Rslib のコンポーネントライブラリをプレビューできます。
+
+```json filename="package.json"
+{
+  "scripts": {
+    "dev": "rslib build --watch",
+    "doc": "rspress dev" // このコマンドを実行
+  }
+}
+```
+
+### Rspress の公式プラグインの追加 \{#more-official-rspress-plugins}
+
+Rspress 2.0 では、いくつかの公式プラグインを追加しました。
+
+- [**@rspress/plugin-algolia**](/plugin/official-plugins/algolia)：Rspress の組み込みの検索を [Algolia DocSearch](https://docsearch.algolia.com/) に置き換えます（ご協力いただいた [@algolia](https://x.com/algolia) チームに感謝します）。
+- [**@rspress/plugin-twoslash**](/plugin/official-plugins/twoslash)：TypeScript のコードブロックに型のヒントを追加します。
+- [**@rspress/plugin-llms**](/plugin/official-plugins/llms)：SSG と SSG-MD に対応できないプロジェクトに、llms.txt の生成機能を提供します。
+- [**@rspress/plugin-sitemap**](/plugin/official-plugins/sitemap)：SEO のために[サイトマップ](https://www.sitemaps.org)ファイルを自動生成します。
+
+---
+
+## その他の破壊的変更 \{#other-breaking-changes}
+
+### Rspress 1.x からの移行 \{#migrating-from-rspress-1x}
+
+1.x のユーザー向けに、1.x から 2.0 へのアップグレードを支援する詳しい移行ガイドを用意しました。
+
+ページの「Markdown をコピー」機能を使って、Claude Code などのお好みのコーディング Agent に渡し、移行を進めることができます。
+
+> [移行ガイド](/guide/migration/rspress-1-x)を参照してください。
+
+### `mdxRs` 設定の削除 \{#removal-of-mdxrs-configuration}
+
+1.x では、Shiki、コンポーネントライブラリのプレビュー、カスタム remark/rehype プラグインを使うために、多くのユーザーが `mdxRs` を無効にしていました。lazyCompilation と永続キャッシュを有効にすれば、JS 版の MDX パーサーでも性能は十分に最適化されます。
+
+拡張性と保守性を高めるため、Markdown/MDX のコンパイル処理で Rust ベースの MDX パーサー（`@rspress/mdx-rs`）の使用をやめることにしました。これにより、Shiki など JavaScript エコシステムのツールをよりうまく統合できます。
+
+### Node.js と上流の依存関係のバージョン要件 \{#nodejs-and-upstream-dependency-version-requirements}
+
+Rspress 2.0 には、Node.js **20 以上**と React **18 以上**が必要です。
+
+| 依存関係           | 許容範囲               | デフォルト | 備考                                                                            |
+| ------------------ | ---------------------- | ---------- | ------------------------------------------------------------------------------- |
+| `react`            | `^18.0.0 \|\| ^19.0.0` | 19         | React 17 はサポート終了。インストール済みの場合はプロジェクトのバージョンを使用 |
+| `react-dom`        | `^18.0.0 \|\| ^19.0.0` | 19         | react のバージョンに一致                                                        |
+| `react-router-dom` | `^6.0.0 \|\| ^7.0.0`   | 7          | インストール済みの場合はプロジェクトのバージョンを使用                          |
+| `unified`          | `^11.0.0`              | 11         | カスタム remark/rehype プラグインは互換性が必要                                 |
+
+### パッケージ名とインポートパスの変更 \{#package-name-and-import-path-changes}
+
+Rspress は、`rspress`、`@rspress/runtime`、`@rspress/shared`、`@rspress/theme-default` を `@rspress/core` に統合しました。プロジェクトとプラグインでインストールするパッケージは、`@rspress/core` だけになりました。
+
+```diff filename="package.json"
+{
+  "dependencies": {
+-   "rspress": "1.x"
+-   "@rspress/shared": "1.x"
++   "@rspress/core": "^2.0.0"
+  }
+}
+```
+
+```diff filename="rspress.config.ts"
+- import { defineConfig } from 'rspress/config';
++ import { defineConfig } from '@rspress/core';
+```
+
+```diff filename="docs/index.mdx"
+- import { useDark } from 'rspress/runtime'
+- import { PackageManagerTabs } from 'rspress/theme';
++ import { useDark } from '@rspress/core/runtime'
++ import { PackageManagerTabs } from '@rspress/core/theme';
+```
+
+Rspress プラグインを開発している場合は、プラグインの peerDependencies を `rspress` から `@rspress/core` に変更してください。
+
+```json
+{
+  "peerDependencies": {
+    "@rspress/core": "^2.0.0"
+  }
+}
+```
+
+## 今後の予定 \{#next-steps}
+
+Rspress 2.0 のリリースは、新たな始まりにすぎません。今後も Rspress は改善を続けていきます。
+
+- **エコシステムとの統合の推進**：Rslib や Rstest とのより深い統合により、フロントエンドプロジェクトとコンポーネントライブラリのプロジェクトに一体的な開発体験を提供します。
+
+- **AI とドキュメントのより深い統合の探求**：インテリジェントな質問応答や自動要約などに取り組みます。また、SSG-MD を改良し、より安定して使いやすいものにします。
+
+Rspress に貢献してくださったすべての開発者とユーザーの皆さんに感謝します。問題や提案がある場合は、[GitHub Issues](https://github.com/web-infra-dev/rspress/issues) でフィードバックをお寄せください。
+
+今すぐ Rspress 2.0 にアップグレードして、新しいドキュメント開発を体験してください。
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="create rspress@latest" />

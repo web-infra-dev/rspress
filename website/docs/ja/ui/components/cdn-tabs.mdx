@@ -1,0 +1,104 @@
+---
+description: 組み込みまたは独自の CDN プロバイダーの CSS と JavaScript ファイルを表示する CdnTabs コンポーネントです。
+overviewHeaders: []
+---
+
+import { CdnTabs } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# CdnTabs
+
+<VersionBadge version="2.2.0" />
+
+`CdnTabs` は、npm パッケージ内の CSS と JavaScript ファイルの CDN URL と HTML タグを生成します。デフォルトでは jsDelivr と unpkg のタブを表示します。
+
+## 基本的な使い方 \{#basic-usage}
+
+```mdx filename="index.mdx"
+import { CdnTabs } from '@rspress/core/theme';
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/css/bootstrap.min.css', 'dist/js/bootstrap.min.js']}
+/>
+```
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/css/bootstrap.min.css', 'dist/js/bootstrap.min.js']}
+/>
+
+CSS ファイルごとに `<link rel="stylesheet">` タグを、JavaScript ファイルごとに `<script src>` タグを生成します。ファイルのパスは、パッケージのルートからの相対パスです。
+
+## CDN を選択する \{#choose-cdns}
+
+`cdns` で、使用する組み込みの CDN と表示順を指定します。
+
+```mdx preview filename="index.mdx"
+import { CdnTabs } from '@rspress/core/theme';
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/css/bootstrap.min.css', 'dist/js/bootstrap.min.js']}
+  cdns={['unpkg', 'jsdelivr']}
+/>
+```
+
+組み込みのプロバイダーだけを使うコンポーネントは、`cdn` タブグループを共有します。
+
+## 独自の CDN を追加する \{#add-a-custom-cdn}
+
+`additionalTabs` を使うと、組み込みのタブの後に独自のプロバイダーを追加できます。
+
+```mdx preview filename="index.mdx"
+import { CdnTabs, IconJsdelivr, SvgWrapper } from '@rspress/core/theme';
+
+<CdnTabs
+  package="bootstrap@5"
+  files={['dist/css/bootstrap.min.css']}
+  additionalTabs={[
+    {
+      name: 'jsdelivr-fastly',
+      label: 'jsDelivr (Fastly)',
+      getUrl: (packageName, file) =>
+        `https://fastly.jsdelivr.net/npm/${packageName}/${file}`,
+      icon: (
+        <SvgWrapper
+          icon={IconJsdelivr}
+          width="1em"
+          height="1em"
+          aria-hidden="true"
+        />
+      ),
+    },
+  ]}
+/>
+```
+
+プロバイダーごとに一意の `name` を指定してください。`label` を省略すると、`name` がタブのラベルになります。独自のプロバイダーだけを表示するには `cdns={[]}` を使用します。
+
+`getUrl` は、`@` と `/` を残して URL エンコードされたパッケージ指定子とファイルパスを受け取ります。独自のプロバイダーを使うコンポーネントの選択中のタブは、同じプロバイダー名を同じ順序で使っている場合にのみ同期されます。
+
+## Props
+
+```ts
+type CdnName = 'jsdelivr' | 'unpkg';
+
+type CdnProvider = {
+  name: string;
+  label?: string;
+  getUrl: (packageName: string, file: string) => string;
+  icon?: React.ReactNode;
+};
+
+type CdnTabsProps = {
+  /** パッケージ名とバージョン。例：`bootstrap@5` */
+  package: string;
+  /** パッケージのルートからの CSS と JavaScript アセットの相対パス。 */
+  files: ReadonlyArray<string>;
+  /** 表示する組み込み CDN（タブの表示順）。デフォルトは jsDelivr と unpkg。 */
+  cdns?: ReadonlyArray<CdnName>;
+  /** 組み込みのタブの後に追加する独自のプロバイダー。 */
+  additionalTabs?: ReadonlyArray<CdnProvider>;
+};
+```

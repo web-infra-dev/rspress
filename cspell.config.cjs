@@ -8,6 +8,8 @@ module.exports = {
   ignoreRegExpList: [
     // ignore markdown anchors such as [fooBar](#foobar)
     '#.*?\\)',
+    // ignore custom heading ids such as ## Foo \{#foobar}
+    '\\{#[^}]*\\}',
   ],
   ignorePaths: [
     'dist',

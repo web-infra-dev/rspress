@@ -1,0 +1,42 @@
+---
+description: 現在のテーマがダークモードかどうかを判定する useDark フックです。
+---
+
+# useDark
+
+`useDark` は、現在のテーマがダークモードかどうかを返します。
+
+- **型**: `() => boolean`
+
+```tsx preview
+import { useDark } from '@rspress/core/runtime';
+
+export default function ThemeSwitchHint() {
+  const isDark = useDark();
+  return (
+    <div>{isDark ? 'ダークテーマが有効です' : 'ライトテーマが有効です'}</div>
+  );
+}
+```
+
+:::warning 注意
+
+SSG はビルド時に実行されるため、SSG 中の `useDark` はユーザーのブラウザのテーマ設定を正確に反映できません。正しい値を返すのは、クライアント側のハイドレーションが完了した後です。
+
+SSG でダークテーマのスタイルを適用する必要がある場合は、CSS セレクター `.dark` を使用してください。Rspress はドキュメントのルート要素に `dark` クラスを追加するため、SSG とクライアントサイドレンダリングの両方で正しく動作します。
+
+```css
+/* ライトモード */
+.my-component {
+  color: black;
+  background-color: white;
+}
+
+/* ダークモード */
+.dark .my-component {
+  color: white;
+  background-color: #1a1a1a;
+}
+```
+
+:::

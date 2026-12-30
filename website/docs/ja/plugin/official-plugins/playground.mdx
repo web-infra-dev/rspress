@@ -1,0 +1,279 @@
+---
+description: '@rspress/plugin-playground で、ブラウザ側のコンパイルを使って、編集可能なコンポーネントの Playground を Rspress の MDX コードブロックに追加する方法を説明します。'
+---
+
+# @rspress/plugin-playground <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-playground" />
+
+import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
+
+MDX のコードブロック内のコンポーネントをプレビューできる、編集可能な Playground を提供します。
+
+:::tip
+このプラグインは [@rspress/plugin-preview](./preview) と併用してください。`plugin-preview` と異なり、`plugin-playground` はブラウザでコードをコンパイルするため、より多くの制限があります。たとえば、ローカルファイルからモジュールをインポートできません。ライブ編集が必要な場合に、`plugin-preview` を補うものとして `plugin-playground` を使用してください。
+:::
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-playground -D" />
+
+## 使い方 \{#usage}
+
+### 1. プラグインを登録する \{#1-register-the-plugin}
+
+まず、設定ファイルに次の設定を記述します。
+
+```ts filename="rspress.config.ts" twoslash
+import { defineConfig } from '@rspress/core';
+import { pluginPlayground } from '@rspress/plugin-playground';
+
+export default defineConfig({
+  plugins: [pluginPlayground()],
+});
+```
+
+### 2. MDX ファイルで使用する \{#2-use-in-mdx-files}
+
+MDX ファイルで ` ```tsx playground ` 構文を使用します。
+
+````mdx filename="example.mdx"
+```tsx playground
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx playground
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+:::tip
+
+1. 現在は `.mdx` ファイルでのみ動作します。
+2. コンポーネントをデフォルトエクスポートすると、Rspress が自動的にレンダリングします。
+3. 現在、TSX の型チェックは行われません。
+
+:::
+
+### 3. 別のファイルにコンポーネントのコードを書く（任意） \{#3-write-component-code-in-other-files-optional}
+
+mdx ファイルのコードブロックにコードを書く以外に、[ファイルコードブロック](../../guide/use-mdx/code-blocks.mdx#file-code-block)と組み合わせて、サンプルコードを別のファイルに書くこともできます。
+
+````mdx filename="example.mdx"
+```tsx file="./_playgroundDemo.jsx" playground
+
+```
+````
+
+```tsx filename="_playgroundDemo.jsx" file="./_playgroundDemo.jsx"
+
+```
+
+次のようにレンダリングされます。
+
+```tsx file="./_playgroundDemo.jsx" playground
+
+```
+
+## レイアウトの方向を調整する \{#direction}
+
+`direction` パラメーターで、エディターとプレビュー領域のレイアウトの方向を指定できます。`horizontal` または `vertical` を指定します。
+
+### `direction="horizontal"`
+
+水平レイアウトがデフォルトで、エディターとプレビュー領域が左右に並びます。
+
+構文：
+
+````mdx filename="example.mdx"
+```tsx playground direction=horizontal
+
+```
+````
+
+### `direction="vertical"`
+
+垂直レイアウトでは、エディターとプレビュー領域が上下に並びます。
+
+構文：
+
+````mdx filename="example.mdx"
+```tsx playground direction=vertical
+
+```
+````
+
+レンダリング結果：
+
+```tsx playground direction=vertical
+import { useState } from 'react';
+
+function App() {
+  const [text, setText] = useState('Hello');
+
+  return (
+    <div>
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <p>入力内容: {text}</p>
+    </div>
+  );
+}
+
+export default App;
+```
+
+### ページ全体のレイアウトを定義する \{#define-the-layout-of-the-entire-page}
+
+frontmatter に `playgroundDirection` を書くと、ページ全体のエディターとプレビュー領域のレイアウトを定義できます。
+
+```md filename="example.mdx"
+---
+title: タイトル
+playgroundDirection: vertical
+---
+```
+
+優先順位：コードブロックでの直接指定 > ページの frontmatter > プラグインの設定
+
+## オプション \{#options}
+
+このプラグインには、次の型の設定オブジェクトを渡せます。
+
+```ts
+interface PlaygroundOptions {
+  defaultRenderMode?: 'pure' | 'playground';
+  defaultDirection?: 'horizontal' | 'vertical';
+  editorPosition?: 'left' | 'right';
+  babelUrl?: string;
+  monacoLoader?: Parameters<typeof loader.config>[0];
+  monacoOptions?: MonacoEditorProps['options'];
+  include?: Array<string | [string, string]>;
+  render?: string;
+}
+```
+
+### defaultRenderMode
+
+- **型**: `'pure' | 'playground'`
+- **デフォルト**: `'pure'`
+
+`pure` または `playground` を明示していないコードブロックの、デフォルトのレンダリング方法を設定します。
+
+- ` ```tsx pure`: 通常のコードブロックとしてレンダリングします
+- ` ```tsx `: `defaultRenderMode` の設定に基づいてレンダリングします
+- ` ```tsx playground`: 編集可能な Playground コンポーネントとしてレンダリングします
+
+:::warning
+`@rspress/plugin-preview` との併用に影響する可能性があるため、デフォルト値の変更はおすすめしません。
+:::
+
+### defaultDirection
+
+- **型**: `'horizontal' | 'vertical'`
+- **デフォルト**: `'horizontal'`
+
+エディターとプレビュー領域のデフォルトの[レイアウトの方向](#direction)を設定します。
+
+### editorPosition
+
+- **型**: `'left' | 'right'`
+- **デフォルト**: `'left'`
+
+水平レイアウトでのエディターの位置（左／右）を設定します。
+
+### babelUrl
+
+- **型**: `string`
+- **デフォルト**: `'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js'`
+
+Playground は `@babel/standalone` を使ってデモコードをコンパイルします。unpkg や jsdelivr など、他の CDN の URL に変更できます。
+
+### monacoLoader
+
+- **型**: `Parameters<typeof loader.config>[0]`
+- **デフォルト**: `{}`
+
+monaco-loader の動作を設定します。デフォルトでは [cdnjs.com](https://cdnjs.com/libraries/monaco-editor) から読み込まれます。
+
+unpkg や jsdelivr など、他の CDN の URL に変更できます。
+
+ドキュメントの全文は [suren-atoyan/monaco-loader](https://github.com/suren-atoyan/monaco-loader#config) を参照してください。
+
+### monacoOptions
+
+- **型**: [`IStandaloneEditorConstructionOptions`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IStandaloneEditorConstructionOptions.html)
+- **デフォルト**: `{}`
+
+Monaco Editor のオプションを設定します。
+
+:::warning 注意
+`monacoLoader` と `monacoOptions` は JSON にシリアライズされるため、関数や循環参照のあるオブジェクトなど、一部のデータ型には対応していません。
+:::
+
+### include
+
+- **型**: `Array<string | [string, string]>`
+- **デフォルト**: `undefined`
+
+デフォルトでは、デモ内のすべての import 文が自動的にスキャンされます。デモで使われていないパッケージは Playground で使用できません。他のパッケージを Playground に追加するには、`include` パラメーターを使用します。
+
+```ts
+pluginPlayground({
+  include: [
+    // dayjs パッケージを追加
+    'dayjs',
+    // "my-package" というパッケージを追加（実体は "/path/to/package/index.js"）
+    ['my-package', '/path/to/package/index.js'],
+  ],
+});
+```
+
+### render
+
+- **型**: `string`
+- **デフォルト**: `''`（組み込みのレンダラーを使用）
+
+Playground のレンダリング用ファイルをカスタマイズできます。ファイル名は `Playground.(jsx?|tsx?)` である必要があります。
+
+```ts
+pluginPlayground({
+  render: '/path/to/render/Playground.tsx',
+});
+```
+
+独自の Playground では、元のエディターとレンダラーを直接インポートし、事前にバンドルされた依存関係を `_rspress_playground_imports` からインポートできます。
+
+```ts
+import getImport from '_rspress_playground_imports';
+import { Runner, Editor } from '@rspress/plugin-playground/web';
+```
+
+カスタマイズの際は、組み込みの [Playground.tsx](https://github.com/web-infra-dev/rspress/blob/main/packages/plugin-playground/static/global-components/Playground.tsx) を参考にしてください。

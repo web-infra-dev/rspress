@@ -1,0 +1,33 @@
+---
+description: 現在の Markdown/MDX ページのメタデータにアクセスする usePage フックです。
+---
+
+# usePage
+
+`usePage` は、現在の Markdown または MDX ページから抽出したメタデータを提供する、Rspress の中核となるフックです。
+
+- **型**: `() => { page: PageDataLegacy['page'] }`
+
+`page` オブジェクトには、解析済みの frontmatter と、`title`、`toc`、`lang`、`version`、`routePath`、`pagePath`、`description`、`pageType`、`lastUpdatedTime` などの実行時の情報が含まれます。現在のドキュメントに応じた UI を簡単に作成できます。
+
+現在のページのタイトルと説明を取得する例を示します。
+
+```tsx preview
+import { usePage } from '@rspress/core/runtime';
+
+export default function () {
+  const { page } = usePage();
+  return (
+    <div>
+      <p>
+        現在のページのタイトル: <em>{page.title}</em>
+      </p>
+      <p>
+        現在のページの説明: <em>{page.description}</em>
+      </p>
+    </div>
+  );
+}
+```
+
+> ページのメタデータとサイト全体の設定の両方が必要な場合は、[`useSite`](./use-site) と組み合わせて使用してください。
