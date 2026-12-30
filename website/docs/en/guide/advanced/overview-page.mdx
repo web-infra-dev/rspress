@@ -69,11 +69,12 @@ Each directory becomes a group. By default, Rspress lists the H2 headings of eac
 
 In this preview, the Runtime articles have no H2 headings, so only their titles appear. Try filtering by `description` or `usePage`. The links open the corresponding pages on this site.
 
-import { Overview } from '@rspress/core/theme';
+import { OverviewPreview } from '../../../components/OverviewPreview';
 import { Border } from '../../../components/Border';
 
 <Border className="rp-toc-exclude" style={{ padding: '40px' }}>
-  <Overview
+  <OverviewPreview
+    title="API Overview"
     content={<p>This is the API overview page.</p>}
     groups={[
       {

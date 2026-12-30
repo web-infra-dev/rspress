@@ -76,15 +76,12 @@ api
 ├── functions
 │   ├── bar.multi.md
 │   └── foo.add.md
-├── interfaces
-│   ├── foo.RunTestsOptions.md
-│   └── foo.TestMessage.md
 └── modules
     ├── bar.md
     └── foo.md
 ```
 
-The plugin calls TypeDoc internally to generate API documentation for your modules, including module lists, interface details, and function details such as parameters, return values, and descriptions.
+The two entry files produce module and function pages. If a module also exports interfaces, TypeDoc generates pages for those interfaces as well.
 
 Note that the `.md` documentation files are regenerated every time you start the project to reflect the latest module content. Therefore, we recommend adding the `.md` files in the `api` directory to `.gitignore`, for example `docs/api/**/*.md`. If you customize the output directory with the `outDir` parameter below, you should also add the corresponding `.md` files to `.gitignore`.
 

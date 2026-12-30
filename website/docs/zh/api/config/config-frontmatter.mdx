@@ -216,9 +216,9 @@ context: 'context-bar'
 最终生成的侧边栏的 DOM 结构缩略如下：
 
 ```html
-<div class="rspress-sidebar-group">
-  <div className="rspress-sidebar-item" data-context="context-foo"></div>
-  <div className="rspress-sidebar-item" data-context="context-bar"></div>
+<div class="rp-sidebar-group">
+  <a class="rp-sidebar-item" data-context="context-foo">Foo</a>
+  <a class="rp-sidebar-item" data-context="context-bar">Bar</a>
 </div>
 ```
 
@@ -322,12 +322,13 @@ overviewHeaders: [2, 3]
 
 ```ts
 interface Hero {
-  name: string;
-  text: string;
-  tagline: string;
+  badge?: string | { text: string; link?: string };
+  name?: string;
+  text?: string;
+  tagline?: string;
   image?: {
-    src: string | { dark: string; light: string };
-    alt: string;
+    src?: string | { dark: string; light: string };
+    alt?: string;
     /**
      * `srcset` 和 `sizes` 同 `<img>` 的同名属性，取值请参考 https://mdn.io/srcset。
      * 值为数组时，rspress 将使用逗号将其合并为字符串。
@@ -335,7 +336,7 @@ interface Hero {
     srcset?: string | string[];
     sizes?: string | string[];
   };
-  actions: {
+  actions?: {
     text: string;
     link: string;
     theme: 'brand' | 'alt';
@@ -408,7 +409,7 @@ interface Feature {
   title: string;
   details: string;
   icon: string;
-  // 卡片栅格的长度，目前仅支持[3, 4, 6]
+  // 支持的栅格跨度为 2、3、4、6
   span?: number;
   // feature 卡片跳转链接，选填
   link?: string;

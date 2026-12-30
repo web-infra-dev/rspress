@@ -25,13 +25,22 @@ The `HomeHero` component reads the `hero` configuration from frontmatter through
 
 Use the `beforeHeroActions` and `afterHeroActions` props to insert custom content before and after the action buttons:
 
-```tsx filename="index.mdx"
+```mdx filename="index.mdx"
+---
+pageType: custom
+hero:
+  actions:
+    - text: Home
+      link: /
+      theme: brand
+---
+
 import { HomeHero } from '@rspress/core/theme';
 
 <HomeHero
   beforeHeroActions={<div>Content before buttons</div>}
   afterHeroActions={<div>Content after buttons</div>}
-/>;
+/>
 ```
 
 ## Props

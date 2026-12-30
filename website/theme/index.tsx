@@ -1,9 +1,4 @@
-import {
-  useFrontmatter,
-  useI18n,
-  useLang,
-  useLocation,
-} from '@rspress/core/runtime';
+import { useI18n, useLang, useLocation } from '@rspress/core/runtime';
 import {
   Banner,
   DocLayout as BasicDocLayout,
@@ -129,12 +124,8 @@ function getCustomMDXComponent() {
   const { h1: H1, ...components } = basicGetCustomMDXComponent();
 
   const MyH1 = ({ children, ...props }: PropsWithChildren) => {
-    const {
-      frontmatter: { tag },
-    } = useFrontmatter();
     const { pathname } = useLocation();
     const isEjectOnly = pathname.includes('/ui/layout-components');
-    const isNonEjectable = tag?.includes('non-ejectable');
     const t = useI18n<typeof import('i18n')>();
     const lang = useLang();
 
@@ -156,20 +147,6 @@ function getCustomMDXComponent() {
             ) : null}
           </Callout>
         ) : null}
-        {isNonEjectable ? (
-          <Callout type="warning">
-            <p>
-              {t('nonEjectableDescription').split('<link>')[0]}
-              <Link
-                href={`${lang === 'en' ? '' : '/zh'}/guide/basic/custom-theme`}
-              >
-                {' '}
-                {t('customThemeLink')}
-              </Link>
-              {t('nonEjectableDescription').split('<link>')[1]}
-            </p>
-          </Callout>
-        ) : null}
       </>
     );
   };
@@ -180,6 +157,7 @@ function getCustomMDXComponent() {
 }
 
 export * from '@rspress/core/theme-original';
+export { FallbackHeading } from '../docs/components/OverviewPreview';
 export {
   DocLayout,
   getCustomMDXComponent,

@@ -93,10 +93,10 @@ In the above `index.mdx` file, you can use an absolute path to reference `demo.p
 
 When your site is configured with a `base` path and you use an absolute path in an `img` tag, use `normalizeImagePath` from `@rspress/core/runtime` to add the `base` path to `src`:
 
-```tsx filename="guide.mdx"
+```mdx filename="guide.mdx"
 import { normalizeImagePath } from '@rspress/core/runtime';
 
-<img src={normalizeImagePath('/demo.png')} />;
+<img src={normalizeImagePath('/demo.png')} />
 ```
 
 ## Upper-left logo

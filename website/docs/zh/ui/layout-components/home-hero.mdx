@@ -25,13 +25,22 @@ export default function HomeHero() {
 
 通过 `beforeHeroActions` 和 `afterHeroActions` 属性，可以在操作按钮前后插入自定义内容：
 
-```tsx filename="index.mdx"
+```mdx filename="index.mdx"
+---
+pageType: custom
+hero:
+  actions:
+    - text: 首页
+      link: /
+      theme: brand
+---
+
 import { HomeHero } from '@rspress/core/theme';
 
 <HomeHero
   beforeHeroActions={<div>按钮前的内容</div>}
   afterHeroActions={<div>按钮后的内容</div>}
-/>;
+/>
 ```
 
 ## Props

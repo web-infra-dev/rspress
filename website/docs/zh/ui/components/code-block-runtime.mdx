@@ -1,28 +1,24 @@
 ---
-description: CodeBlockRuntime 运行时代码块组件，用于动态渲染可执行的代码块。
+description: 使用 CodeBlockRuntime 和 Shiki 在运行时高亮代码。
 overviewHeaders: []
-tag: non-ejectable
 ---
 
 # CodeBlockRuntime
 
-`CodeBlockRuntime` 用于在运行时渲染可执行的 [代码块](/guide/use-mdx/code-blocks)。
+`CodeBlockRuntime` 使用 Shiki 在运行时高亮[代码块](/guide/use-mdx/code-blocks)，不会执行其中的代码。
+
+如需自定义这个组件，建议[在自定义主题中包装它](/guide/basic/custom-theme#wrap)。`rspress eject` 的组件列表中没有该组件，直接使用其源码需要额外安装依赖。
 
 ## 用法
 
-```tsx filename="index.mdx"
+```mdx filename="index.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
-export default function Page() {
-  return (
-    <CodeBlockRuntime
-      lang="js"
-      title="index.js"
-      code={`console.log('Hello World!')`}
-      shikiOptions={{}}
-    />
-  );
-}
+<CodeBlockRuntime
+  lang="js"
+  title="index.js"
+  code="console.log('Hello World!')"
+/>
 ```
 
 import { CodeBlockRuntime } from '@rspress/core/theme';
@@ -30,8 +26,7 @@ import { CodeBlockRuntime } from '@rspress/core/theme';
 <CodeBlockRuntime
   lang="js"
   title="index.js"
-  code={`console.log('Hello World!')`}
-  shikiOptions={{}}
+  code="console.log('Hello World!')"
 />
 
 传入 `lang`、`title`、`code` 渲染代码块；`shikiOptions` 可自定义高亮配置，也支持 transformers。
