@@ -278,8 +278,9 @@ function CopyablePrompt({
                   icon={copied ? IconSuccess : IconCopy}
                   className="rp-prompt__action-icon"
                 />
-                <span>
-                  {copied ? t('promptCopiedText') : t('promptCopyText')}
+                <span className="rp-prompt__action-label">
+                  <span aria-hidden={copied}>{t('promptCopyText')}</span>
+                  <span aria-hidden={!copied}>{t('promptCopiedText')}</span>
                 </span>
               </button>
               <button

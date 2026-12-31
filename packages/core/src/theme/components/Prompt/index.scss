@@ -261,7 +261,8 @@
   }
 
   &__action-copy {
-    width: 8.75rem;
+    min-width: 8.75rem;
+    white-space: nowrap;
     color: var(--rp-prompt-accent, var(--rp-c-brand-dark));
     border-color: color-mix(
       in srgb,
@@ -294,6 +295,20 @@
         var(--rp-prompt-accent, var(--rp-c-brand-light)) 16%,
         var(--rp-c-bg)
       );
+    }
+  }
+
+  &__action-label {
+    display: grid;
+    justify-items: center;
+
+    // Share a grid cell so the longer translation sets the width in both states.
+    > span {
+      grid-area: 1 / 1;
+
+      &[aria-hidden='true'] {
+        visibility: hidden;
+      }
     }
   }
 
