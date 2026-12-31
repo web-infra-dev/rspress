@@ -10,7 +10,17 @@ export async function render(
   routePath: string,
   head: Unhead,
 ): Promise<{ appMd: string }> {
-  const { router, context } = await createServerRouter(routePath);
+  let renderError: unknown;
+  let hasRenderError = false;
+  const { router, context } = await createServerRouter(routePath, {
+    onRenderError: error => {
+      if (hasRenderError) {
+        return;
+      }
+      hasRenderError = true;
+      renderError = error;
+    },
+  });
 
   const appMd = await renderToMarkdownString(
     <ThemeContext.Provider value={{ theme: DEFAULT_THEME }}>
@@ -23,6 +33,15 @@ export async function render(
       </UnheadProvider>
     </ThemeContext.Provider>,
   );
+
+  // The route error boundary renders an error page instead of throwing, so the
+  // failure has to be rethrown here. Otherwise the error page is emitted as the
+  // Markdown of this route and the build still succeeds.
+  if (hasRenderError) {
+    throw renderError instanceof Error
+      ? renderError
+      : new Error(`Failed to render ${routePath}: ${String(renderError)}`);
+  }
 
   return {
     appMd,

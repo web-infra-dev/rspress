@@ -5,9 +5,12 @@ import {
 import { createPageRoutes } from './PageRoute';
 import { removeTrailingSlash, withBase } from './utils';
 
-export async function createServerRouter(routePath: string) {
+export async function createServerRouter(
+  routePath: string,
+  options: { onRenderError?: (error: unknown) => void } = {},
+) {
   const basename = removeTrailingSlash(withBase('/'));
-  const { query, dataRoutes } = createStaticHandler(createPageRoutes(), {
+  const { query, dataRoutes } = createStaticHandler(createPageRoutes(options), {
     basename,
   });
   const context = await query(
