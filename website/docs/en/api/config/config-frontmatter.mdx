@@ -216,9 +216,9 @@ context: 'context-bar'
 The DOM structure of the final generated sidebar is abbreviated as follows:
 
 ```html
-<div class="rspress-sidebar-group">
-  <div className="rspress-sidebar-item" data-context="context-foo"></div>
-  <div className="rspress-sidebar-item" data-context="context-bar"></div>
+<div class="rp-sidebar-group">
+  <a class="rp-sidebar-item" data-context="context-foo">Foo</a>
+  <a class="rp-sidebar-item" data-context="context-bar">Bar</a>
 </div>
 ```
 
@@ -322,12 +322,13 @@ Hero configuration for the `home` page. It has the following type:
 
 ```ts
 interface Hero {
-  name: string;
-  text: string;
-  tagline: string;
+  badge?: string | { text: string; link?: string };
+  name?: string;
+  text?: string;
+  tagline?: string;
   image?: {
-    src: string | { dark: string; light: string };
-    alt: string;
+    src?: string | { dark: string; light: string };
+    alt?: string;
     /**
      * `srcset` and `sizes` are `<img>` attributes. See https://mdn.io/srcset for usage.
      * When the value is an array, Rspress joins array members with commas.
@@ -335,7 +336,7 @@ interface Hero {
     srcset?: string | string[];
     sizes?: string | string[];
   };
-  actions: {
+  actions?: {
     text: string;
     link: string;
     theme: 'brand' | 'alt';
@@ -408,7 +409,7 @@ interface Feature {
   title: string;
   details: string;
   icon: string;
-  // The length of the card grid, currently only supports [3, 4, 6]
+  // Supported column spans: 2, 3, 4, and 6
   span?: number;
   // The link of the feature card, optional.
   link?: string;

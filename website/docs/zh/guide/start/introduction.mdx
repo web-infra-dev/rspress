@@ -104,13 +104,13 @@ Rspress 提供了 [Tag 组件](/ui/layout-components/tag)，你可以在 frontma
 
 而对于导航栏和侧边栏，我们提供了两种配置方式，你可以选择其中一种进行配置：
 
-- **声明式配置**。通过在目录中声明 `_meta.json` 来配置对应的数据，比如：
+- **声明式配置**。通过 `_nav.json` 配置导航栏，通过 `_meta.json` 配置侧边栏。例如：
 
 ```json filename="_meta.json"
 ["introduction", "install", "start"]
 ```
 
-配置详情你可以阅读[「自动化导航栏/侧边栏」文档](/guide/basic/auto-nav-sidebar)。
+[TypeDoc 插件](/plugin/official-plugins/typedoc) 也使用这种方式。它会生成 Markdown 文件，并在首次运行时创建 `_meta.json`。详情请查看[自动化导航栏和侧边栏](/guide/basic/auto-nav-sidebar)。
 
 - **编程式配置**。通过在 Rspress 配置中指定 [nav](/api/config/config-theme#nav) 和 [sidebar](/api/config/config-theme#sidebar) 配置项来实现。
 
@@ -120,7 +120,7 @@ Rspress 提供了 [Tag 组件](/ui/layout-components/tag)，你可以在 frontma
 1.  `文件目录结构`和`侧边栏目录结构`的对应关系更加直观。
 1.  增加或者删减侧边栏目录时，直接在当前目录中操作，而不用前往 `rspress.config.ts` 配置文件中定位到相应的位置然后添加/删减配置，从而减少了开发上下文切换的成本。
 
-而`编程式配置`则在某些需要动态生成配置的场景中非常有用，比如 Rspress 官方的 [TypeDoc 插件](/plugin/official-plugins/typedoc) 会根据 TypeDoc 提供的一份 json 数据自动转换为 `nav` 和 `sidebar` 的配置。
+如果需要动态生成导航，例如根据包名列表生成侧边栏链接，可以使用编程式配置。
 
 ### MDX 支持
 

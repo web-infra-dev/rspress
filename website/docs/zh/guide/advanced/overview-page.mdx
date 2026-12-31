@@ -69,11 +69,12 @@ title: API Overview
 
 下面的示例中，Runtime 分组的两篇文章都没有二级标题，因此只显示文章标题。可以输入 `description` 或 `usePage` 试试筛选效果。示例中的链接会打开本站对应的文档。
 
-import { Overview } from '@rspress/core/theme';
+import { OverviewPreview } from '../../../components/OverviewPreview';
 import { Border } from '../../../components/Border';
 
 <Border className="rp-toc-exclude" style={{ padding: '40px' }}>
-  <Overview
+  <OverviewPreview
+    title="API Overview"
     content={<p>这是 API 的概览页面。</p>}
     groups={[
       {
