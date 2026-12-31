@@ -1,20 +1,31 @@
-Rspress 提供了 [`useI18n`](/ui/hooks/use-i18n) 这个 hook 来获取国际化文本，使用方式如下：
+假设在 `i18n.json` 中定义了 `gettingStarted` 文案。
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```json filename="i18n.json"
+{
+  "gettingStarted": {
+    "en": "Getting started",
+    "zh": "快速开始"
+  }
+}
 ```
 
-如果正在使用 `i18n.json`，可以在 `tsconfig.json` 中配置 `paths`，以获得更好的类型提示：
+在组件中调用 `useI18n()`，将文案的键传给返回的函数，即可获取当前语言的文本。
+
+```jsx
+import { useI18n } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const t = useI18n();
+  return <div>{t('gettingStarted')}</div>;
+}
+```
+
+在 TypeScript 项目中，可以在 `tsconfig.json` 中配置 `i18n` 别名，为自定义键提供类型提示。
 
 ```json
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "paths": {
       "i18n": ["./i18n.json"]
     }
@@ -22,16 +33,8 @@ const MyComponent = () => {
 }
 ```
 
-然后在组件中这样使用:
+然后将上例中的 `const t = useI18n();` 替换为下面这行，即可获得 `gettingStarted` 等键的自动补全。
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n<typeof import('i18n')>();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```ts
+const t = useI18n<typeof import('i18n')>();
 ```
-
-这样你就可以获得 `i18n.json` 中定义的所有文本 key 的类型提示了。

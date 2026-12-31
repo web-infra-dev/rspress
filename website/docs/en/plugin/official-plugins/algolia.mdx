@@ -33,7 +33,10 @@ Then override the `Search` component with an Algolia-powered search box through 
 
 ```tsx
 // theme/index.tsx
-import { Search as PluginAlgoliaSearch } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
 const Search = () => {
   return (
@@ -43,6 +46,7 @@ const Search = () => {
         apiKey: '599cec31baffa4868cae4e79f180729b', // Replace with your own Algolia apiKey
         indexName: 'docsearch', // Replace with your own Algolia indexName
       }}
+      locales={ZH_LOCALES}
     />
   );
 };
@@ -82,7 +86,7 @@ type SearchProps = {
   /**
    * @link https://docsearch.algolia.com/docs/api
    */
-  docSearchProps?: DocSearchProps;
+  docSearchProps: DocSearchProps;
   locales?: Locales;
 };
 ```
@@ -90,7 +94,7 @@ type SearchProps = {
 ### docSearchProps
 
 - **Type**: `import('@docsearch/react').DocSearchProps`
-- **Default**: `undefined`
+- **Required**
 
 `docSearchProps` is passed directly to the `<DocSearch />` component from `@docsearch/react`. For specific types, see the [DocSearch documentation](https://docsearch.algolia.com/docs/api).
 
@@ -117,29 +121,37 @@ For customizing translated text in different languages, Rspress provides the fol
 
 </details>
 
-Rspress provides Chinese translations by default, and you can customize translated text for different languages through `locales`.
-
-- Example:
+The example above uses `locales={ZH_LOCALES}` for Chinese translations. To customize the English text as well, keep the same `docSearchProps` and extend `ZH_LOCALES` with an `en` entry.
 
 ```tsx
-import { Search as PluginAlgoliaSearch, ZH_LOCALES } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
-<PluginAlgoliaSearch locales={ZH_LOCALES} />
-// or
-<PluginAlgoliaSearch
-  locales={{
-    en: {
-      placeholder: 'Search Documentation',
-      translations: {
-        button: {
-          buttonText: 'Search',
-          buttonAriaLabel: 'Search',
-        }
-      }
-    },
-    ...ZH_LOCALES,
-  }}
-/>
+export function Search() {
+  return (
+    <PluginAlgoliaSearch
+      docSearchProps={{
+        appId: 'YOUR_APP_ID',
+        apiKey: 'YOUR_SEARCH_API_KEY',
+        indexName: 'YOUR_INDEX_NAME',
+      }}
+      locales={{
+        ...ZH_LOCALES,
+        en: {
+          placeholder: 'Search Documentation',
+          translations: {
+            button: {
+              buttonText: 'Search',
+              buttonAriaLabel: 'Search',
+            },
+          },
+        },
+      }}
+    />
+  );
+}
 ```
 
 ## Algolia crawler config

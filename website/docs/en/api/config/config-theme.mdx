@@ -377,22 +377,20 @@ export default defineConfig({
 I18n configuration. This is an array of `LocaleConfig` objects:
 
 ```ts
+import type { Nav, Sidebar } from '@rspress/core';
+
 export interface LocaleConfig {
-  /**
-   * General locale config for site, which will have a higher priority than `locales`
-   */
-  // language name
-  lang?: string;
-  // HTML title, takes precedence over `themeConfig.title
-  title?: string;
-  // HTML description, takes precedence over `themeConfig.description`
-  description?: string;
-  // Display text for the corresponding language
+  lang: string;
   label: string;
+  // Site title and description for this language
+  title?: string;
+  description?: string;
+  nav?: Nav;
+  sidebar?: Sidebar;
 }
 ```
 
-`LocaleConfig` contains many of the same options as the theme config, but locale-specific values have higher priority.
+Set `lang` to the language code and `label` to its display name. A locale can override `themeConfig.nav` and `themeConfig.sidebar` for that language.
 
 ## darkMode
 

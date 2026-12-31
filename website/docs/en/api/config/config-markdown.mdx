@@ -62,6 +62,8 @@ export default defineConfig({
 - **Default**:
 
 ```ts
+import { createCssVariablesTheme } from 'shiki';
+
 const cssVariablesTheme = createCssVariablesTheme({
   name: 'css-variables',
   variablePrefix: '--shiki-',
@@ -73,7 +75,6 @@ const shikiOptions = {
   defaultLanguage: 'txt',
   lazy: true,
   langs: ['tsx', 'ts', 'js'],
-  addLanguageClass: true,
 };
 ```
 
@@ -239,6 +240,8 @@ Set `addDimensions: true` to add intrinsic `width` and `height` to local Markdow
 For builds that cannot reach the image host, provide known dimensions in `sizes`, keyed by the absolute image URL. Rspress uses these values without a request. To probe images that are not listed, set `remote.origins` to trusted origins (scheme, hostname, and optional port). `remote.timeout` defaults to `3000` milliseconds per request.
 
 ```ts title="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   markdown: {
     image: {

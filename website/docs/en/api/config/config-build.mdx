@@ -16,6 +16,8 @@ Customizes the Rsbuild configuration. For details, see [Rsbuild - Config](https:
 - Example: Use [resolve.alias](https://rsbuild.rs/config/resolve/alias) to configure path aliases:
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     resolve: {
@@ -30,6 +32,8 @@ export default defineConfig({
 - Example: Use [tools.rspack](https://rsbuild.rs/config/tools/rspack) to modify the Rspack configuration, such as registering a webpack or Rspack plugin:
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     tools: {

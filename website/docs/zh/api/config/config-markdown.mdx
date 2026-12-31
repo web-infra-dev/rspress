@@ -64,6 +64,8 @@ export default defineConfig({
 - **默认值**：
 
 ```ts
+import { createCssVariablesTheme } from 'shiki';
+
 const cssVariablesTheme = createCssVariablesTheme({
   name: 'css-variables',
   variablePrefix: '--shiki-',
@@ -75,7 +77,6 @@ const shikiOptions = {
   defaultLanguage: 'txt',
   lazy: true,
   langs: ['tsx', 'ts', 'js'],
-  addLanguageClass: true,
 };
 ```
 
@@ -241,6 +242,8 @@ export type RemarkImageOptions = {
 如果构建环境无法访问图片服务器，可以在 `sizes` 中按图片的绝对 URL 提供已知尺寸，Rspress 不会为这些图片发出请求。要探测未登记的图片，请在 `remote.origins` 中配置受信任的来源（协议、主机名和可选端口）。`remote.timeout` 默认是每个请求 `3000` 毫秒。
 
 ```ts title="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   markdown: {
     image: {

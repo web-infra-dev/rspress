@@ -168,7 +168,7 @@ When [internationalization](/guide/basic/i18n) is not enabled, the default value
 {
   llmsTxt: { name: 'llms.txt' },
   llmsFullTxt: { name: 'llms-full.txt' },
-  mdFiles: true
+  mdFiles: { mdxToMd: false, remarkPlugins: [] }
 }
 ```
 
@@ -179,14 +179,14 @@ When [internationalization](/guide/basic/i18n) is enabled, it will use [multiple
   {
     llmsTxt: { name: 'llms.txt' },
     llmsFullTxt: { name: 'llms-full.txt' },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === config.lang,
   },
   // Automatically generate other languages based on locales configuration
   {
     llmsTxt: { name: `${lang}/llms.txt` },
     llmsFullTxt: { name: `${lang}/llms-full.txt` },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === lang,
   },
   // ...
@@ -242,6 +242,7 @@ For example:
 ```ts
 pluginLlms({
   llmsTxt: {
+    name: 'llms.txt',
     onTitleGenerate: ({ title, description }) => {
       return `# ${title} - llms.txt
 
@@ -432,9 +433,15 @@ In some cases, such as i18n sites, you may need to generate multiple `llms.txt` 
 ```ts
 // rspress.config.ts
 import { defineConfig } from '@rspress/core';
-defineConfig({
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
   llms: false,
   lang: 'en',
+  locales: [
+    { lang: 'en', label: 'English' },
+    { lang: 'zh', label: '中文' },
+  ],
   plugins: [
     pluginLlms([
       {

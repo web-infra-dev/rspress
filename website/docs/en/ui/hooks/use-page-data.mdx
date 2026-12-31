@@ -7,9 +7,9 @@ tag: deprecated
 
 `usePageData` exposes the metadata of the current page so you can render it inside custom components or utilities.
 
-- **Type**: `() => PageData`
+- **Type**: `() => PageDataLegacy`
 
-The returned `PageData` object includes information such as the page title, route path, frontmatter, and site-wide data. This hook is available on both the server and client, making it suitable for SSR and SSG-safe rendering.
+On both the server and the client, `usePageData` returns `{ page, siteData }`. Use `page.title`, `page.routePath`, and `page.frontmatter` to read the current page’s metadata. The `siteData` object contains the site configuration and the list of pages (`siteData.pages`).
 
 > Capabilities have been split into [`usePage`](./use-page), [`usePages`](./use-pages), and [`useSite`](./use-site); prefer these dedicated hooks as needed.
 

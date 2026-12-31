@@ -131,11 +131,11 @@ export default defineConfig({
   locales: [
     {
       lang: 'en',
-      // ...
+      label: 'English',
     },
     {
       lang: 'zh',
-      // ...
+      label: '中文',
     },
   ],
 });
@@ -313,7 +313,7 @@ export default defineConfig({
 ## logoHref
 
 - **类型**：`string`
-- **默认值**：`/${lang}/`
+- **默认值**：默认语言为 `/`，其他语言为 `/${lang}/`
 
 自定义 logo 的链接。默认情况下点击 logo 会跳转到当前语言的首页。例如：
 
@@ -583,17 +583,22 @@ export default defineConfig({
 
 > 底层使用的是 [medium-zoom](https://github.com/francoischalifour/medium-zoom) 库来实现的。
 
-使用示例：
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+如果只想允许部分图片放大，可以将默认选择器 `.rspress-doc img` 改为 `img.zoom`，只匹配带有 `zoom` 类名的图片。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  // 关闭图片放大功能
-  mediumZoom: false,
-  // 配置 CSS 选择器，自定义要放大的图片，默认为 '.rspress-doc img'
   mediumZoom: {
-    selector: '.rspress-doc img',
+    selector: 'img.zoom',
   },
 });
 ```

@@ -10,9 +10,7 @@ Rspress 底层基于 [Rsbuild](https://github.com/web-infra-dev/rsbuild) 来进�
 
 ### Rsbuild 配置
 
-Rsbuild 提供了丰富的构建配置，你可以使用 [builderConfig](/api/config/config-build.html#builderconfig) 来自定义这些配置项。
-
-比如，将产物目录修改为 `doc_dist`：
+通过 [builderConfig](/api/config/config-build#builderconfig) 自定义 Rsbuild 配置。例如，设置 `output.distPath.js` 和 `output.distPath.css`，将 JavaScript 和 CSS 文件分别输出到 `assets/` 下的不同子目录。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -21,12 +19,15 @@ export default defineConfig({
   builderConfig: {
     output: {
       distPath: {
-        root: 'doc_dist',
+        js: 'assets/js',
+        css: 'assets/css',
       },
     },
   },
 });
 ```
+
+如需修改整个站点的输出目录，请设置顶层配置 [outDir](/api/config/config-basic#outdir)。
 
 Rspress 还提供了 [builderConfig.plugins](/api/config/config-build#builderconfigplugins) 配置项来注册 Rsbuild 插件。你可以利用 Rsbuild 丰富的插件生态来增强和扩展构建能力。
 

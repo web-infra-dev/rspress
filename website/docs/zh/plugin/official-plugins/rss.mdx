@@ -80,13 +80,17 @@ pluginRss({
     },
     {
       id: 'rspack',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rspack'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rspack'),
       title: 'Rspack Releases',
       language: 'en-US',
     },
     {
       id: 'rsbuild',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rsbuild'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rsbuild'),
       title: 'Rsbuild Releases',
       language: 'en-US',
     },
@@ -94,7 +98,7 @@ pluginRss({
 });
 ```
 
-以上配置会输出四个 RSS 文件，分别为 `blog.xml`、`blog-zh.xml`、`rspack.xml`、`rsbuild.xml`，均在 `rss` 文件夹中。
+如果四个订阅源都匹配到了文章，Rspress 会在 `rss/` 下生成 `blog.xml`、`blog-zh.xml`、`rspack.xml` 和 `rsbuild.xml`。例如，`/zh/blog/` 下的文章如果在 frontmatter 中设置了 `categories: [rspack]`，就会同时出现在 `blog-zh.xml` 和 `rspack.xml` 中。未设置 `categories` 的文章仍可以按路径匹配 `blog.xml` 或 `blog-zh.xml`。
 
 ### 修改输出路径
 
