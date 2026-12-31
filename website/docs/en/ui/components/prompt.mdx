@@ -45,6 +45,22 @@ https://rspress.rs/guide/start/getting-started.md.
 
 The prompt content can be folded. Click anywhere on the card to copy the full prompt text.
 
+:::tip
+If the prompt content is long, you can put it in a separate file and import it via `?raw`:
+
+```mdx filename="index.mdx"
+import { Prompt } from '@rspress/core/theme';
+import promptText from './_prompt.txt?raw';
+
+<Prompt
+  title="Start a Rspress project in one shot"
+  description="Copy this prompt and send it to your AI agent."
+  prompt={promptText}
+/>
+```
+
+:::
+
 ## Custom content
 
 Set `custom` to keep only the eyebrow and outer border, then render the inner content with MDX children. Custom prompts do not include copy or collapse behavior.
@@ -62,22 +78,6 @@ Set `custom` to keep only the eyebrow and outer border, then render the inner co
 **hello** world
 
 </Prompt>
-
-:::tip
-If the prompt content is long, you can put it in a separate file and import it via `?raw`:
-
-```mdx filename="index.mdx"
-import { Prompt } from '@rspress/core/theme';
-import promptText from './_prompt.txt?raw';
-
-<Prompt
-  title="Start a Rspress project in one shot"
-  description="Copy this prompt and send it to your AI agent."
-  prompt={promptText}
-/>
-```
-
-:::
 
 ## Use with custom themes
 
