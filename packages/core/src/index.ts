@@ -74,5 +74,6 @@ export type {
   SideMeta,
   SideMetaItem,
 } from './node/auto-nav-sidebar/type';
+export { swcMdx } from './node/mdx/swcMdx';
 export { PluginDriver } from './node/PluginDriver';
 export { RouteService } from './node/route/RouteService';

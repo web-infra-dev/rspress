@@ -7,6 +7,7 @@ import { MDX_OR_MD_REGEXP } from '@rspress/shared';
 import { logger } from '@rspress/shared/logger';
 import type { Root } from 'mdast';
 import { importStatementRegex } from '../constants';
+import { swcMdx } from '../mdx/swcMdx';
 import { createError } from './error';
 
 const RspackResolveFactory = rspack.experiments.resolver.ResolverFactory;
@@ -19,7 +20,7 @@ let startFlatten = false;
 
 let resolver: InstanceType<RspackResolveFactory>;
 
-const processor = createProcessor();
+const processor = createProcessor({ remarkPlugins: [swcMdx] });
 
 export async function resolveDepPath(
   moduleSpecifier: string,

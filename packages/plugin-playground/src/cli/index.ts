@@ -5,7 +5,7 @@ import type {
   EditorProps as MonacoEditorProps,
 } from '@monaco-editor/react';
 import type { RouteMeta, RspressPlugin } from '@rspress/core';
-import { getNodeAttribute } from '@rspress/core';
+import { getNodeAttribute, swcMdx } from '@rspress/core';
 import { pluginVirtualModule } from 'rsbuild-plugin-virtual-module';
 import { DEFAULT_BABEL_URL } from '../web/constant';
 import { remarkPlugin } from './remarkPlugin';
@@ -88,7 +88,9 @@ export function pluginPlayground(
           try {
             const processor = createProcessor({
               format: path.extname(filepath).slice(1) as 'mdx' | 'md',
-              remarkPlugins: [remarkGFM],
+              remarkPlugins: filepath.endsWith('.mdx')
+                ? [swcMdx, remarkGFM]
+                : [remarkGFM],
             });
             const source = await fs.promises.readFile(filepath, 'utf-8');
             const ast = processor.parse(source);
