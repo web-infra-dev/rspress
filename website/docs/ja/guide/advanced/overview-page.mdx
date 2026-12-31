@@ -36,8 +36,8 @@ docs
     │   └── theme.mdx
     └── runtime
         ├── _meta.json
-        ├── hooks.mdx
-        └── context.mdx
+        ├── use-page.mdx
+        └── use-site.mdx
 ```
 
 ```mdx filename="api/index.md"
@@ -57,7 +57,17 @@ title: API の概要
 ]
 ```
 
-生成される概要ページは次のようになります。
+各ディレクトリが 1 つのグループになります。デフォルトでは、各記事のタイトルの下にその H2 見出しが一覧表示されます。たとえば、次の記事では、Config グループの `basic` カードに 2 つのリンクが追加されます。
+
+```mdx filename="api/config/basic.mdx"
+# basic
+
+## title
+
+## description
+```
+
+このプレビューでは、Runtime の記事に H2 見出しがないため、タイトルだけが表示されます。`description` や `usePage` で絞り込んでみてください。リンクをクリックすると、このサイトの対応するページが開きます。
 
 import { Overview } from '@rspress/core/theme';
 import { Border } from '../../../components/Border';
@@ -71,7 +81,7 @@ import { Border } from '../../../components/Border';
         items: [
           {
             text: 'basic',
-            link: '#',
+            link: '/api/config/config-basic',
             headers: [
               { id: 'title', text: 'title', depth: 2 },
               { id: 'description', text: 'description', depth: 2 },
@@ -79,9 +89,9 @@ import { Border } from '../../../components/Border';
           },
           {
             text: 'theme',
-            link: '#',
+            link: '/api/config/config-theme',
             headers: [
-              { id: 'dark-mode', text: 'darkMode', depth: 2 },
+              { id: 'sidebar', text: 'sidebar', depth: 2 },
               { id: 'footer', text: 'footer', depth: 2 },
             ],
           },
@@ -90,22 +100,8 @@ import { Border } from '../../../components/Border';
       {
         name: 'Runtime',
         items: [
-          {
-            text: 'hooks',
-            link: '#',
-            headers: [
-              { id: 'use-page', text: 'usePage', depth: 2 },
-              { id: 'use-site', text: 'useSite', depth: 2 },
-            ],
-          },
-          {
-            text: 'context',
-            link: '#',
-            headers: [
-              { id: 'data-context', text: 'DataContext', depth: 2 },
-              { id: 'theme-context', text: 'ThemeContext', depth: 2 },
-            ],
-          },
+          { text: 'usePage', link: '/ui/hooks/use-page' },
+          { text: 'useSite', link: '/ui/hooks/use-site' },
         ],
       },
     ]}

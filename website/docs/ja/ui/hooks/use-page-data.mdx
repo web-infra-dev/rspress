@@ -7,9 +7,9 @@ tag: deprecated
 
 `usePageData` は現在のページのメタデータを公開し、カスタムコンポーネントやユーティリティ内で利用できるようにします。
 
-- **型**: `() => PageData`
+- **型**: `() => PageDataLegacy`
 
-返される `PageData` オブジェクトには、ページのタイトル、ルートのパス、frontmatter、サイト全体のデータなどが含まれます。サーバーとクライアントの両方で使用できるため、SSR や SSG でも安全にレンダリングできます。
+`usePageData` は、サーバーとクライアントの両方で `{ page, siteData }` を返します。現在のページのメタデータは `page.title`、`page.routePath`、`page.frontmatter` で読み取れます。`siteData` オブジェクトには、サイトの設定とページの一覧（`siteData.pages`）が含まれます。
 
 > この機能は [`usePage`](./use-page)、[`usePages`](./use-pages)、[`useSite`](./use-site) に分割されました。必要に応じて、これらの専用フックを使用してください。
 

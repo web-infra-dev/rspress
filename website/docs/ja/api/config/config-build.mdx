@@ -16,6 +16,8 @@ Rsbuild の設定をカスタマイズします。詳しくは [Rsbuild - Config
 - 例：[resolve.alias](https://rsbuild.rs/config/resolve/alias) でパスエイリアスを設定する場合：
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     resolve: {
@@ -30,6 +32,8 @@ export default defineConfig({
 - 例：[tools.rspack](https://rsbuild.rs/config/tools/rspack) で webpack または Rspack のプラグインを登録するなど、Rspack の設定を変更する場合：
 
 ```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   builderConfig: {
     tools: {

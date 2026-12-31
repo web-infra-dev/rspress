@@ -131,11 +131,11 @@ export default defineConfig({
   locales: [
     {
       lang: 'en',
-      // ...
+      label: 'English',
     },
     {
       lang: 'zh',
-      // ...
+      label: '中文',
     },
   ],
 });
@@ -313,7 +313,7 @@ export default defineConfig({
 ## logoHref
 
 - **型**: `string`
-- **デフォルト**: `/${lang}/`
+- **デフォルト**: デフォルト言語では `/`、その他の言語では `/${lang}/`
 
 ロゴのリンク先をカスタマイズします。デフォルトでは、ロゴをクリックすると現在の言語のトップページに移動します。例：
 
@@ -583,17 +583,22 @@ export default defineConfig({
 
 > 画像のズームは [medium-zoom](https://github.com/francoischalifour/medium-zoom) ライブラリで実装されています。
 
-使用例：
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+特定の画像だけをズームの対象にするには、デフォルトのセレクター `.rspress-doc img` を `img.zoom` などに変更します。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  // 画像のズームを無効にする
-  mediumZoom: false,
-  // ズーム対象の画像の CSS セレクターを設定する。デフォルトは '.rspress-doc img'
   mediumZoom: {
-    selector: '.rspress-doc img',
+    selector: 'img.zoom',
   },
 });
 ```

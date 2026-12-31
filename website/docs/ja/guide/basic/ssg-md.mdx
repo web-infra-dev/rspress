@@ -112,24 +112,28 @@ renderToMarkdownString(<Article />);
 たとえば、次の MDX は、
 
 ```mdx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 # Hello
 
 **太字**のテキストです。
 
-<PackageManagerTabs command="install rspress" />
+<PackageManagerTabs command="install @rspress/core" />
 
-{window.title}
+{1 + 1}
 ```
 
 次のようなコンポーネントに変換されます。
 
 ```tsx
+import { PackageManagerTabs } from '@rspress/core/theme';
+
 function _createMdxContent() {
   return (
     <>
       {'# Hello\n\n**太字**のテキストです。\n'}
-      <PackageManagerTabs command="install rspress" />
-      {window.title}
+      <PackageManagerTabs command="install @rspress/core" />
+      {1 + 1}
     </>
   );
 }

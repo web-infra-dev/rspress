@@ -1,20 +1,31 @@
-Rspress は、多言語テキストを取得するための [`useI18n`](/ui/hooks/use-i18n) フックを提供しています。使い方は次のとおりです。
+`i18n.json` に `gettingStarted` の翻訳を定義しているとします。
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```json filename="i18n.json"
+{
+  "gettingStarted": {
+    "en": "Getting started",
+    "zh": "快速开始"
+  }
+}
 ```
 
-`i18n.json` を使用している場合は、`tsconfig.json` で `paths` を設定すると、型のヒントが効くようになります。
+コンポーネントで `useI18n()` を呼び出し、返された関数にキーを渡すと、現在の言語のテキストを取得できます。
+
+```jsx
+import { useI18n } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const t = useI18n();
+  return <div>{t('gettingStarted')}</div>;
+}
+```
+
+TypeScript では、`tsconfig.json` に `i18n` のエイリアスを設定すると、独自のキーに型のヒントが効くようになります。
 
 ```json
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "paths": {
       "i18n": ["./i18n.json"]
     }
@@ -22,16 +33,8 @@ const MyComponent = () => {
 }
 ```
 
-コンポーネントでは次のように使用します。
+次に、`const t = useI18n();` を次の行に置き換えると、`gettingStarted` などのキーが補完されます。
 
-```tsx
-import { useI18n } from '@rspress/core/runtime';
-
-const MyComponent = () => {
-  const t = useI18n<typeof import('i18n')>();
-
-  return <div>{t('gettingStarted')}</div>;
-};
+```ts
+const t = useI18n<typeof import('i18n')>();
 ```
-
-これで、`i18n.json` で定義したすべてのテキストキーに型のヒントが表示されます。

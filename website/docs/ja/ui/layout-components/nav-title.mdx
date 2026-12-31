@@ -12,12 +12,22 @@ description: 'サイトのロゴ、タイトル、Layout の navTitle、ロケ�
 [カスタムテーマ](/guide/basic/custom-theme)で使用します。コンポーネントは [`useSite`](/ui/hooks/use-site) で `rspress.config.ts` の設定を読み取ります。
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'マイサイト',
   logo: '/logo.png',
-  // またはダーク／ライトモードに対応：
+  logoText: 'マイサイト',
+});
+```
+
+ライトモードとダークモードで異なるロゴを使用するには、画像のパスをオブジェクトに置き換えます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  title: 'マイサイト',
   logo: {
     light: '/logo-light.png',
     dark: '/logo-dark.png',
@@ -82,7 +92,7 @@ export * from '@rspress/core/theme-original';
 多言語サイトでは、ロケールごとに `title` を設定できます。
 
 ```ts filename="rspress.config.ts"
-import { defineConfig } from 'rspress/config';
+import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   title: 'マイサイト',
@@ -90,10 +100,12 @@ export default defineConfig({
     locales: [
       {
         lang: 'en',
+        label: 'English',
         title: 'マイサイト',
       },
       {
         lang: 'zh',
+        label: '中文',
         title: '我的网站',
       },
     ],

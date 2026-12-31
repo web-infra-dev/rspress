@@ -80,13 +80,17 @@ pluginRss({
     },
     {
       id: 'rspack',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rspack'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rspack'),
       title: 'Rspack のリリース',
       language: 'en-US',
     },
     {
       id: 'rsbuild',
-      test: ({ frontmatter }) => frontmatter.categories.includes('rsbuild'),
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rsbuild'),
       title: 'Rsbuild のリリース',
       language: 'en-US',
     },
@@ -94,7 +98,7 @@ pluginRss({
 });
 ```
 
-上記のオプションでは、`blog.xml`、`blog-zh.xml`、`rspack.xml`、`rsbuild.xml` の 4 つの RSS ファイルが、すべて `rss` フォルダーに生成されます。
+4 つのフィードすべてに該当する記事がある場合、`rss/` に `blog.xml`、`blog-zh.xml`、`rspack.xml`、`rsbuild.xml` が出力されます。たとえば、`/zh/blog/` 配下にあり、frontmatter に `categories: [rspack]` を指定した記事は、`blog-zh.xml` と `rspack.xml` の両方に含まれます。`categories` のない記事も、パスが一致すれば `blog.xml` や `blog-zh.xml` に含まれます。
 
 ### 出力パスを変更する \{#modifying-the-output-path}
 

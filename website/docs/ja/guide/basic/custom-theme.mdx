@@ -143,7 +143,7 @@ import { Layout as BasicLayout } from '@rspress/core/theme-original';
 import { useI18n } from '@rspress/core/runtime';
 
 const Layout = () => {
-  const t = useI18n();
+  const t = useI18n<typeof import('../i18n.json')>();
   return <BasicLayout beforeNavTitle={<div>{t('some content')}</div>} />;
 };
 

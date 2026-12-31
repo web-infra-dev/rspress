@@ -33,7 +33,7 @@ export default defineConfig({
 
 ## searchHooks のフック関数 \{#hook-functions-in-searchhooks}
 
-`searchHooks` モジュールは `beforeSearch`、`onSearch`、`afterRender`、`render` に対応しています。
+`searchHooks` モジュールは `beforeSearch`、`onSearch`、`afterSearch`、`render` に対応しています。
 
 :::tip
 
@@ -72,7 +72,6 @@ export { beforeSearch };
 
 ```ts
 import type { OnSearch } from '@rspress/core/theme';
-import { RenderType } from '@rspress/core/theme';
 
 const onSearch: OnSearch = async (query, defaultSearchResult) => {
   // クエリに基づいてデータをリクエストする
@@ -81,12 +80,15 @@ const onSearch: OnSearch = async (query, defaultSearchResult) => {
   console.log(defaultSearchResult);
   // const customResult = await searchQuery(query);
 
-  // デフォルトの検索結果を直接操作する
-  defaultSearchResult.pop();
+  // デフォルトのグループを残し、ページとセクションのタイトルに一致した結果だけを表示する
+  for (const group of defaultSearchResult) {
+    group.result = group.result.filter(item => item.type !== 'content');
+  }
 
   // 戻り値は配列です。各要素は検索ソースの結果で、最終的な検索結果に追加されます。
   return [
     {
+      // 後述の独自の render 関数を使うため、renderType は省略する
       group: 'Custom',
       result: {
         list: [
@@ -100,7 +102,6 @@ const onSearch: OnSearch = async (query, defaultSearchResult) => {
           },
         ],
       },
-      renderType: RenderType.Custom,
     },
   ];
 };
@@ -111,10 +112,12 @@ export { onSearch };
 `onSearch` フックは、検索ソースの結果の配列を返します。各項目の構造は次のとおりです。
 
 ```ts
-{
+import type { RenderType } from '@rspress/core/theme';
+
+interface SearchResult {
   group: string; // UI に表示する検索結果のグループ名。
   result: unknown;
-  renderType: RenderType; // 検索結果の種類。`RenderType.Default` または `RenderType.Custom`。デフォルトは `RenderType.Custom`。
+  renderType?: RenderType; // デフォルトは RenderType.Custom。
 }
 ```
 
@@ -122,7 +125,7 @@ export { onSearch };
 
 ### afterSearch
 
-`afterSearch` フックは、検索結果がレンダリングされた後に実行されます。最終的な検索キーワードと結果にアクセスするために使用します。
+`afterSearch` フックは、検索パネルに結果がレンダリングされる前に、最終的なクエリと統合済みの検索結果を受け取ります。
 
 > このフックは非同期処理に対応しています。
 
@@ -143,12 +146,10 @@ export { afterSearch };
 
 ### render
 
-`render` 関数は、`onSearch` フックで追加した独自の検索ソースのデータをレンダリングします。そのため、通常は `onSearch` と一緒に使用します。使い方は次のとおりです。
+次のコードを、`onSearch` の例と同じ `search.tsx` ファイルの末尾に追加します。これで、モジュールは `onSearch` と `render` の両方をエクスポートします。`Custom` グループについては、`onSearch` が返した `result` オブジェクトが `render` に渡されます。
 
 ```tsx
 import type { RenderSearchFunction } from '@rspress/core/theme';
-
-// 上記の OnSearch フックの実装は省略
 
 interface ResultData {
   list: {
@@ -162,7 +163,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   return (
     <div>
       {item.list.map(i => (
-        <div>
+        <div key={i.path}>
           <a href={i.path}>{i.title}</a>
         </div>
       ))}
@@ -170,7 +171,7 @@ const render: RenderSearchFunction<ResultData> = item => {
   );
 };
 
-export { onSearch, render };
+export { render };
 ```
 
 結果は次のようになります。

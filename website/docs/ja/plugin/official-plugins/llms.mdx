@@ -168,7 +168,7 @@ export interface Options {
 {
   llmsTxt: { name: 'llms.txt' },
   llmsFullTxt: { name: 'llms-full.txt' },
-  mdFiles: true
+  mdFiles: { mdxToMd: false, remarkPlugins: [] }
 }
 ```
 
@@ -179,14 +179,14 @@ export interface Options {
   {
     llmsTxt: { name: 'llms.txt' },
     llmsFullTxt: { name: 'llms-full.txt' },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === config.lang,
   },
   // locales の設定に基づいて他の言語を自動的に生成
   {
     llmsTxt: { name: `${lang}/llms.txt` },
     llmsFullTxt: { name: `${lang}/llms-full.txt` },
-    mdFiles: true,
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
     include: ({ page }) => page.lang === lang,
   },
   // ...
@@ -242,6 +242,7 @@ llms.txt ファイルのデフォルトの形式は次のとおりです。
 ```ts
 pluginLlms({
   llmsTxt: {
+    name: 'llms.txt',
     onTitleGenerate: ({ title, description }) => {
       return `# ${title} - llms.txt
 
@@ -432,9 +433,15 @@ type LlmsViewOptionsItem =
 ```ts
 // rspress.config.ts
 import { defineConfig } from '@rspress/core';
-defineConfig({
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
   llms: false,
   lang: 'en',
+  locales: [
+    { lang: 'en', label: 'English' },
+    { lang: 'zh', label: '中文' },
+  ],
   plugins: [
     pluginLlms([
       {

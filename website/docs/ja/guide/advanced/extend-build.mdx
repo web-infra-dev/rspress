@@ -10,7 +10,7 @@ Rspress は [Rsbuild](https://github.com/web-infra-dev/rsbuild) を使ってド�
 
 ### Rsbuild の設定 \{#configure-rsbuild}
 
-Rsbuild は豊富なビルドオプションを提供しており、[builderConfig](/api/config/config-build.html#builderconfig) でカスタマイズできます。たとえば、出力ディレクトリを `doc_dist` に変更するには次のように設定します。
+[builderConfig](/api/config/config-build#builderconfig) で Rsbuild をカスタマイズできます。たとえば、`output.distPath.js` と `output.distPath.css` を設定すると、JavaScript と CSS のファイルを `assets/` 配下の別々のディレクトリに出力できます。
 
 ```ts filename="rspress.config.ts"
 import { defineConfig } from '@rspress/core';
@@ -19,12 +19,15 @@ export default defineConfig({
   builderConfig: {
     output: {
       distPath: {
-        root: 'doc_dist',
+        js: 'assets/js',
+        css: 'assets/css',
       },
     },
   },
 });
 ```
+
+サイト全体の出力ディレクトリを変更するには、トップレベルの [outDir](/api/config/config-basic#outdir) オプションを設定します。
 
 Rsbuild プラグインを登録するための [builderConfig.plugins](/api/config/config-build#builderconfigplugins) も用意されています。Rsbuild のプラグインエコシステムを使って、ビルドの動作を拡張できます。
 

@@ -377,22 +377,20 @@ export default defineConfig({
 多言語対応の設定です。`LocaleConfig` オブジェクトの配列です。
 
 ```ts
+import type { Nav, Sidebar } from '@rspress/core';
+
 export interface LocaleConfig {
-  /**
-   * サイト全般のロケール設定。`locales` より優先されます
-   */
-  // 言語名
-  lang?: string;
-  // HTML のタイトル。`themeConfig.title` より優先されます
-  title?: string;
-  // HTML の説明。`themeConfig.description` より優先されます
-  description?: string;
-  // 対応する言語の表示テキスト
+  lang: string;
   label: string;
+  // この言語でのサイトのタイトルと説明
+  title?: string;
+  description?: string;
+  nav?: Nav;
+  sidebar?: Sidebar;
 }
 ```
 
-`LocaleConfig` にはテーマ設定と同じオプションが多く含まれますが、ロケールごとの値が優先されます。
+`lang` には言語コードを、`label` にはその表示名を設定します。ロケールごとに `themeConfig.nav` と `themeConfig.sidebar` を上書きできます。
 
 ## darkMode
 

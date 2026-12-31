@@ -62,6 +62,8 @@ export default defineConfig({
 - **デフォルト**:
 
 ```ts
+import { createCssVariablesTheme } from 'shiki';
+
 const cssVariablesTheme = createCssVariablesTheme({
   name: 'css-variables',
   variablePrefix: '--shiki-',
@@ -73,7 +75,6 @@ const shikiOptions = {
   defaultLanguage: 'txt',
   lazy: true,
   langs: ['tsx', 'ts', 'js'],
-  addLanguageClass: true,
 };
 ```
 
@@ -239,6 +240,8 @@ export type RemarkImageOptions = {
 画像ホストにアクセスできない環境でビルドする場合は、`sizes` に画像の絶対 URL をキーとして既知のサイズを指定します。この値はリクエストなしで使用されます。リストにない画像を調べるには、信頼できるオリジン（スキーム、ホスト名、必要に応じてポート）を `remote.origins` に設定します。`remote.timeout` のデフォルトは、リクエストごとに `3000` ミリ秒です。
 
 ```ts title="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
 export default defineConfig({
   markdown: {
     image: {

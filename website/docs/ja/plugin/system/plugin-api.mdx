@@ -123,14 +123,20 @@ export function pluginForDoc(slug: string): RspressPlugin {
 
 ### config
 
-- **型**: `(config: DocConfig, utils: ConfigUtils) => DocConfig | Promise<DocConfig>`
+- **型**: `(config: UserConfig, utils: ConfigUtils, isProd: boolean) => UserConfig | Promise<UserConfig>`
 
-`ConfigUtils` の型は次のとおりです。
+`utils` を使うと、プラグインの追加や削除、現在のビルドの翻訳の読み取りができます。
 
 ```ts
+import type { TransformContext } from '@rsbuild/core';
+import type { RspressPlugin } from '@rspress/core';
+
 interface ConfigUtils {
   addPlugin: (plugin: RspressPlugin) => void;
   removePlugin: (pluginName: string) => void;
+  getI18nData: (
+    context?: Pick<TransformContext, 'addDependency' | 'addMissingDependency'>,
+  ) => Promise<Record<string, Record<string, string>>>;
 }
 ```
 
@@ -180,7 +186,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### beforeBuild/afterBuild
 
-- **型**: `(config: DocConfig, isProd: boolean) => void | Promise<void>`
+- **型**: `(config: UserConfig, isProd: boolean) => void | Promise<void>`
 
 ドキュメントのビルドの前後に処理を実行します。第 1 引数は解決済みのドキュメント設定、第 2 引数は現在のビルドが本番用かどうかを示します。
 
@@ -208,7 +214,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### markdown
 
-- **型**: `{ remarkPlugins?: Plugin[]; rehypePlugins?: Plugin[] }`
+- **型**: `{ remarkPlugins?: PluggableList; rehypePlugins?: PluggableList; globalComponents?: string[] }`
 
 Markdown/MDX のコンパイルを拡張します。`markdown` を使って、カスタム remark/rehype プラグインや MDX の `globalComponents` を追加できます。
 
@@ -235,7 +241,7 @@ export function pluginForDoc(): RspressPlugin {
 
 ### extendPageData
 
-- **型**: `(pageData: PageData) => void | Promise<void>`
+- **型**: `(pageData: PageIndexInfo, isProd: boolean) => void | Promise<void>`
 
 ```tsx filename="plugin.ts"
 import type { RspressPlugin } from '@rspress/core';
@@ -244,29 +250,28 @@ export function pluginForDoc(): RspressPlugin {
   return {
     name: 'plugin-name',
     // ページデータを拡張する
-    extendPageData(pageData, isProd) {
-      // pageData オブジェクトのプロパティを追加、変更できます
-      pageData.a = 1;
+    extendPageData(pageData) {
+      Object.assign(pageData, { headingCount: pageData.toc.length });
     },
   };
 }
 ```
 
-ページデータを拡張すると、テーマの `usePageData` フックからアクセスできます。
+独自のフィールドは `usePage` で読み取り、型を確認してからレンダリングします。
 
 ```tsx
-import { usePageData } from '@rspress/core/runtime';
+import { usePage } from '@rspress/core/runtime';
 
 export function MyComponent() {
-  const { page } = usePageData();
-  // page.a === 1
-  return <div>{page.a}</div>;
+  const { page } = usePage();
+  const count = page.headingCount;
+  return typeof count === 'number' ? <div>{count}</div> : null;
 }
 ```
 
 ### addPages
 
-- **型**: `(config: UserConfig) => AdditionalPage[] | Promise<AdditionalPage[]>`
+- **型**: `(config: UserConfig, isProd: boolean) => AdditionalPage[] | Promise<AdditionalPage[]>`
 
 `config` は `rspress.config.ts` のドキュメント設定で、`AdditionalPage` の型は次のとおりです。
 
@@ -309,20 +314,23 @@ export function docPluginDemo(): RspressPlugin {
 
 ### routeGenerated
 
-- **型**: `(routeMeta: RouteMeta[]) => void | Promise<void>`
+- **型**: `(routes: RouteMeta[], isProd: boolean) => void | Promise<void>`
 
 このフックは、すべてのルートのメタデータを受け取ります。各項目の構造は次のとおりです。
 
 ```ts
 export interface RouteMeta {
-  // ルートのパス
   routePath: string;
-  // ファイルの絶対パス
+  // 言語やバージョンのプレフィックスを除いたルートのパス
+  pureRoutePath: string;
+  // ソースファイルの絶対パス
   absolutePath: string;
-  // ページ名。チャンクのファイル名の一部になります
+  // ドキュメントのルートからの相対パス
+  relativePath: string;
+  // チャンクのファイル名に使われるページ名
   pageName: string;
-  // 現在のルートの言語
   lang: string;
+  version: string;
 }
 ```
 
@@ -435,7 +443,7 @@ export function pluginForDoc(): RspressPlugin {
 
 プラグインがランタイムコンポーネントも提供する場合は、`useI18n` フックでこれらのテキストを読み取ります。
 
-```tsx
+```jsx
 import { useI18n } from '@rspress/core/runtime';
 
 export function MyComponent() {

@@ -33,7 +33,10 @@ export default defineConfig({
 
 ```tsx
 // theme/index.tsx
-import { Search as PluginAlgoliaSearch } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
 const Search = () => {
   return (
@@ -43,6 +46,7 @@ const Search = () => {
         apiKey: '599cec31baffa4868cae4e79f180729b', // ご自身の Algolia の apiKey に置き換えてください
         indexName: 'docsearch', // ご自身の Algolia の indexName に置き換えてください
       }}
+      locales={ZH_LOCALES}
     />
   );
 };
@@ -82,7 +86,7 @@ type SearchProps = {
   /**
    * @link https://docsearch.algolia.com/docs/api
    */
-  docSearchProps?: DocSearchProps;
+  docSearchProps: DocSearchProps;
   locales?: Locales;
 };
 ```
@@ -90,7 +94,7 @@ type SearchProps = {
 ### docSearchProps
 
 - **型**: `import('@docsearch/react').DocSearchProps`
-- **デフォルト**: `undefined`
+- **必須**
 
 `docSearchProps` は、`@docsearch/react` の `<DocSearch />` コンポーネントに直接渡されます。具体的な型は [DocSearch のドキュメント](https://docsearch.algolia.com/docs/api)を参照してください。
 
@@ -117,29 +121,37 @@ type Locales = Record<
 
 </details>
 
-Rspress はデフォルトで中国語の翻訳を提供しています。`locales` で各言語の翻訳テキストをカスタマイズできます。
-
-- 例：
+上記の例では、`locales={ZH_LOCALES}` で中国語の翻訳を使用しています。英語のテキストもカスタマイズするには、`docSearchProps` はそのままで、`ZH_LOCALES` に `en` の項目を追加します。
 
 ```tsx
-import { Search as PluginAlgoliaSearch, ZH_LOCALES } from '@rspress/plugin-algolia/runtime';
+import {
+  Search as PluginAlgoliaSearch,
+  ZH_LOCALES,
+} from '@rspress/plugin-algolia/runtime';
 
-<PluginAlgoliaSearch locales={ZH_LOCALES} />
-// または
-<PluginAlgoliaSearch
-  locales={{
-    en: {
-      placeholder: 'ドキュメントを検索',
-      translations: {
-        button: {
-          buttonText: 'Search',
-          buttonAriaLabel: 'Search',
-        }
-      }
-    },
-    ...ZH_LOCALES,
-  }}
-/>
+export function Search() {
+  return (
+    <PluginAlgoliaSearch
+      docSearchProps={{
+        appId: 'YOUR_APP_ID',
+        apiKey: 'YOUR_SEARCH_API_KEY',
+        indexName: 'YOUR_INDEX_NAME',
+      }}
+      locales={{
+        ...ZH_LOCALES,
+        en: {
+          placeholder: 'Search Documentation',
+          translations: {
+            button: {
+              buttonText: 'Search',
+              buttonAriaLabel: 'Search',
+            },
+          },
+        },
+      }}
+    />
+  );
+}
 ```
 
 ## Algolia クローラーの設定 \{#algolia-crawler-config}

@@ -217,19 +217,18 @@ export default defineConfig({
 
 ## カスタムコンポーネントで `useI18n` を使う（任意） \{#use-usei18n-in-custom-components-optional}
 
-MDX コンポーネントや[カスタムテーマ](/guide/basic/custom-theme)では、`useI18n` で上記の翻訳を読み取れます。`i18n.json` と `i18nSource` のどちらを使っても、フックの動作は同じです。
+MDX コンポーネントや[カスタムテーマ](/guide/basic/custom-theme)で `useI18n()` を使うと、`i18n.json` と `i18nSource` のどちらで定義したキーも同じように読み取れます。
 
-```tsx
+```jsx
 import { useI18n } from '@rspress/core/runtime';
 
-const MyComponent = () => {
+export function MyComponent() {
   const t = useI18n();
-
   return <div>{t('welcomeMessage')}</div>;
-};
+}
 ```
 
-詳しい使い方と型のヒントについては、[`useI18n`](/ui/hooks/use-i18n) を参照してください。
+TypeScript で型のヒントを使うには、[`tsconfig.json` で `i18n` を `i18n.json` に対応付け](/ui/hooks/use-i18n)、`const t = useI18n<typeof import('i18n')>();` と記述します。
 
 ## i18n テキストのカスタマイズ \{#customize-i18n-text}
 
