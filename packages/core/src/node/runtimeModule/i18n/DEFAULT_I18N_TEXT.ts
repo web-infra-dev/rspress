@@ -659,7 +659,7 @@ export const DEFAULT_I18N_TEXT = {
   promptCopyText: {
     en: 'Copy Prompt',
     zh: '复制 Prompt',
-    ja: 'Prompt をコピー',
+    ja: 'プロンプトをコピー',
     ko: '프롬프트 복사',
     ru: 'Скопировать Prompt',
     ta: 'Prompt-ஐ நகலெடு',
