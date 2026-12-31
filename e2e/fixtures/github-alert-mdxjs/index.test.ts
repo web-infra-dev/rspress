@@ -1,7 +1,7 @@
 import { expect, test } from '@e2e/test';
 import { getPort, killProcess, runDevCommand } from '../../utils/runCommands';
 
-test.describe('github alert syntax in mdx-js', async () => {
+test.describe('callout syntax in Markdown and MDX', async () => {
   let appPort: number;
   let app: Awaited<ReturnType<typeof runDevCommand>> | null;
   test.beforeAll(async () => {
@@ -69,5 +69,38 @@ test.describe('github alert syntax in mdx-js', async () => {
       'info',
       'warning',
     ]);
+  });
+
+  test('keeps inline code and trailing text in a Markdown callout title', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}/titles`);
+    const title = page.locator('.rp-callout__title');
+    await expect(title).toHaveText(
+      'Deleting Cargo.lock fixes dependency problems',
+    );
+    await expect(title.locator('code')).toHaveText('Cargo.lock');
+    const body = page.locator('.rp-callout__content');
+    await expect(body.locator('p')).toHaveCount(1);
+    await expect(body.locator('em')).toHaveText('changes');
+  });
+
+  test('separates MDX titles from the next line without a blank line', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}/titles-mdx`);
+    const summary = page.locator('summary.rp-callout__title');
+    await expect(summary).toHaveText('code and emphasis');
+    await expect(summary.locator('code')).toHaveText('code');
+    await expect(summary.locator('strong')).toHaveText('emphasis');
+    await expect(
+      page.locator('.rp-callout--details .rp-callout__content'),
+    ).toHaveText('Body with inline code.');
+    await expect(
+      page.locator('.rp-callout--tip .rp-callout__title'),
+    ).toHaveText('Title');
+    await expect(
+      page.locator('.rp-callout--tip .rp-callout__content code'),
+    ).toHaveText('body');
   });
 });

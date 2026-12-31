@@ -16,7 +16,6 @@
 import type {
   BlockContent,
   Literal,
-  Paragraph,
   Parent,
   PhrasingContent,
   Root,
@@ -61,42 +60,71 @@ const getTypeName = (type: DirectiveType | string): string => {
   return type[0].toUpperCase() + type.slice(1).toLowerCase();
 };
 
-/**
- * Construct the DOM structure of the container directive.
- * For example:
- *
- * ::: tip {title="foo"}
- * This is a tip
- * :::
- *
- * will be transformed to:
- *
- * <div class="rspress-directive tip">
- *   <div class="rspress-directive-title">Tip</div>
- *   <div class="rspress-directive-content">
- *     <p>This is a tip</p>
- *   </div>
- * </div>
- *
- */
+// Markdown splits inline markup into siblings of the opening text node.
+// Only consume nodes on the opening line, even when the body shares its paragraph.
+function splitOpeningLine(
+  rawTitle: string | undefined,
+  content: string,
+  rest: PhrasingContent[],
+) {
+  if (content) {
+    return {
+      title: parseTitle(rawTitle),
+      body: [{ type: 'text' as const, value: content }, ...rest],
+    };
+  }
+  if (rest[0]?.type === 'mdxTextExpression') {
+    return { title: parseTitle(rest[0].value, true), body: rest.slice(1) };
+  }
+
+  const end = rest.findIndex(
+    child =>
+      child.type === 'break' ||
+      (child.type === 'text' && child.value.includes('\n')),
+  );
+  const title = end === -1 ? rest : rest.slice(0, end);
+  const body = end === -1 ? [] : rest.slice(end + 1);
+  const boundary = rest[end];
+  if (boundary?.type === 'text') {
+    const offset = boundary.value.indexOf('\n');
+    if (offset) {
+      title.push({ type: 'text', value: boundary.value.slice(0, offset) });
+    }
+    body.unshift({ type: 'text', value: boundary.value.slice(offset) });
+  }
+  if (!title.length) {
+    return { title: parseTitle(rawTitle), body };
+  }
+  if (rawTitle) {
+    title.unshift({ type: 'text', value: rawTitle });
+  }
+  return { title, body };
+}
+
 const createContainer = (
   type: DirectiveType | string,
-  title: string | undefined,
+  title: string | PhrasingContent[] | undefined,
   children: (BlockContent | PhrasingContent)[],
 ): ContainerDirective => {
+  // Keep rich titles in the Markdown pipeline so links, code, etc. render
+  // like other inline content. Plain titles still use the title prop.
+  if (Array.isArray(title)) {
+    children.unshift({
+      type: 'paragraph',
+      data: { hName: 'span', hProperties: { 'data-callout-title': '' } },
+      children: title,
+    });
+  }
+  const attributes = Array.isArray(title)
+    ? { type }
+    : { type, title: title || getTypeName(type) };
   return {
     type: 'containerDirective',
     name: CALLOUT_COMPONENT,
-    attributes: {
-      type: type,
-      title: title || getTypeName(type),
-    },
+    attributes,
     data: {
       hName: CALLOUT_COMPONENT,
-      hProperties: {
-        type: type,
-        title: title || getTypeName(type),
-      },
+      hProperties: attributes,
     },
     children: children as BlockContent[],
   };
@@ -211,111 +239,34 @@ function transformer(
       continue;
     }
     const [, type, rawTitle] = match;
-    // In .md, we can get :::tip{title="foo"} in the first text node
-    // In .mdx, we get :::tip in first node and {title="foo"} in second node
-    let title = parseTitle(rawTitle);
-    // :::tip{title="foo"}
-    const titleExpressionNode =
-      node.children[1] && node.children[1].type === 'mdxTextExpression'
-        ? node.children[1]
-        : null;
-    // Handle the case of `::: tip {title="foo"}`
-    if (titleExpressionNode) {
-      title = parseTitle((titleExpressionNode as Literal).value, true);
-      // {title="foo"} is not a part of the content, So we need to remove it
-      node.children.splice(1, 1);
-    }
     if (!DIRECTIVE_TYPES.includes(type as DirectiveType)) {
       warnUnknownType(type);
       i++;
       continue;
     }
-    // 2. If it is, we remove the paragraph and create a container directive
+    const { title, body } = splitOpeningLine(
+      rawTitle,
+      content,
+      node.children.slice(1),
+    );
     const wrappedChildren: (BlockContent | PhrasingContent)[] = [];
-    // 2.1 case: with no newline between `:::` and `:::`, for example
-    // ::: tip
-    // This is a tip
-    // :::
-    // Here the content is `::: tip\nThis is a tip\n:::`
-    if (content?.endsWith(':::')) {
-      wrappedChildren.push({
-        type: 'paragraph',
-        children: [
-          {
-            type: 'text',
-            value: content.replace(REGEX_END, ''),
-          },
-        ],
-      });
+    const last = body.at(-1);
+    const closed = last?.type === 'text' && REGEX_END.test(last.value);
+    if (closed) {
+      const value = last.value.slice(0, -3).trimEnd();
+      body.pop();
+      if (value || body.length) {
+        body.push({ type: 'text', value });
+      }
+    }
+    if (body.length) {
+      wrappedChildren.push({ type: 'paragraph', children: body });
+    }
+    if (closed) {
       const newChild = createContainer(type, title, wrappedChildren);
       tree.children.splice(i, 1, newChild as RootContent);
     } else {
-      // 2.2 case: with newline before the end of container, for example:
-      // ::: tip
-      // This is a tip
-      //
-      // :::
-      // Here the content is `::: tip\nThis is a tip`
-      const paragraphChild: Paragraph = {
-        type: 'paragraph',
-        children: [] as PhrasingContent[],
-      };
-      wrappedChildren.push(paragraphChild);
-      if (content.length) {
-        paragraphChild.children.push({
-          type: 'text',
-          value: content,
-        });
-      }
-      paragraphChild.children.push(...node.children.slice(1, -1));
-      // If the inserted paragraph is empty, we remove it
-      if (paragraphChild.children.length === 0) {
-        wrappedChildren.pop();
-      }
-      const lastChildInNode = node.children[node.children.length - 1];
-      // We find the end of the container directive in current paragraph
-      if (
-        lastChildInNode.type === 'text' &&
-        REGEX_END.test(lastChildInNode.value)
-      ) {
-        const lastChildInNodeText = lastChildInNode.value;
-        const matchedEndContent = lastChildInNodeText.slice(0, -3).trimEnd();
-        // eslint-disable-next-line max-depth
-        if (wrappedChildren.length) {
-          (wrappedChildren[0] as Paragraph).children.push({
-            type: 'text',
-            value: matchedEndContent,
-          });
-        } else if (matchedEndContent) {
-          wrappedChildren.push({
-            type: 'paragraph',
-            children: [
-              {
-                type: 'text',
-                value: matchedEndContent,
-              },
-            ],
-          });
-        }
-        const newChild = createContainer(type, title, wrappedChildren);
-        tree.children.splice(i, 1, newChild as RootContent);
-        i++;
-        continue;
-      }
-
-      if (lastChildInNode !== firstTextNode && wrappedChildren.length) {
-        // We don't find the end of the container directive in current paragraph
-        (wrappedChildren[0] as Paragraph).children.push(lastChildInNode);
-      }
-
-      // 2.3 The final case: has newline after the start of container, for example:
-      // ::: tip
-      //
-      // This is a tip
-      // :::
-
-      // All of the above cases need to crawl the children of the container directive node.
-      // In other word, We look for the next paragraph nodes and collect all the content until we find the end of the container directive
+      // Collect subsequent blocks through the closing marker.
       let j = i + 1;
       while (j < tree.children.length) {
         const currentParagraph = tree.children[j];
