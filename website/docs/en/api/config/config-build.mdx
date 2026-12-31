@@ -131,14 +131,14 @@ export default defineConfig({
 });
 ```
 
-### Default config
+## Debug the full configuration
 
-To inspect the default Rspack or Rsbuild config, set `DEBUG=rsbuild` when running `rspress dev` or `rspress build`:
+Set `DEBUG=rsbuild` when running `rspress dev` or `rspress build` to inspect the final Rsbuild and Rspack configurations, including your changes in `builderConfig`.
 
 ```bash
 DEBUG=rsbuild rspress dev
 ```
 
-After the command runs, Rspress creates `rsbuild.config.js` in the `doc_build` directory. The file contains the complete `builderConfig`.
+The terminal prints the paths to the configuration files. By default, the dev server writes `rsbuild.config.mjs` and `rspack.config.web.mjs` to `doc_build/.rsbuild/`. A production build can generate separate files for each environment, such as `rsbuild.config.web.mjs` and `rsbuild.config.node.mjs`.
 
 > See [Rsbuild - Debug Mode](https://rsbuild.rs/guide/debug/debug-mode) for more information about debugging Rsbuild.
