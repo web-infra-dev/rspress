@@ -45,6 +45,22 @@ import { Prompt } from '@rspress/core/theme';
 
 Prompt 内容可以折叠，点击卡片任意位置即可复制完整的 prompt 文本。
 
+:::tip
+如果 prompt 内容较长，可以将其放到单独的文件中，通过 `?raw` 导入使用：
+
+```mdx filename="index.mdx"
+import { Prompt } from '@rspress/core/theme';
+import promptText from './_prompt.txt?raw';
+
+<Prompt
+  title="一键创建 Rspress 项目"
+  description="复制这段 Prompt 发送给你的 AI Agent。"
+  prompt={promptText}
+/>
+```
+
+:::
+
 ## 自定义内容
 
 设置 `custom` 后，组件只保留 eyebrow 和外边框，内部内容由 MDX children 渲染。Custom Prompt 不包含复制和折叠功能。
@@ -62,22 +78,6 @@ Prompt 内容可以折叠，点击卡片任意位置即可复制完整的 prompt
 **hello** world
 
 </Prompt>
-
-:::tip
-如果 prompt 内容较长，可以将其放到单独的文件中，通过 `?raw` 导入使用：
-
-```mdx filename="index.mdx"
-import { Prompt } from '@rspress/core/theme';
-import promptText from './_prompt.txt?raw';
-
-<Prompt
-  title="一键创建 Rspress 项目"
-  description="复制这段 Prompt 发送给你的 AI Agent。"
-  prompt={promptText}
-/>
-```
-
-:::
 
 ## 和自定义主题一起使用
 
