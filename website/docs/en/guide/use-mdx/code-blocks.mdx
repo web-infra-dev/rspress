@@ -73,6 +73,12 @@ See [Customizing icons](/ui/icons/) to replace built-in file icons.
 
 You can use the `file="./path/to/file"` attribute without writing any code block content to reference the text from an external file.
 
+:::tip
+
+If a file in your docs directory is only used as a code example, start its name with `_` (for example, `_demo.tsx`). By default, Rspress [excludes these files from routing](./components.mdx#routing-convention).
+
+:::
+
 ### Relative paths
 
 Use relative paths starting with `./` or `../` to reference files relative to the current MDX file:
@@ -125,12 +131,6 @@ Use the `<root>/` prefix to reference files using absolute paths relative to the
 ````
 
 For example, if your project root is `/project`, then `<root>/src/components/Button.tsx` will resolve to `/project/src/components/Button.tsx`.
-
-:::tip
-
-When using external file code blocks, it's common to use them together with [route conventions](./components.mdx#routing-convention). Name files starting with `_`.
-
-:::
 
 ## Notation line highlight
 

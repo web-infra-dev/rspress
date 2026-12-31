@@ -857,6 +857,18 @@ format follows [`route.cleanUrls`](#routecleanurls).
 `route.cleanUrls` controls the preferred URL format used by generated links,
 while `route.cleanUrlsRedirect` only normalizes the browser address bar.
 
+Set `cleanUrlsRedirect` to `false` to disable browser URL normalization:
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    cleanUrlsRedirect: false,
+  },
+});
+```
+
 :::warning Client-side fallback
 
 This option runs after the requested page HTML and client runtime have loaded.
@@ -866,6 +878,16 @@ SEO. The hosting platform must still serve the correct Rspress page for the
 requested URL variant. Prefer a server-side redirect when available.
 
 :::
+
+For example, both `/zh/guide/start/introduction.html` and
+`/zh/guide/start/introduction/index.html` match
+`/zh/guide/start/introduction`; the final URL follows the configured
+`cleanUrls` format without losing the locale prefix.
+
+The canonical URL formats align with Cloudflare's
+[HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/).
+However, Cloudflare performs server-side HTTP redirects, while this option only
+updates the URL in the browser.
 
 #### With `cleanUrls: true`
 
@@ -902,28 +924,6 @@ Regular page routes use `.html`, while directory index routes use
 | `/folder/`           | `/folder/`    | `replaceState` to `/folder/index.html` |
 | `/folder/index`      | `/folder/`    | `replaceState` to `/folder/index.html` |
 | `/folder/index.html` | `/folder/`    | No update                              |
-
-For example, both `/zh/guide/start/introduction.html` and
-`/zh/guide/start/introduction/index.html` match
-`/zh/guide/start/introduction`; the final URL follows the configured
-`cleanUrls` format without losing the locale prefix.
-
-The canonical URL formats align with Cloudflare's
-[HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/).
-However, Cloudflare performs server-side HTTP redirects, while this option only
-updates the URL in the browser.
-
-Set `cleanUrlsRedirect` to `false` to disable browser URL normalization:
-
-```js
-import { defineConfig } from '@rspress/core';
-
-export default defineConfig({
-  route: {
-    cleanUrlsRedirect: false,
-  },
-});
-```
 
 ### route.localeRedirect
 
