@@ -87,6 +87,8 @@ import promptText from './_prompt.txt?raw';
 npx rspress eject Prompt
 ```
 
+导出的组件使用 SCSS 和 `clsx`。请[配置 Sass](/guide/basic/custom-theme#eject)，并按需安装 `clsx`。
+
 这会将组件复制到 `theme/components/Prompt`。自定义后，在 `theme/index.tsx` 中重新导出：
 
 ```tsx filename="theme/index.tsx"

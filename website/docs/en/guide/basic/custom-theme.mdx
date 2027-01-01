@@ -178,21 +178,35 @@ The [`Layout`](/ui/layout-components/layout) component is designed with a series
 
 ### Eject: Directly override the entire component \{#eject}
 
-Ejecting means fully replacing a built-in Rspress component with your own version. Rspress provides the [`rspress eject [component]`](../../api/commands.mdx#rspress-eject) command to copy built-in component source code locally so you can modify it directly:
+Use [`rspress eject`](../../api/commands.mdx#rspress-eject) to copy a built-in component into your theme. For example, to customize the entire document footer, run the following command.
 
-1. Run the CLI. Rspress ejects the specified component source code to the local `theme/components` directory without ejecting its dependencies.
+```bash
+npx rspress eject DocFooter
+```
 
-2. Update `theme/index.tsx` re-export:
+The command copies the component without installing its dependencies. Check the imports in the copied files. For components that import SCSS, such as `DocFooter`, install `@rsbuild/plugin-sass` and register it in your config if you haven’t already.
+
+```bash
+npm add -D @rsbuild/plugin-sass
+```
+
+```ts filename="rspress.config.ts"
+import { pluginSass } from '@rsbuild/plugin-sass';
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: { plugins: [pluginSass()] },
+});
+```
+
+Re-export your copy from `theme/index.tsx`, then edit `theme/components/DocFooter/index.tsx`.
 
 ```tsx filename="theme/index.tsx"
-// Assuming you ejected the DocFooter component
 export { DocFooter } from './components/DocFooter';
 export * from '@rspress/core/theme-original';
 ```
 
-3. Modify `theme/components/DocFooter.tsx` as needed to meet your requirements.
-
-Rspress components are split into fine-grained pieces to make ejecting practical. See which components can be ejected in [Layout Components](/ui/layout-components/).
+Run `rspress eject` without a component name to list the available components.
 
 :::warning Do you really need eject?
 

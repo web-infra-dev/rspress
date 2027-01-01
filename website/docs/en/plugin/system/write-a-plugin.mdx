@@ -8,7 +8,8 @@ This example injects a global component to show how to define and use plugins.
 
 ### 1. Define a plugin
 
-```tsx filename="plugin.ts"
+```ts filename="plugin.ts"
+import path from 'node:path';
 import type { RspressPlugin } from '@rspress/core';
 
 export function pluginExample(slug: string): RspressPlugin {
@@ -31,8 +32,6 @@ export function pluginExample(slug: string): RspressPlugin {
 ```
 
 ```tsx filename="Example.tsx"
-import React from 'react';
-
 const Example = () => {
   console.log(process.env.SLUG);
   return <div>Example</div>;
@@ -49,7 +48,7 @@ In the example above, we define a plugin named `plugin-example`. It defines a gl
 
 Register plugins via `plugins` in `rspress.config.ts`:
 
-```tsx filename="rspress.config.ts"
+```ts filename="rspress.config.ts"
 import { pluginExample } from './plugin';
 
 export default {

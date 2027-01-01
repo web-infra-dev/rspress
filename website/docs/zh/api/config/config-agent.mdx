@@ -33,7 +33,7 @@ export default defineConfig({
 
 :::warning
 
-如果代码不兼容 SSR，请设置 `llms: false` 并使用 [@rspress/plugin-llms](/plugin/official-plugins/llms) 作为备选方案。
+如果代码不兼容 SSG-MD，可以设置 `llms: false` 并使用 [@rspress/plugin-llms](/plugin/official-plugins/llms)。如果页面也无法在服务端渲染为 HTML，还需设置 [`ssg: false`](/api/config/config-basic#ssg)。
 
 :::
 

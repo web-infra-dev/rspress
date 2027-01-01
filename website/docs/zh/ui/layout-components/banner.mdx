@@ -12,7 +12,7 @@ overviewHeaders: []
 通过自定义 Layout 来使用 Banner 组件：
 
 ```tsx filename="theme/index.tsx"
-import { Layout as BasicLayout, Banner } from '@rspress/core/theme';
+import { Layout as BasicLayout, Banner } from '@rspress/core/theme-original';
 import { useLang } from '@rspress/core/runtime';
 
 const Layout = () => {
@@ -34,6 +34,7 @@ const Layout = () => {
 };
 
 export { Layout };
+export * from '@rspress/core/theme-original';
 ```
 
 ## 背景颜色 \{#background-colors}

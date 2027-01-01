@@ -204,7 +204,7 @@ Access pages by replacing the `.html` suffix with `.md`, e.g., `/guide/start/int
 
 :::warning
 
-If your code is incompatible with SSR, set `llms: false` and use [@rspress/plugin-llms](/plugin/official-plugins/llms).
+If Markdown rendering fails, set `llms: false` and use [@rspress/plugin-llms](/plugin/official-plugins/llms). If HTML rendering also fails because the code is incompatible with SSR, set [`ssg: false`](/api/config/config-basic#ssg) as well.
 
 :::
 

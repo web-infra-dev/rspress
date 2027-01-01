@@ -11,12 +11,17 @@ overviewHeaders: []
 
 通过 [自定义主题](/guide/basic/custom-theme) 来进行修改或覆盖。
 
-```tsx
-import { HomeHero as BasicHomeHero } from '@rspress/core/theme-original';
+```tsx filename="theme/index.tsx"
+import {
+  HomeHero as BasicHomeHero,
+  type HomeHeroProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeHero() {
-  return <BasicHomeHero />;
+export function HomeHero(props: HomeHeroProps) {
+  return <BasicHomeHero {...props} />;
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 `HomeHero` 组件会通过 [`useFrontmatter`](/ui/hooks/use-frontmatter) 读取 frontmatter 中的 `hero` 配置。关于 `hero` 的详细配置项，请参考 [Frontmatter 配置](/api/config/config-frontmatter#hero)。

@@ -697,6 +697,7 @@ export default defineConfig({
 `globalUIComponents` 的每一项可以是一个字符串，代表组件的文件路径；也可以是一个数组，第一项为组件的文件路径，第二项为组件的 props 对象，比如：
 
 ```ts filename="rspress.config.ts"
+import path from 'node:path';
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({

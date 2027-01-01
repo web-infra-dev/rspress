@@ -33,7 +33,7 @@ export default defineConfig({
 
 :::warning
 
-If your code is incompatible with SSR, set `llms: false` and use [@rspress/plugin-llms](/plugin/official-plugins/llms) as a fallback.
+If Markdown rendering fails, set `llms: false` and use [@rspress/plugin-llms](/plugin/official-plugins/llms). If HTML rendering also fails because the code is incompatible with SSR, set [`ssg: false`](/api/config/config-basic#ssg) as well.
 
 :::
 

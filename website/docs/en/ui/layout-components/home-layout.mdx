@@ -12,11 +12,16 @@ overviewHeaders: []
 Modify or override through [custom theme](/guide/basic/custom-theme):
 
 ```tsx filename="theme/index.tsx"
-import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+import {
+  HomeLayout as BasicHomeLayout,
+  type HomeLayoutProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeLayout() {
-  return <BasicHomeLayout />;
+export function HomeLayout(props: HomeLayoutProps) {
+  return <BasicHomeLayout {...props} />;
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 The `HomeLayout` component reads the `hero` and `features` configuration from frontmatter through [`useFrontmatter`](/ui/hooks/use-frontmatter). For detailed configuration options, refer to [Frontmatter Configuration](/api/config/config-frontmatter#hero).
@@ -26,11 +31,15 @@ The `HomeLayout` component reads the `hero` and `features` configuration from fr
 Use slot props to insert custom content before and after each section:
 
 ```tsx filename="theme/index.tsx"
-import { HomeLayout as BasicHomeLayout } from '@rspress/core/theme-original';
+import {
+  HomeLayout as BasicHomeLayout,
+  type HomeLayoutProps,
+} from '@rspress/core/theme-original';
 
-export default function HomeLayout() {
+export function HomeLayout(props: HomeLayoutProps) {
   return (
     <BasicHomeLayout
+      {...props}
       beforeHero={<div>Content before Hero</div>}
       afterHero={<div>Content after Hero</div>}
       beforeFeatures={<div>Content before Features</div>}
@@ -40,6 +49,8 @@ export default function HomeLayout() {
     />
   );
 }
+
+export * from '@rspress/core/theme-original';
 ```
 
 ## Props
