@@ -3,22 +3,25 @@ import { Border } from '../../components/Border';
 
 In the [docs directory](/api/config/config-basic#root), MDX fragments or React components must be excluded from routing with [route.exclude](/api/config/config-basic#routeexclude). For convenience, files starting with "\_" are excluded by default through [route.excludeConvention](/api/config/config-basic#routeexcludeconvention).
 
-You can also place components in adjacent directories outside the docs directory. For example:
+You can also put components outside the docs directory. In this example, `docs` and `components` are siblings, so Rspress only needs to exclude `_button.mdx` from routing.
 
 ```tree
-docs
-├── _button.mdx
-└── index.mdx
-components
-└── button.tsx
+my-project
+├── docs
+│   ├── index.mdx
+│   └── _button.mdx
+└── components
+    └── button.tsx
 ```
+
+From `docs/index.mdx`, use `./_button.mdx` for the fragment in the same directory and `../components/button` for the component one level up.
 
 <Tabs>
 <Tab label="docs/index.mdx">
 
 ```mdx
 import ButtonFragment from './_button.mdx';
-import Button from '../../components/button';
+import Button from '../components/button';
 
 <ButtonFragment />
 <Button />

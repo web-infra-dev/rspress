@@ -856,6 +856,18 @@ export default defineConfig({
 `route.cleanUrls` 控制生成链接所使用的首选 URL 格式，
 `route.cleanUrlsRedirect` 仅负责规范化浏览器地址栏。
 
+将 `cleanUrlsRedirect` 设置为 `false` 可以关闭浏览器 URL 规范化：
+
+```js filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    cleanUrlsRedirect: false,
+  },
+});
+```
+
 :::warning 客户端路由兜底
 
 该配置会在请求页面的 HTML 和客户端运行时代码加载后执行。它使用
@@ -864,6 +876,14 @@ CDN 的 canonical 重定向，尤其不能提供相同的 SEO 效果。托管平
 变体返回正确的 Rspress 页面；如果条件允许，建议优先配置服务端重定向。
 
 :::
+
+例如，`/zh/guide/start/introduction.html` 和
+`/zh/guide/start/introduction/index.html` 都会匹配
+`/zh/guide/start/introduction`，最终 URL 会遵循 `cleanUrls` 配置，并保留语言前缀。
+
+Canonical URL 格式与 Cloudflare 的
+[HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
+保持一致，但 Cloudflare 执行的是服务端 HTTP 重定向，本配置只会在浏览器中更新 URL。
 
 #### `cleanUrls: true`
 
@@ -898,26 +918,6 @@ CDN 的 canonical 重定向，尤其不能提供相同的 SEO 效果。托管平
 | `/folder/`           | `/folder/` | `replaceState` 到 `/folder/index.html` |
 | `/folder/index`      | `/folder/` | `replaceState` 到 `/folder/index.html` |
 | `/folder/index.html` | `/folder/` | 不更新                                 |
-
-例如，`/zh/guide/start/introduction.html` 和
-`/zh/guide/start/introduction/index.html` 都会匹配
-`/zh/guide/start/introduction`，最终 URL 会遵循 `cleanUrls` 配置，并保留语言前缀。
-
-Canonical URL 格式与 Cloudflare 的
-[HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
-保持一致，但 Cloudflare 执行的是服务端 HTTP 重定向，本配置只会在浏览器中更新 URL。
-
-将 `cleanUrlsRedirect` 设置为 `false` 可以关闭浏览器 URL 规范化：
-
-```js filename="rspress.config.ts"
-import { defineConfig } from '@rspress/core';
-
-export default defineConfig({
-  route: {
-    cleanUrlsRedirect: false,
-  },
-});
-```
 
 ### route.localeRedirect
 

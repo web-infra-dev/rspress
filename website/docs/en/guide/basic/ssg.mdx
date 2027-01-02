@@ -28,6 +28,10 @@ Rspress employs different rendering strategies depending on the mode: it uses Cl
 | Focus          | Debugging, HMR                   | Performance, SEO                       |
 | Preview Method | Access dev server directly       | `rspress preview`                      |
 
+:::tip
+If your code works in dev mode but throws errors in build mode, it is usually because SSG renders in a Node.js environment and cannot access browser APIs such as `window` or `document`. See ["Common Issues and Solutions"](#common-issues-and-solutions) below.
+:::
+
 ### Dev mode
 
 ```bash
@@ -35,10 +39,6 @@ rspress dev
 ```
 
 Dev mode uses **pure Client-Side Rendering (CSR)** without pre-rendering. This prioritizes iteration speed and Hot Module Replacement (HMR) capabilities.
-
-:::tip
-If your code works in dev mode but throws errors in build mode, it is usually because SSG renders in a Node.js environment and cannot access browser APIs such as `window` or `document`. See ["Common Issues and Solutions"](#common-issues-and-solutions) below.
-:::
 
 ### Build mode
 
