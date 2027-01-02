@@ -1,0 +1,144 @@
+---
+description: パスエイリアス、Rspack のオプション、Rsbuild プラグインなど、Rspress の Rsbuild 設定をカスタマイズする方法を説明します。
+---
+
+# ビルド設定 \{#build-config}
+
+Rspress は [Rsbuild](https://rsbuild.rs/) を使ってドキュメントサイトをビルドします。`builderConfig` を使うと、パスエイリアスの設定や Rsbuild プラグインの追加など、ビルドをカスタマイズできます。基盤の Rspack 設定を直接調整するには、`builderConfig.tools.rspack` を使用します。
+
+## builderConfig
+
+- **型**: `RsbuildConfig`
+- **デフォルト**: `undefined`（Rspress 組み込みの Rsbuild 設定を使用）
+
+Rsbuild の設定をカスタマイズします。詳しくは [Rsbuild - Config](https://rsbuild.rs/config/) を参照してください。
+
+- 例：[resolve.alias](https://rsbuild.rs/config/resolve/alias) でパスエイリアスを設定する場合：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    resolve: {
+      alias: {
+        '@common': './src/common',
+      },
+    },
+  },
+});
+```
+
+- 例：[tools.rspack](https://rsbuild.rs/config/tools/rspack) で webpack または Rspack のプラグインを登録するなど、Rspack の設定を変更する場合：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    tools: {
+      rspack: async config => {
+        const { default: ESLintPlugin } = await import('eslint-webpack-plugin');
+        config.plugins?.push(new ESLintPlugin());
+        return config;
+      },
+    },
+  },
+});
+```
+
+::: warning
+
+出力ディレクトリを変更するには、[outDir](/api/config/config-basic#outdir) を使用してください。
+
+:::
+
+## builderConfig.plugins
+
+- **型**: `RsbuildPlugin[]`
+- **デフォルト**: `undefined`（追加のプラグインなし）
+
+[Rsbuild プラグイン](https://rsbuild.rs/plugins/list/)を登録します。
+
+Rsbuild の豊富なプラグインエコシステムを活用して、ビルド機能を拡張できます。
+
+- 例：[@rsbuild/plugin-vue](https://rsbuild.rs/plugins/list/plugin-vue) で Vue SFC に対応する場合
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginVue } from '@rsbuild/plugin-vue';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [pluginVue()],
+  },
+});
+```
+
+- 例：[rsbuild-plugin-google-analytics](https://github.com/rstackjs/rsbuild-plugin-google-analytics) で Google Analytics を追加する場合
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [
+      pluginGoogleAnalytics({
+        // ご自身の Google タグ ID に置き換えてください
+        id: 'G-xxxxxxxxxx',
+      }),
+    ],
+  },
+});
+```
+
+- 例：[rsbuild-plugin-open-graph](https://github.com/rstackjs/rsbuild-plugin-open-graph) で Open Graph のメタタグを追加する場合
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [
+      pluginOpenGraph({
+        title: '私のサイト',
+        type: 'website',
+        // ...オプション
+      }),
+    ],
+  },
+});
+```
+
+組み込みプラグインの [@rsbuild/plugin-react](https://rsbuild.rs/plugins/list/plugin-react) を上書きし、プラグインのオプションをカスタマイズすることもできます。
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [
+      pluginReact({
+        // ...オプション
+      }),
+    ],
+  },
+});
+```
+
+## 最終的な設定をデバッグする \{#debug-the-full-configuration}
+
+`DEBUG=rsbuild` を付けて `rspress dev` または `rspress build` を実行すると、`builderConfig` での変更も含めた Rsbuild と Rspack の最終的な設定を確認できます。
+
+```bash
+DEBUG=rsbuild rspress dev
+```
+
+ターミナルに設定ファイルのパスが表示されます。デフォルトでは、開発サーバーは `doc_build/.rsbuild/` に `rsbuild.config.mjs` と `rspack.config.web.mjs` を書き出します。本番ビルドでは、`rsbuild.config.web.mjs` や `rsbuild.config.node.mjs` のように、環境ごとに別のファイルが生成されることがあります。
+
+> Rsbuild のデバッグについて詳しくは、[Rsbuild - デバッグモード](https://rsbuild.rs/guide/debug/debug-mode)を参照してください。

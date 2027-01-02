@@ -1,0 +1,42 @@
+---
+description: Markdown の内容を手順のブロックとしてレンダリングする Steps コンポーネントです。
+overviewHeaders: []
+---
+
+# Steps
+
+`Steps` は、Markdown の内容を段階的な手順のブロックとしてレンダリングします。
+
+## 使い方 \{#usage}
+
+import { Steps } from '@rspress/core/theme';
+
+<Steps>
+
+### ステップ 1 \{#step-1}
+
+ステップ 1 の内容。
+
+### ステップ 2 \{#step-2}
+
+> ステップ 2 の内容。
+
+</Steps>
+
+```mdx filename="index.mdx"
+import { Steps } from '@rspress/core/theme';
+
+<Steps>
+
+### ステップ 1
+
+ステップ 1 の内容。
+
+### ステップ 2
+
+> ステップ 2 の内容。
+
+</Steps>
+```
+
+`<Steps>` の直下に `h2` から `h6` の見出しを書くと、見出しごとに新しいステップが始まります。見出しの下の Markdown が、そのステップの本文になります。

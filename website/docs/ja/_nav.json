@@ -1,0 +1,45 @@
+[
+  {
+    "text": "ガイド",
+    "link": "/guide/start/introduction",
+    "activeMatch": "/guide/"
+  },
+  {
+    "text": "プラグイン",
+    "link": "/plugin/system/introduction",
+    "activeMatch": "/plugin/"
+  },
+  {
+    "text": "UI",
+    "link": "/ui/vars",
+    "activeMatch": "/ui/"
+  },
+  {
+    "text": "API",
+    "link": "/api/",
+    "activeMatch": "/api/"
+  },
+  {
+    "text": "ブログ",
+    "link": "/blog/",
+    "activeMatch": "/blog/"
+  },
+  {
+    "text": "バージョン",
+    "items": [
+      {
+        "text": "ショーケース",
+        "link": "/showcase",
+        "activeMatch": "/showcase"
+      },
+      {
+        "text": "変更履歴",
+        "link": "https://github.com/web-infra-dev/rspress/releases"
+      },
+      {
+        "text": "Rspress 1.x ドキュメント",
+        "link": "https://v1.rspress.rs/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,206 @@
+---
+description: 本番ビルド、静的リソースのプレフィックス、ベースパスの設定と、GitHub Pages、Netlify、Vercel などへの Rspress サイトのデプロイ方法を説明します。
+---
+
+# デプロイ \{#deployment}
+
+このページでは、開発が完了した Rspress プロジェクトをデプロイする方法を説明します。通常、次の手順で進めます。
+
+- 本番用の出力をビルドしてプレビューする。
+- 静的アセットのプレフィックスを設定する。
+- プロジェクトのベースパスを設定する。
+- デプロイ先のプラットフォームを選ぶ。
+
+## ビルドとプレビュー \{#build-and-preview}
+
+デプロイの前に、本番用にビルドし、ローカルでプレビューして動作を確認します。Rspress プロジェクトでは、次の `scripts` コマンドを使用します。
+
+```json
+{
+  "scripts": {
+    "build": "rspress build",
+    "preview": "rspress preview"
+  }
+}
+```
+
+:::tip ヒント
+
+プレビューのポートは `--port` で指定できます。例：`rspress preview --port 8080`
+
+:::
+
+デフォルトでは、最終的な出力はプロジェクトのルート直下の `doc_build` ディレクトリに書き込まれます。このディレクトリの内容をデプロイしてください。
+
+## 静的リソースのプレフィックス設定 \{#static-resource-prefix-configuration}
+
+デプロイする出力は、HTML ファイルと静的アセットの 2 つに分けられます。HTML ファイルは出力ディレクトリにあるページのファイルで、サーバーにデプロイします。
+
+静的アセットは、出力ディレクトリの `static` ディレクトリにあり、サイトに必要な JavaScript、CSS、画像などが含まれます。HTML ファイルと同じサーバーではなく CDN から配信する場合は、HTML から CDN の URL を正しく参照できるよう、静的アセットのプレフィックスを設定します。`builderConfig.output.assetPrefix` を使用します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    output: {
+      assetPrefix: 'https://cdn.com/',
+    },
+  },
+});
+```
+
+これで、HTML 内の静的アセットの参照に自動的にプレフィックスが付きます。
+
+```html
+<script src="https://cdn.com/static/js/app.123.js"></script>
+```
+
+## プロジェクトのベースパス設定 \{#project-base-path-configuration}
+
+サブパスにデプロイする場合は `base` を設定します。たとえば、サイトを `https://foo.github.io/bar/` にデプロイする場合は、`base` を `"/bar/"` に設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  base: '/bar/',
+});
+```
+
+詳しくは [`base` の設定リファレンス](/api/config/config-basic#base)を参照してください。
+
+## デプロイ先のプラットフォーム \{#deployment-platforms}
+
+上記の設定が終わったら、出力をホスティングプラットフォームにデプロイします。Zephyr、GitHub Pages、Netlify、Vercel、Kinsta などがよく使われます。以下でいくつかの例を紹介します。
+
+### Zephyr Cloud でデプロイする \{#deploy-with-zephyr-cloud}
+
+[Zephyr Cloud](https://zephyr-cloud.io) は設定不要のデプロイプラットフォームです。ビルドプロセスに直接組み込まれ、グローバルなエッジ配信を提供します。
+
+#### デプロイ方法 \{#how-to-deploy}
+
+[zephyr-rspress-plugin](https://www.npmjs.com/package/zephyr-rspress-plugin) の手順に従ってください。
+
+ビルド中に Rspress のドキュメントサイトが自動的にデプロイされ、デプロイ先の URL が発行されます。
+
+Zephyr Cloud は、アセットの最適化、グローバルな CDN 配信、自動ロールバックを行います。
+
+### GitHub Actions でデプロイする \{#deploy-via-github-actions}
+
+プロジェクトを GitHub でホストしている場合は、GitHub Pages にデプロイできます。GitHub Pages は GitHub の静的ホスティングサービスで、自分でサーバーを運用する必要はありません。
+
+#### 1. ワークフローファイルを作成する \{#1-create-workflow-file}
+
+プロジェクトのルートに `.github/workflows/deploy.yml` を作成し、次の内容を記述します。
+
+```yml
+name: Deploy Rspress site to Pages
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # ビルドジョブ
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # lastUpdated を有効にしていない場合は不要
+      - uses: pnpm/action-setup@v3 # pnpm は任意ですが推奨です。npm / yarn も使用できます
+        with:
+          version: 8
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Install dependencies
+        run: pnpm install
+      - name: Build with Rspress
+        run: |
+          pnpm run build
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: doc_build
+
+  # デプロイジョブ
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    name: Deploy
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+#### 2. GitHub Actions を設定する \{#2-configure-github-actions}
+
+リポジトリの設定で `Pages` セクションを開き、デプロイ元に `GitHub Actions` を選択します。
+
+#### 3. main ブランチにプッシュする \{#3-push-code-to-main-branch}
+
+`main` ブランチにプッシュすると、GitHub Actions がデプロイのワークフローを自動的に実行します。進行状況は `Actions` タブで確認できます。デプロイが完了したら、`https://<username>.github.io/<repository>/` でサイトにアクセスできます。
+
+### Netlify でデプロイする \{#deploy-via-netlify}
+
+Netlify は Web アプリケーションのデプロイプラットフォームです。自分でサーバーを運用せずに、Rspress サイトをデプロイできます。
+
+#### 基本設定 \{#basic-configuration}
+
+Netlify にデプロイするには、GitHub リポジトリをインポートし、次の 2 つのフィールドを設定します。
+
+- `Build command`: プロジェクトのビルドコマンド。例：`npm run build`
+- `Publish directory`: 出力ディレクトリ。通常は `doc_build`
+
+`Deploy site` をクリックするとデプロイされます。
+
+#### カスタムドメインの設定 \{#configure-custom-domain}
+
+カスタムドメインを割り当てるには、Netlify の `Domain management` セクションで設定します。詳しくは [Netlify の公式ドキュメント](https://docs.netlify.com/domains-https/custom-domains/)を参照してください。
+
+### Kinsta の静的サイトホスティングにデプロイする \{#deploy-to-kinsta-static-site-hosting}
+
+Rspress サイトは [Kinsta](https://kinsta.com/static-site-hosting/) にデプロイできます。
+
+1. ログインするかアカウントを作成し、[MyKinsta](https://my.kinsta.com/) のダッシュボードを開きます。
+
+2. Git プロバイダーで Kinsta を認可します。
+
+3. 左サイドバーで **Static Sites** を選択し、**Add sites** を押します。
+
+4. デプロイするリポジトリとブランチを選択します。
+
+5. ビルド設定では、**Build command**、**Node version**、**Publish directory** が自動入力されます。入力されない場合は、次の値を使用してください。
+   - Build command: `npm run build`
+   - Node version: `22.12.0`
+   - Publish directory: `doc_build`
+
+6. **Create site** をクリックします。
+
+## トラブルシューティング \{#troubleshooting}
+
+### 再読み込みするとページが 404 になる \{#page-shows-404-after-refresh}
+
+サイト内の移動は正常でも、再読み込みすると 404 になる場合は、SSG のドキュメントの[「再読み込みするとページが 404 になる」](/guide/basic/ssg#refresh-404)を参照してください。

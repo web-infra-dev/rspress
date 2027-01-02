@@ -1,0 +1,141 @@
+---
+description: 複数の内容のパネルを切り替える Tabs コンポーネントです。グループの同期に対応しています。
+overviewHeaders: []
+---
+
+# Tabs/Tab
+
+`Tabs` と `Tab` は、複数の内容のパネルを切り替えます。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx" preview
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs>
+  <Tab label="タブ 1">タブ 1 の内容</Tab>
+  <Tab label="タブ 2">タブ 2 の内容</Tab>
+</Tabs>
+```
+
+## コードブロック \{#code-blocks}
+
+````mdx filename="index.mdx" preview
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs>
+<Tab label="タブ 1">
+
+```tsx filename="src/index.mjs"
+import foo from 'foo';
+import bar from 'bar';
+```
+
+</Tab>
+<Tab label="タブ 2">
+
+```tsx filename="src/index.cjs"
+const foo = require('foo');
+const bar = require('bar');
+```
+
+</Tab>
+</Tabs>
+````
+
+## グループの同期 \{#group-synchronization}
+
+同じ `groupId` を使うと、複数の `Tabs` の間でアクティブなタブが同期されます。
+
+```mdx filename="index.mdx" preview
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs groupId="package-manager">
+  <Tab label="npm">npm install rspress</Tab>
+  <Tab label="pnpm">pnpm add rspress</Tab>
+</Tabs>
+
+<Tabs groupId="package-manager">
+  <Tab label="npm">npm run dev</Tab>
+  <Tab label="pnpm">pnpm dev</Tab>
+</Tabs>
+```
+
+## ラベルのカスタマイズ \{#custom-labels}
+
+各 `Tab` の `label` で、独自のタブラベルをレンダリングできます。
+
+```mdx filename="index.mdx" preview
+import {
+  IconGithub,
+  IconGitlab,
+  SvgWrapper,
+  Tab,
+  Tabs,
+} from '@rspress/core/theme';
+
+<Tabs>
+  <Tab
+    label={
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <SvgWrapper icon={IconGithub} width={16} height={16} />
+        GitHub
+      </span>
+    }
+  >
+    GitHub リポジトリの設定
+  </Tab>
+  <Tab
+    label={
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <SvgWrapper icon={IconGitlab} width={16} height={16} />
+        GitLab
+      </span>
+    }
+  >
+    GitLab プロジェクトの設定
+  </Tab>
+</Tabs>
+```
+
+## ラベルと内容を分ける \{#separate-labels-and-content}
+
+`values` を使うと、タブのラベルをパネルの内容と分けて定義できます。各項目で `value` を指定し、対応する `<Tab value="...">` に内容を書きます。`defaultValue` で、最初に選択するタブを `value` で指定できます。
+
+```mdx filename="index.mdx" preview
+import { Tab, Tabs } from '@rspress/core/theme';
+
+<Tabs
+  defaultValue="apple"
+  values={[
+    { label: 'りんご', value: 'apple' },
+    { label: 'オレンジ', value: 'orange' },
+    { label: 'バナナ', value: 'banana' },
+  ]}
+>
+  <Tab value="apple">これはりんごです 🍎</Tab>
+  <Tab value="orange">これはオレンジです 🍊</Tab>
+  <Tab value="banana">これはバナナです 🍌</Tab>
+</Tabs>
+```
+
+## Props
+
+```ts
+interface TabsProps {
+  children: React.ReactNode;
+  values?: Array<{ label: React.ReactNode; value: string }>;
+  defaultIndex?: number;
+  defaultValue?: string;
+  groupId?: string;
+  tabPosition?: 'left' | 'center';
+}
+
+interface TabProps {
+  label?: React.ReactNode;
+  value?: string;
+  children: React.ReactNode;
+}
+```
+
+`label` には、レンダリング可能な任意の React ノードを指定でき、アイコンや独自のマークアップを含められます。最初に選択するタブは、`defaultIndex` ではインデックスで、`defaultValue` では `value` で指定します。`groupId` は複数の `Tabs` の選択を同期し、`tabPosition` はタブリストの配置を設定します。

@@ -1,0 +1,126 @@
+---
+date: 2026-08-03
+authors: ['sooniter']
+description: '末尾のスラッシュが相対リンクを壊す実例と、Rspress での対処方法を紹介します。'
+sidebar: false
+pageType: doc
+---
+
+_2026 年 8 月 3 日_
+
+# 静的サイトにおける末尾のスラッシュ問題 \{#the-trailing-slash-problem-in-static-sites}
+
+## 問題の発見 \{#discovering-the-problem}
+
+話は、ある Rspress ユーザーが実際に遭遇した問題から始まります。
+
+そのユーザーは `/next/` にサイトをデプロイし、トップページで相対リンクを使っていました。
+
+```html
+<a href="./guide/start/quick-start">クイックスタート</a>
+```
+
+ドメインのルートでは、URL の末尾に `/` があってもなくてもリンクは機能しました。`/next/` にアクセスした場合も、正しく解決されました。
+
+```text
+/next/guide/start/quick-start
+```
+
+しかし、`/next` にアクセスすると、リンクは次のように解決されました。
+
+```text
+/guide/start/quick-start
+```
+
+ページ自体は正常に読み込まれたのに、なぜ相対リンクから `/next` が失われたのでしょうか。
+
+この問題をきっかけに、末尾のスラッシュには実際どのような違いがあるのか、という疑問が生まれました。
+
+### ルート URL は特別 \{#the-root-url-is-a-special-case}
+
+[RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-6.2.3) は、HTTP(S) の URL では空のパスが `/` と等価であると定めています。そのため、`https://example.com` と入力しても、ブラウザは `GET /` を送信します。
+
+### 末尾のスラッシュは相対 URL の解決を変える \{#a-trailing-slash-changes-relative-url-resolution}
+
+ブラウザは、現在のページの URL を基準に相対リンクを解決します。`/next` では最後のセグメントを現在のリソース名とみなしますが、`/next/` では現在のリソースがディレクトリの中にあるとみなします。
+
+```js
+new URL('./guide/start', 'https://example.com/next').pathname;
+// => /guide/start
+
+new URL('./guide/start', 'https://example.com/next/').pathname;
+// => /next/guide/start
+```
+
+クライアント側のルーターでは、通常、Web サーバーのファイル検索より URL の照合が緩やかです。たとえば [React Router](https://github.com/remix-run/react-router/blob/react-router%407.18.2/packages/react-router/lib/router/utils.ts#L1576-L1578) は、デフォルトではパスの末尾の `/` の有無を区別しません。そのため、次の 2 つの URL は、パスが `/guide` の同じルートに一致します。
+
+- `/guide`
+- `/guide/`
+
+この緩やかな動作はルートの照合にだけ適用され、クライアントが URL を自動的に正規化するわけではありません。React Router は `.html` を取り除いたり、`/index.html` をディレクトリのインデックスとして扱ったりしません。`/guide.html` や `/guide/index.html` にアクセスできるかどうかは、フレームワークや Web サーバーの追加の処理によって決まります。
+
+つまり、「ページが読み込まれる」ことと「相対リンクが正しく解決される」ことは別の問題です。緩やかな照合は、クライアントがルートを見つけるのを助けるだけで、アドレスバーの URL は更新しません。アドレスバーが `/next` である限り、ブラウザは上記の最初のルールで相対パスを解決します。
+
+この違いは、URL のパスがファイルシステムに対応付けられることが多かった、初期の Web に由来します。次の URL は、2 つの異なる静的な出力を指すことがあります。
+
+```text
+/guide.html       -> dist/guide.html
+/guide/           -> dist/guide/index.html
+```
+
+URL がディレクトリを指す場合、Web サーバーは通常、末尾にスラッシュを付けてから `index.html` を探します。最近のホスティング環境では、リライトを使って複数の URL で同じページを配信できますが、ブラウザによる相対リンクの解決方法は変わりません。
+
+## 問題の解決 \{#solving-the-problem}
+
+重要なのは、アドレスバーの現在の URL を、サイトが生成する優先 URL と一致させることです。
+
+Rspress の [`route.cleanUrls`](/api/config/config-basic#routecleanurls) は、生成される URL に `.html` 拡張子を含めるかどうかを制御します。ただし、影響するのは Rspress が生成するリンクだけです。ユーザーがブックマーク、検索結果、外部サイトから `/guide.html` や `/guide/` などの別の形式でアクセスすることは防げません。
+
+そこで、Rspress はバージョン 2.1.0 で `route.cleanUrlsRedirect` を導入しました。クライアントの起動時に、まず実際のルートを照合し、`history.replaceState` でアドレスバーを `cleanUrls` で選択した形式に更新します。たとえば `cleanUrls: true` の場合は次のようになります。
+
+- `/guide.html`、`/guide/`、`/guide/index.html` → `/guide`
+- `/reference/index.html` → `/reference/`
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    // Rspress 2.1.0 以降、どちらのオプションもデフォルトで有効です。
+    cleanUrls: true,
+    cleanUrlsRedirect: true,
+  },
+});
+```
+
+正規化はページのレンダリング前に行われ、ページは再読み込みされません。サイトの `base`、クエリ、ハッシュ、既存の履歴の状態も維持されます。冒頭の例では、Rspress がレンダリング前に `/next` を `/next/` に変更するため、相対リンクが `/next/` の外に出ることはなくなります。
+
+Rspress 2.1.0 以降、`cleanUrls` と `cleanUrlsRedirect` はどちらもデフォルトで有効です。クライアント側の正規化だけでは、サーバー側の 301/308 リダイレクトを完全に置き換えたり、URL の重複による SEO の問題を解決したりすることはできませんが、URL の形式の不一致によるアプリケーションのエラーは防げます。
+
+URL の変換ルールの全体と設定の詳細は、[`route.cleanUrlsRedirect` の API ドキュメント](/api/config/config-basic#routecleanurlsredirect)を参照してください。
+
+### ベストプラクティス \{#best-practices}
+
+URL は、もはやディスク上のファイルに直接対応している必要はありません。末尾にスラッシュを付けるかどうかは方針の問題であり、正誤の問題ではありません。ただし、ブラウザと検索エンジンは、今でも `/about` と `/about/` を 2 つの異なる URL として扱います。
+
+アプリケーションのエラーを防ぎ、同じページが複数の URL でインデックスされるのを避けるには、次のようにします。
+
+1. **サーバー：**301/308 リダイレクトで `/about` と `/about/` を 1 つの優先 URL にまとめます。`/about.html` や `/about/index.html` などの形式も同時に処理できます。たとえば Cloudflare Workers Static Assets は、デフォルトで [`auto-trailing-slash`](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) に対応しています。通常の HTML ファイルは `/file`、ディレクトリのインデックスは `/folder/` を使用し、その他の形式は対応する正規 URL に 307 でリダイレクトされます。
+2. **クライアント：**`cleanUrls` を有効にし、クライアント側のリダイレクトを代替手段として残します。ホスティング環境でリダイレクトを設定できない場合は、ページのできるだけ早い段階でクライアントが優先 URL を書き込めます。ただし、HTML と JavaScript の読み込み後に実行されるため、サーバー側のリダイレクトを完全には置き換えられません。
+
+**すべての URL の出どころを一致させる：**内部リンク、canonical URL、サイトマップ、共有用の URL は、すべて優先する形式を使用します。その他の形式は、301/308 レスポンスで優先 URL にリダイレクトします。
+
+**最終チェック：**
+
+- `/file` と `/file/` が、独立した 2 つの URL として同じ内容を返さないこと。
+- 公開 URL、静的な出力、Rspress の設定、CDN のルールが、末尾のスラッシュについて同じ方針に従っていること。
+
+## 参考資料 \{#references}
+
+- [RFC 3986: URI Generic Syntax](https://www.rfc-editor.org/rfc/rfc3986)
+- [URL Standard](https://url.spec.whatwg.org/)
+- [Apache HTTP Server: DirectorySlash](https://httpd.apache.org/docs/current/mod/mod_dir.html#directoryslash)
+- [Cloudflare Workers: HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)
+- [React Router: Path matching](https://github.com/remix-run/react-router/blob/react-router%407.18.2/packages/react-router/lib/router/utils.ts#L1576-L1578)
+- [Google Search Central: To slash or not to slash](https://developers.google.com/search/blog/2010/04/to-slash-or-not-to-slash)
+- [Why does the trailing-slash matter? A (very) short history](https://kentgigger.com/posts/why-does-the-trailing-slash-matter-a-short-history)

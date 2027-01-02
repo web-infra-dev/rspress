@@ -1,0 +1,52 @@
+---
+description: Rspress のテーマプリセットをプレビューし、ドキュメントサイトに適用するための AI Agent 用プロンプトをコピーできます。
+---
+
+# プリセット \{#presets}
+
+Rspress の[テーマのカスタマイズ](/guide/basic/custom-theme)機能を試してみましょう。このページでは、テーマプリセットを紹介しています。プリセットをクリックするとサイトの外観が切り替わり、ドキュメントに合うスタイルを選べます。
+
+import { ThemePresetSwitcher } from '../../components/ThemePresetSwitcher';
+import { ThemePresetContent } from '../../components/ThemePresetContent';
+
+<ThemePresetSwitcher />
+
+プレビューは、他のページに移動しても維持されます。デフォルトのプリセットに戻すには **Rspress** を選択します。フローティングツールバーの **リセット** を使うと、CSS の変更をすべて消去できます。ページを再読み込みしてもプレビューは解除されます。
+
+<ThemePresetContent presetId="ruixen">
+
+## Ruixen
+
+[Ruixen UI](https://ruixen.com/docs/components/card-carousel-hero) のドキュメントのレイアウトから着想を得たプリセットです。3 カラムのレイアウト、Geist フォント、サイドバーの余白、目次のリンク、ドキュメントの見出し、番号付きの手順、コードタブを再現しています。ライトとダークの配色を含み、Rspress のレスポンシブなナビゲーションも維持しています。Ruixen UI は [MIT License](https://github.com/raycanvas-ai/ruixen.com/blob/main/LICENSE.md) で提供されています。
+
+スタイルシートは [CSS 変数](/ui/vars)と組み込みの BEM クラス名を使用しています。通常のカスタムテーマのエントリーでパンくずリストを追加し、CSS で組み込みの目次のスタイルを変更しています。読書の進捗、編集、トップに戻る操作はそのまま使えます。エントリーは、スタイルシートをインポートし、スロットを使ってデフォルトのレイアウトをラップし、組み込みコンポーネントを再エクスポートします。このサイトでも同じソースフォルダーをプレビューしています。
+
+CSS は、バージョンを固定したフォント CDN から Geist と Geist Mono を読み込みます。2 つの `@font-face` の URL を置き換えると、フォントを自分でホストできます。
+
+</ThemePresetContent>
+
+<ThemePresetContent presetId="mint">
+
+## Mint
+
+[Mintlify の Mint テーマ](https://mint.mintlify.site)から着想を得たプリセットです。セクションのリンクをサイドバーの上にまとめ、現在のページを緑色で強調します。記事には角の丸いコピーボタンがあり、目次ではアクティブな見出しの横に細いマーカーが表示されます。
+
+</ThemePresetContent>
+
+<ThemePresetContent presetId="sequoia">
+
+## Sequoia
+
+[Mintlify の Sequoia テーマ](https://sequoia.mintlify.site)から着想を得たプリセットです。セクションのタブを 2 段目のナビゲーションに配置し、細い区切り線でサイドバー、記事、番号付きの目次を分けています。スマートフォンでは、メニューを開いてセクションを切り替えたり、記事の上にある目次を展開したりできます。
+
+</ThemePresetContent>
+
+## プリセットを使う \{#use-a-preset}
+
+テーマを選び、**プロンプトをコピー** をクリックします。Rspress プロジェクトで AI Agent にプロンプトを貼り付けてください。既存の内容とカスタマイズを保ちながらテーマを適用するための手順と、公式リソースが含まれています。
+
+Rspress は、Ruixen、Mint、Sequoia のプリセットのコードを [MIT License](https://github.com/web-infra-dev/rspress/blob/main/LICENSE) で配布しています。プリセットをコピーする際は、著作権表示と許諾表示を残してください。
+
+## 配色をカスタマイズする \{#customize-the-colors}
+
+ライトとダークの両方の外観について、プリセットの [CSS 変数](/ui/vars)を好みの色に調整するよう Agent に依頼してください。その他のカスタマイズ方法は[カスタムテーマ](/guide/basic/custom-theme)を参照してください。

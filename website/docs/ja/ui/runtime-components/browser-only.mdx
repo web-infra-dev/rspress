@@ -1,0 +1,55 @@
+---
+description: ハイドレーション後にブラウザでのみ内容をレンダリングする BrowserOnly コンポーネントです。
+overviewHeaders: []
+---
+
+# BrowserOnly
+
+Rspress は、ビルド時に React のコードを HTML へ静的にレンダリングします。つまり、コードは `window`、`document`、`localStorage` などのブラウザのグローバルオブジェクトが存在しない Node.js 環境で実行されます。
+
+コンポーネントやサードパーティライブラリがこれらのブラウザ専用 API に依存している場合は、[静的サイト生成（SSG）](/guide/basic/ssg)の対象から外す必要があります。`BrowserOnly` は、SSG 中はフォールバックをレンダリングし、ブラウザでハイドレーションが完了した後にのみ children をレンダリングします。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx"
+import { BrowserOnly } from '@rspress/core/runtime';
+
+<BrowserOnly fallback={<div>読み込み中...</div>}>
+  {async () => {
+    const { LibComponent } = await import('some-lib-that-accesses-window');
+    return <LibComponent {...props} />;
+  }}
+</BrowserOnly>
+```
+
+import { BrowserOnly } from '@rspress/core/runtime';
+
+<BrowserOnly fallback={<div>読み込み中...</div>}>
+  {() => {
+    return (
+      <>{`LibComponent は BrowserOnly を通じて \`window.location.pathname\` にアクセスできます：${window.location.pathname}`}</>
+    );
+  }}
+</BrowserOnly>
+
+## children が関数でなければならない理由 \{#why-must-children-be-a-function}
+
+`BrowserOnly` の `children` は、React ノードを返す関数でなければなりません。JSX 要素ではなく関数である点に注意してください。これは意図的な設計です。
+
+次の誤ったコードを考えてみましょう。
+
+```mdx
+import { BrowserOnly } from '@rspress/core/runtime';
+
+<BrowserOnly>
+  {/* 誤った例です。SSG 中に `window` が評価されてしまいます */}
+  <span>現在の URL: {window.location.href}</span>
+</BrowserOnly>
+;
+```
+
+children に JSX を直接渡すと、React は JSX ツリーを構築する際に、内部の式を評価します。この時点では `window` などのブラウザのオブジェクトが利用できないため、エラーになります。children を関数にすると、式は事前に評価されません。BrowserOnly がブラウザで実行されていることを確認した後にのみ実行されるため、SSR 中のブラウザ API へのアクセスを避けられます。
+
+## 仕組み \{#how-it-works}
+
+`BrowserOnly` は、SSR の互換性の問題を避けるために [`browser()`](https://react.dev/reference/react-dom/browser)（古いバージョンの React では `useEffect`）を使用しています。

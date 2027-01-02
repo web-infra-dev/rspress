@@ -1,0 +1,118 @@
+---
+description: ドキュメント内に小さなインラインラベルを表示する Badge コンポーネントです。複数の種類とスタイルに対応しています。
+overviewHeaders: []
+---
+
+import { Badge } from '@rspress/core/theme';
+
+# Badge
+
+Badge コンポーネントは、小さなインラインバッジを表示します。
+
+## 使い方 \{#usage}
+
+```mdx filename="index.mdx"
+import { Badge } from '@rspress/core/theme';
+
+<Badge text="NEW" type="info" />
+```
+
+<Badge text="NEW" type="info" />
+
+## 種類 \{#types}
+
+Badge コンポーネントには、色の異なる 4 つの種類があります。
+
+```mdx preview filename="index.mdx"
+import { Badge } from '@rspress/core/theme';
+
+<Badge text="tip" type="tip" />
+<Badge text="info" type="info" />
+<Badge text="warning" type="warning" />
+<Badge text="danger" type="danger" />
+```
+
+## アウトラインスタイル \{#outline-style}
+
+```mdx preview filename="index.mdx"
+import { Badge } from '@rspress/core/theme';
+
+<Badge text="tip" type="tip" outline />
+<Badge text="info" type="info" outline />
+<Badge text="warning" type="warning" outline />
+<Badge text="danger" type="danger" outline />
+```
+
+## children のカスタマイズ \{#custom-children}
+
+`children` を使うと、バッジ内に独自の内容をレンダリングできます。
+
+```mdx preview filename="index.mdx"
+import { Badge, IconSearch, SvgWrapper } from '@rspress/core/theme';
+
+<Badge type="tip">
+  <img
+    style={{ height: '18px' }}
+    src="https://assets.rspack.rs/rspress/rspress-logo.svg"
+  />
+  <span>Rspress</span>
+</Badge>
+
+<Badge type="info">
+  <SvgWrapper icon={IconSearch} />
+  <span>検索</span>
+</Badge>
+```
+
+## テキスト内での使用 \{#inline-with-text}
+
+Badge は文中でも使用できます。
+
+```mdx preview filename="index.mdx"
+import { Badge } from '@rspress/core/theme';
+
+テキスト内での使用 <Badge text="New" />
+```
+
+## 見出しでの使用 \{#in-headings}
+
+Badge は見出しでも使用できます。
+
+```mdx
+##### H5 見出し <Badge text="Info" type="info" />
+
+#### H4 見出し <Badge text="Warning" type="warning" />
+
+### H3 見出し <Badge text="Danger" type="danger" />
+```
+
+##### H5 見出し <Badge text="Info" type="info" /> \{#h5-heading}
+
+#### H4 見出し <Badge text="Warning" type="warning" /> \{#h4-heading}
+
+### H3 見出し <Badge text="Danger" type="danger" /> \{#h3-heading}
+
+## Props
+
+```ts
+interface BadgeProps {
+  /**
+   * バッジ内に表示する内容。文字列または React ノードを指定できます。
+   */
+  children?: React.ReactNode;
+  /**
+   * バッジの種類。色とスタイルが決まります。
+   * @default 'tip'
+   */
+  type?: 'tip' | 'info' | 'warning' | 'danger';
+  /**
+   * バッジ内に表示するテキスト（後方互換性のため）。
+   */
+  text?: string;
+  /**
+   * バッジをアウトラインスタイルで表示するかどうか。
+   * @default false
+   */
+  outline?: boolean;
+}
+```

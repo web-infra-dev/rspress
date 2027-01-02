@@ -1,0 +1,485 @@
+---
+description: '@rspress/plugin-preview で、MDX のコードブロックやローカルファイルのコンポーネントをプレビューする方法を、iframe プレビューモードも含めて説明します。'
+---
+
+# @rspress/plugin-preview <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-preview" />
+
+import { SourceCode, PackageManagerTabs, Tabs, Tab } from '@rspress/core/theme';
+
+MDX ファイルのコードブロックにあるコンポーネントをプレビューします。コンポーネントライブラリのドキュメントに便利です。
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-preview -D" />
+
+## 使い方 \{#usage}
+
+### 1. プラグインをインストールする \{#1-install-the-plugin}
+
+まず、次の設定を追加します。
+
+```ts filename="rspress.config.ts" twoslash
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
+
+export default defineConfig({
+  plugins: [pluginPreview()],
+});
+```
+
+### 2. mdx ファイルで使用する \{#2-use-in-mdx-files}
+
+MDX ファイルで ` ```tsx preview ` 構文を使用します。
+
+````mdx filename="example.mdx"
+```tsx preview
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx preview
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+:::tip
+
+1. 現在は `.mdx` ファイルでのみ動作します。
+2. コンポーネントをデフォルトエクスポートすると、Rspress が自動的にレンダリングします。
+
+:::
+
+### 3. 別のファイルにコンポーネントのコードを書く（任意） \{#3-write-component-code-in-other-files-optional}
+
+MDX のコードブロックにコードを直接書く代わりに、[ファイルコードブロック](../../guide/use-mdx/code-blocks.mdx#file-code-block)と組み合わせて、サンプルコードを別のファイルに置くこともできます。
+
+````mdx filename="example.mdx"
+```tsx file="./_demo.tsx" preview
+
+```
+````
+
+```tsx filename="_demo.tsx" file="./_demo.tsx"
+
+```
+
+次のようにレンダリングされます。
+
+```tsx file="./_demo.tsx" preview
+
+```
+
+## iframe プレビューモードを使う \{#preview-mode}
+
+このプラグインは複数のプレビューモードに対応しています。`preview="..."` メタ情報で切り替えられます。たとえば、` ```tsx preview="iframe-follow" ` を使うと [iframe-follow](#previewiframe-follow) モードになります。
+
+` ```tsx preview` は ` ```tsx preview="{defaultPreviewMode}"` と同等で、[defaultPreviewMode](#defaultpreviewmode) の設定によって決まります。
+
+:::tip
+
+iframe プレビューモードでは、コンパイル環境と実行環境が分離されます。
+
+1. コンパイル環境の分離：コードブロックのサンプルコードは、独立した Rsbuild インスタンスのエントリーとしてコンパイルされます。Sass/Less の変数などのセットアップを注入できます。
+
+2. 実行環境の分離：ドキュメントサイトとのスタイルの競合を避けられ、コンポーネントライブラリ独自の `base.css` を読み込めます。
+
+:::
+
+### `preview="internal"`
+
+`"internal"` はデフォルトのプレビューモードで、コンポーネントがドキュメント内に直接レンダリングされます。
+
+構文：
+
+````mdx filename="example.mdx"
+```tsx file="./_demo.tsx" preview
+
+```
+````
+
+または
+
+````mdx filename="example.mdx"
+```tsx file="./_demo.tsx" preview="internal"
+
+```
+````
+
+レンダリング結果：
+
+```tsx file="./_demo.tsx" preview="internal"
+
+```
+
+### `preview="iframe-follow"`
+
+コードブロックの右側に、内容の流れに沿った iframe のプレビュー領域を表示します。幅の広い画面では、コードとプレビューの間の区切り線をドラッグしてプレビューのサイズを変更できます（ダブルクリックでリセット）。
+
+構文：
+
+````mdx filename="example.mdx"
+```tsx file="./_demo.tsx" preview="iframe-follow"
+
+```
+````
+
+レンダリング結果：
+
+```tsx file="./_demo.tsx" preview="iframe-follow"
+
+```
+
+### `preview="iframe-fixed"`
+
+ページの右側に、固定された iframe のプレビュー領域を表示します。モバイル向けコンポーネントライブラリのドキュメントに最適です。
+
+構文：
+
+````mdx filename="example.mdx"
+```tsx file="./_demo.tsx" preview="iframe-fixed"
+
+```
+````
+
+レンダリング結果：
+
+![](https://lf3-static.bytednsdoc.com/obj/eden-cn/uhbfnupenuhf/rspress/demo-preview-mobile-fixed.png)
+
+:::tip preEntry のヒント
+
+`iframeOptions.builderConfig.source.preEntry` を使うと、iframe のプレビュー環境にグローバルなスクリプトやスタイルを注入できます。よくある用途は次のとおりです。
+
+- **モバイルのタッチイベントのエミュレーション**: [@vant/touch-emulator](https://www.npmjs.com/package/@vant/touch-emulator) をインポートして、PC でモバイルのタッチイベントを再現します。
+
+- **ダークモードの処理**: `MutationObserver` を注入して `html.dark` クラスの変化を監視し、`body.dark` に同期するなどのダークモードの処理を行います。
+
+- **Tailwind CSS の使用**: iframe のプレビュー環境は独立した Rsbuild インスタンスです。プレビューするコンポーネントが Tailwind CSS v4 に依存している場合は、`iframeOptions.builderConfig.plugins` に `@rsbuild/plugin-tailwindcss` を設定し、`preEntry` で Tailwind CSS のエントリーを注入してください。
+
+```ts filename="rspress.config.ts"
+import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
+
+pluginPreview({
+  iframeOptions: {
+    builderConfig: {
+      plugins: [pluginTailwindcss()],
+      source: {
+        preEntry: [
+          '@vant/touch-emulator',
+          './src/dark-mode-observer.js',
+          './tailwind.css',
+        ],
+      },
+    },
+  },
+});
+```
+
+:::
+
+## 多言語対応 \{#internationalization}
+
+このプラグインは、[プラグイン API の `i18nSource`](../system/plugin-api.mdx#i18nsource) を使って次の翻訳を追加します。
+
+<details>
+<summary>翻訳ソース</summary>
+
+```ts filename="i18n.ts" file="../../../../../packages/plugin-preview/static/i18n.ts"
+
+```
+
+</details>
+
+これらのテキストは、[ユーザー設定の `i18nSource`](../../api/config/config-basic.mdx#i18nsource) で上書きできます。
+
+## オプション \{#options}
+
+このプラグインには、次の型の設定オブジェクトを渡せます。
+
+```ts
+interface PreviewOptions {
+  defaultRenderMode?: 'pure' | 'preview';
+  defaultPreviewMode?: 'internal' | 'iframe-fixed' | 'iframe-follow';
+  iframeOptions?: IframeOptions;
+  previewLanguages?: string[];
+  previewCodeTransform?: (codeInfo: {
+    language: string;
+    code: string;
+  }) => string;
+}
+
+interface IframeOptions {
+  devPort?: number;
+  builderConfig?: RsbuildConfig;
+  customEntry?: (meta: CustomEntry) => string;
+}
+```
+
+### defaultRenderMode
+
+- **型**: `'pure' | 'preview'`
+- **デフォルト**: `'pure'`
+
+`pure` または `preview` を明示していないコードブロックの、デフォルトのレンダリング方法を設定します。
+
+:::warning
+`@rspress/plugin-playground` との併用に影響する可能性があるため、デフォルト値の変更はおすすめしません。
+:::
+
+- ` ```tsx pure`: 通常のコードブロックとしてレンダリングします
+- ` ```tsx `: `defaultRenderMode` の設定に基づいてレンダリングします
+- ` ```tsx preview`: プレビューコンポーネント付きのコードブロックとしてレンダリングします
+
+### defaultPreviewMode
+
+- **型**: `'internal' | 'iframe-follow' | 'iframe-fixed'`
+- **デフォルト**: `'internal'`
+
+` ```tsx preview` のデフォルトの[プレビューモード](#preview-mode)を設定します。
+
+- ` ```tsx preview`: `defaultPreviewMode` の設定に基づいてレンダリングします
+- ` ```tsx preview="internal"`: internal モードでレンダリングします
+- ` ```tsx preview="iframe-follow"`: 内容に追従する iframe モードでレンダリングします
+- ` ```tsx preview="iframe-fixed"`: 固定 iframe モードでレンダリングします
+
+### iframeOptions
+
+- **型**: `IframeOptions`
+- **デフォルト**: `{}`
+
+このプラグインは、iframe モードの開発サーバーとビルドのために独立した Rsbuild インスタンスを起動します。Rspress のドキュメントのコンパイルとは完全に分離されています。
+
+#### iframeOptions.devPort
+
+- **型**: `number`
+- **デフォルト**: `7890`
+
+iframe プレビュー用の開発サーバーのポートを設定します。指定したポートが使用中の場合は、自動的に次のポートを最大 20 回まで試します。
+
+#### iframeOptions.builderConfig
+
+- **型**: `RsbuildConfig`
+- **デフォルト**: `{}`
+
+グローバルなスタイルやスクリプトの追加など、iframe 用の Rsbuild のビルドオプションを設定します。
+
+たとえば、プレビューで Less や Sass を使うには、対応する Rsbuild プラグインをインストールして設定します。
+
+<PackageManagerTabs command="add @rsbuild/plugin-less -D" />
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
+import { pluginLess } from '@rsbuild/plugin-less';
+
+export default defineConfig({
+  plugins: [
+    pluginPreview({
+      iframeOptions: {
+        builderConfig: {
+          plugins: [pluginLess()],
+        },
+      },
+    }),
+  ],
+});
+```
+
+#### iframeOptions.customEntry
+
+- **型**: `(meta: CustomEntry) => string`
+- **デフォルト**: `undefined`（組み込みのエントリーを使用）
+
+Vue などの他のフレームワークに対応するため、カスタムエントリーを設定します。
+
+:::warning 注意
+`preview="iframe-follow"` モードでのみ使用できます。
+:::
+
+Vue の場合の例を示します。
+
+```ts
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
+import { pluginVue } from '@rsbuild/plugin-vue';
+
+export default defineConfig({
+  // ...
+  plugins: [
+    pluginPreview({
+      defaultPreviewMode: 'iframe-follow',
+      previewLanguages: ['vue'],
+      iframeOptions: {
+        customEntry: ({ demoPath }) => {
+          return `
+          import { createApp } from 'vue';
+          import App from ${JSON.stringify(demoPath)};
+          createApp(App).mount('#root');
+          `;
+        },
+        builderConfig: {
+          plugins: [pluginVue()],
+        },
+      },
+    }),
+  ],
+});
+```
+
+### previewLanguages
+
+- **型**: `string[]`
+- **デフォルト**: `['jsx', 'tsx']`
+
+プレビューに対応するコードの言語を設定します。JSON や YAML などの形式に対応するには、`previewCodeTransform` と組み合わせて使用します。
+
+### previewCodeTransform
+
+- **型**: `(codeInfo: { language: string; code: string }) => string`
+- **デフォルト**: `({ code }) => code`
+
+プレビューの前にコードを独自に変換します。
+
+次の例では、JSON Schema をレンダリング可能な React コンポーネントに変換します。
+
+```json
+{
+  "type": "div",
+  "children": "JSON からレンダリング"
+}
+```
+
+次のように設定できます。
+
+```ts
+pluginPreview({
+  previewLanguages: ['jsx', 'tsx', 'json'],
+  previewCodeTransform(codeInfo) {
+    if (codeInfo.language === 'json') {
+      return `
+import React from 'react';
+
+const json = ${codeInfo.code};
+
+export default function() {
+return React.createElement(json.type, null, json.children);
+}
+`;
+    } else {
+      return codeInfo.code;
+    }
+  },
+});
+```
+
+## V1 からの移行 \{#migrating-from-v1}
+
+Rspress V1 から移行する場合、プラグインの機能は変わりません。MDX のソースコードの構文だけが次のように変わりました。
+
+- `<code src="./foo.tsx"/>` は[ファイルコードブロック](../../guide/use-mdx/code-blocks.mdx#file-code-block) ` ```tsx file="./foo.tsx"` に移行してください
+- `iframeOptions.position` と `previewMode` は `defaultPreviewMode` オプションに置き換えられました
+- `defaultRenderMode` のデフォルト値が `'preview'` から `'pure'` に変わりました
+- `@rsbuild/plugin-less` と `@rsbuild/plugin-sass` は組み込みではなくなりました。プレビューで Less や Sass が必要な場合は、対応するプラグインをインストールし、`iframeOptions.builderConfig` で設定してください。
+
+<PackageManagerTabs command="add @rsbuild/plugin-less -D" />
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
+import { pluginLess } from '@rsbuild/plugin-less';
+
+export default defineConfig({
+  plugins: [
+    pluginPreview({
+      iframeOptions: {
+        builderConfig: {
+          plugins: [pluginLess()],
+        },
+      },
+    }),
+  ],
+});
+```
+
+:::tip 移行の例
+
+**例 1**:
+
+変更前：設定ファイルと MDX ファイルの両方で宣言が必要。
+
+```ts
+pluginPreview({
+  previewMode: 'iframe',
+  iframeOptions: { position: 'fixed' },
+});
+```
+
+````mdx
+```tsx preview
+
+```
+````
+
+変更後：MDX ファイルでのみ宣言。
+
+````mdx
+```tsx preview="iframe-fixed"
+
+```
+````
+
+**例 2**:
+
+変更前：`iframe` または `previewMode="iframe"` 属性を使用。
+
+````mdx
+```tsx iframe
+
+```
+
+{/* または */}
+
+<code src="./_demo.tsx" previewMode="iframe" />
+````
+
+変更後：統一された `preview="..."` 属性を使用。
+
+````mdx
+```tsx preview="iframe-follow"
+
+```
+
+```tsx file="./_demo.tsx" preview="iframe-follow"
+
+```
+````
+
+:::

@@ -1,0 +1,415 @@
+---
+description: '@rspress/plugin-rss で、選択した Rspress ページから RSS、Atom、JSON フィードを生成し、内容と出力をカスタマイズする方法を説明します。'
+---
+
+# @rspress/plugin-rss <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-rss" />
+
+import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
+
+[feed](https://github.com/jpmonette/feed) を使って、選択したドキュメントページの RSS ファイルを生成します。
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-rss -D" />
+
+### Rspress の設定を更新する \{#update-rspress-config}
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginRss } from '@rspress/plugin-rss';
+
+export default defineConfig({
+  plugins: [
+    pluginRss({
+      // ドキュメントサイトの URL
+      siteUrl: 'https://example.com',
+      // ...以下、その他の設定
+    }),
+  ],
+});
+```
+
+デフォルトでは、`/blog/` で始まるすべてのページを対象に、`doc_build/rss/` フォルダーに `blog.xml` が生成されます。
+
+RSS ファイルには `/rss/blog.xml` でアクセスできます。
+
+:::tip
+このプラグインは `rspress build` でのみ動作し、`rspress dev` では RSS ファイルを生成しません。
+:::
+
+## 使い方 \{#usage}
+
+### RSS に含めるページを選択する \{#selecting-pages-to-be-included-in-rss}
+
+`feed.test` オプションで、RSS ファイルに含めるページを選択します。
+
+```ts
+pluginRss({
+  // ...
+  feed: { test: '/zh/blog' },
+});
+```
+
+### 要件 \{#requirements}
+
+読者に対して RSS の更新を安定させるため、RSS に含めるすべてのドキュメントの frontmatter に `date` または `published_at` が必要です。
+
+```md
+---
+published_at: 2024-01-10 08:00:00
+---
+
+または frontmatter の `date`。
+```
+
+### 複数の RSS ファイルを生成する \{#generating-multiple-rss-files}
+
+言語やカテゴリー別など、複数の RSS ファイルを生成する必要がある場合があります。
+
+`feed` に RSS オプションの配列を渡します。
+
+```ts
+pluginRss({
+  feed: [
+    { id: 'blog', test: '/blog/', title: 'Rspress ブログ', language: 'en-US' },
+    {
+      id: 'blog-zh',
+      test: '/zh/blog/',
+      title: 'Rspress 博客',
+      language: 'zh-CN',
+    },
+    {
+      id: 'rspack',
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rspack'),
+      title: 'Rspack のリリース',
+      language: 'en-US',
+    },
+    {
+      id: 'rsbuild',
+      test: ({ frontmatter }) =>
+        Array.isArray(frontmatter.categories) &&
+        frontmatter.categories.includes('rsbuild'),
+      title: 'Rsbuild のリリース',
+      language: 'en-US',
+    },
+  ],
+});
+```
+
+4 つのフィードすべてに該当する記事がある場合、`rss/` に `blog.xml`、`blog-zh.xml`、`rspack.xml`、`rsbuild.xml` が出力されます。たとえば、`/zh/blog/` 配下にあり、frontmatter に `categories: [rspack]` を指定した記事は、`blog-zh.xml` と `rspack.xml` の両方に含まれます。`categories` のない記事も、パスが一致すれば `blog.xml` や `blog-zh.xml` に含まれます。
+
+### 出力パスを変更する \{#modifying-the-output-path}
+
+`output` と `feed.output` パラメーターで出力パスをカスタマイズできます。
+
+後述の [FeedOutputOptions](#feedoutputoptions) を参照してください。
+
+### RSS をドキュメントページに関連付ける \{#linking-rss-to-doc-pages}
+
+デフォルトでは、RSS に含まれるページに `<link rel="alternate">` タグが挿入されます。このタグは RSS ファイルの URL を指すため、RSS リーダーが自動的に検出できます。
+
+トップページなど、RSS に含まれないページにこのタグを挿入するには、frontmatter に `link-rss` を追加し、値にフィードの ID を指定します。例：
+
+```markdown
+---
+link-rss: blog
+---
+
+この frontmatter は、このページに `<link rel="alternate">` タグを挿入し、`blog` フィードの RSS の URL を指定します。
+
+ただし、このページ自体はその RSS に含まれません。
+```
+
+`link-rss` では、複数のフィード ID に対応する `<link>` タグを 1 ページに挿入することもできます。
+
+```markdown
+---
+link-rss:
+  - blog
+  - releases
+---
+```
+
+### RSS の内容をカスタマイズする \{#customize-rss-content}
+
+RSS ファイルは 2 つの部分で構成されます。RSS の基本情報（RSS 形式の `channel`）と、記事の一覧（RSS 形式の `item`）です。
+
+それぞれ次のようにカスタマイズします。
+
+- `channel` は `feed` オプションで全面的に変更できます。後述の[その他のオプション](#other-options)を参照してください。
+- `item` は `feed.item` オプションで全面的に変更できます。後述の [item](#item) セクションを参照してください。
+
+## オプション \{#options}
+
+### PluginRssOptions
+
+プラグインのオプションです。
+
+```ts
+export interface PluginRssOptions {
+  siteUrl?: string;
+  feed?: Partial<FeedChannel> | FeedChannel[];
+  output?: Omit<FeedOutputOptions, 'filename'>;
+}
+```
+
+#### `siteUrl`
+
+- **型**: `string`
+- **デフォルト**: [`siteOrigin`](/api/config/config-basic#siteorigin) + [`base`](/api/config/config-basic#base)。`siteOrigin` が未設定の場合は `base`
+
+現在のドキュメントサイトの URL です。RSS ファイルで使用されます。
+
+RSS のリンクはドキュメントページの外で使われるため、`https://example.com/base/` のように、プロトコルとドメインを含む絶対 URL を設定してください。`base` を設定している場合、プラグインの `siteUrl` には `base` パスを含める必要があります。
+
+Rspress で [`siteOrigin`](/api/config/config-basic#siteorigin) と [`base`](/api/config/config-basic#base) を設定している場合は、プラグインの `siteUrl` を省略できます。完全な URL は `siteOrigin + base + routePath` の順に連結されます。プラグインの `siteUrl` と `siteOrigin` のどちらも未設定の場合は `base` が使われます。この場合、既存の相対パスの動作は維持されますが、RSS のリンクは絶対 URL になりません。
+
+```ts
+// rspress.config.ts
+import path from 'path';
+import { defineConfig } from '@rspress/core';
+import { pluginRss } from '@rspress/plugin-rss';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  base: '/base/',
+  plugins: [
+    // siteUrl のデフォルトは 'https://example.com/base/'
+    pluginRss(),
+  ],
+});
+```
+
+#### `feed`
+
+- **型**: `FeedChannel | FeedChannel[]`
+- **デフォルト**: `{ id: 'blog', test: '/blog/' }`
+
+RSS の設定です。配列を渡すと、複数の RSS ファイルが生成されます。
+
+詳しくは [FeedChannel](#feedchannel) を参照してください。
+
+#### `output`
+
+- **型**: `Omit<FeedOutputOptions, "filename">`
+- **デフォルト**: `{ dir: 'rss', type: 'atom' }`
+
+出力のオプションです。後述の [FeedOutputOptions](#feedoutputoptions) を参照してください。
+
+### FeedChannel
+
+RSS ファイルのオプションです。
+
+```ts
+export interface FeedChannel extends Partial<FeedOptions> {
+  id: string;
+  test:
+    RegExp | string | (RegExp | string)[] | ((item: PageIndexInfo) => boolean);
+  item?: (
+    item: FeedItem,
+    page: PageIndexInfo,
+    siteUrl: string,
+  ) => FeedItem | PromiseLike<FeedItem>;
+  output?: FeedOutputOptions;
+}
+```
+
+#### `id`
+
+- **型**: `string`
+- **必須**
+
+RSS フィードの ID です。複数の RSS オプションの間で一意である必要があります。RSS ファイルのデフォルトのベース名にもなります。
+
+#### `test`
+
+- **型**: `RegExp | string | (RegExp | string)[] | ((item: PageIndexInfo) => boolean)`
+- **必須**
+
+RSS に含めるドキュメントを選択します。次の値を指定できます。
+
+- `RegExp`: ドキュメントのルートに一致する正規表現。
+- `string`: ドキュメントのルートとの前方一致。
+- `(item: PageIndexInfo) => boolean`: ページデータと frontmatter に基づいてページを照合します。特定のルートのプレフィックスを含めつつ、`/blog/` などの特定のページを除外する場合にもおすすめです。
+
+:::tip
+`item.routePath` には `base` パスが含まれません。
+:::
+
+たとえば、`/blog/` 配下の記事ページだけを含め、ブログの一覧ページ自体は除外する場合：
+
+```ts
+feed: {
+  id: 'blog',
+  test: (item) => {
+    return (
+      item.routePath.startsWith('/blog/') && item.routePath !== '/blog/'
+    );
+  },
+}
+```
+
+#### `item`
+
+- **型**: `(item: FeedItem, page: PageIndexInfo, siteUrl: string) => FeedItem | PromiseLike<FeedItem>`
+- **デフォルト**: <SourceCode href="https://github.com/web-infra-dev/rspress/blob/main/packages/plugin-rss/src/createFeed.ts" />
+
+RSS ファイル内の各記事の構造化データを生成します。
+
+構造化データの型：<SourceCode href="https://github.com/jpmonette/feed/blob/8ca7f3e4e8e421e2a2632bb9524385e86f30744c/src/typings/index.ts#L1-L25" />
+
+プラグインには、ドキュメントの frontmatter とページデータを使うジェネレーターが組み込まれています。
+
+たとえば、RSS の `content` には frontmatter の `summary` が優先して使われ、なければドキュメントの内容が使われます。
+
+`item` 関数を指定すると、第 1 引数として渡される生成済みのデータを変更できます。
+
+たとえば、次の設定では RSS の記事の内容を短く切り詰めます。
+
+```ts
+const item: FeedChannel['item'] = item => ({
+  ...item,
+  content: item.content.slice(0, 1000),
+});
+```
+
+#### `output`
+
+- **型**: `FeedOutputOptions`
+- **デフォルト**: プラグインの `output` オプションを使用
+
+プラグインの `output` オプションと異なり、出力ファイル名を変更するための `filename` も指定できます。
+
+後述の [FeedOutputOptions](#feedoutputoptions) を参照してください。
+
+#### その他のオプション \{#other-options}
+
+`FeedChannel` は feed パッケージの `FeedOptions` も継承しています。ここに記載のないオプションは <SourceCode href="https://github.com/jpmonette/feed/blob/8ca7f3e4e8e421e2a2632bb9524385e86f30744c/src/typings/index.ts#L48-L67" /> を参照してください。
+
+### FeedOutputOptions
+
+RSS の出力オプションです。プラグインと `feed` の両方のレベルで指定でき、型は次のとおりです。
+
+```ts
+interface FeedOutputOptions {
+  dir?: string;
+  type?: 'atom' | 'rss' | 'json';
+  filename?: string;
+  publicPath?: string;
+  sorting?: (left: FeedItem, right: FeedItem) => number;
+  transform?: (
+    content: string,
+    context: {
+      type: 'atom' | 'rss' | 'json';
+      feed: Feed;
+      channel: FeedChannel;
+    },
+  ) => string | PromiseLike<string>;
+}
+```
+
+例：
+
+```ts
+pluginRss({
+  // すべての RSS 出力に適用
+  output: {
+    // RSS ファイルの出力先を `doc_build` からの相対パス 'feeds' に変更
+    dir: 'feeds',
+    // RSS 2.0 形式で出力。デフォルトの拡張子は `.rss`。
+    type: 'rss',
+  },
+  feed: [
+    {
+      id: 'blog',
+      test: '/blog/',
+      title: '私のブログ',
+      output: {
+        type: 'atom' /* デフォルトでは `id` をファイル名に使用 */,
+      },
+    },
+    {
+      id: 'releases',
+      test: '/releases/',
+      title: 'Releases',
+      output: { dir: 'releases', filename: 'feed.rss' },
+    },
+  ],
+});
+```
+
+上記のオプションでビルドすると、`feeds/blog.xml` と `releases/feed.rss` の 2 つのファイルが出力されます。
+
+#### `dir`
+
+- **型**: `string`
+- **デフォルト**: `rss`
+
+RSS ファイルの出力フォルダーです。`doc_build` からの相対パスで指定します。
+
+#### `type`
+
+- **型**: `"atom" | "rss" | "json"`
+- **デフォルト**: `atom`
+
+RSS の出力形式：
+
+| 値     | 形式                                                   | デフォルトの拡張子 | MIME タイプ            |
+| ------ | ------------------------------------------------------ | ------------------ | ---------------------- |
+| `atom` | [Atom 1.0](https://www.ietf.org/rfc/rfc4287.txt)       | `.xml`             | `application/atom+xml` |
+| `rss`  | [RSS 2.0](https://www.rssboard.org/rss-specification)  | `.rss`             | `application/rss+xml`  |
+| `json` | [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) | `.json`            | `application/json`     |
+
+#### `filename`
+
+- **型**: `string`
+- **デフォルト**: ベース名は ID、拡張子は RSS の出力形式に従う
+
+RSS ファイルの完全なファイル名を変更します。
+
+#### `publicPath`
+
+- **型**: `string`
+- **デフォルト**: `siteUrl` の値
+
+RSS ファイルの URL プレフィックスです。RSS の URL は `publicPath`、`dir`、`filename` で構成されます。
+
+#### `sorting`
+
+- **型**: `(left: FeedItem, right: FeedItem) => number`
+- **デフォルト**: 新しい記事が先頭（プラグインの `output.sorting` で上書きしていない場合）
+
+フィード内の記事の順序を変更します。
+
+#### `transform`
+
+- **型**: `(content: string, context: { type: 'atom' | 'rss' | 'json'; feed: Feed; channel: FeedChannel }) => string | PromiseLike<string>`
+- **デフォルト**: `undefined`（プラグインの `output.transform` を設定していなければ変換なし）
+
+最終的に生成されたフィードの内容を、ディスクに書き込む前に変換します。このフックは、プラグインの `output` オプションとフィードごとの `output` オプションの両方で使用できるため、Atom、RSS、JSON Feed の出力を同じ方法でカスタマイズできます。
+
+たとえば、次の設定では XML フィードに独自の `folo:id` を挿入し、JSON Feed にも同じ識別子を追加します。
+
+```ts
+pluginRss({
+  siteUrl: 'https://example.com/',
+  output: {
+    transform(content, { type, channel }) {
+      if (type === 'json') {
+        return JSON.stringify({
+          ...JSON.parse(content),
+          foloId: channel.id,
+        });
+      }
+
+      const closingTag = type === 'rss' ? '</channel>' : '</feed>';
+      return content.replace(
+        closingTag,
+        `<folo:id>${channel.id}</folo:id>${closingTag}`,
+      );
+    },
+  },
+});
+```

@@ -1,0 +1,20 @@
+---
+description: 'Rspress のプラグインシステムと、サイトのビルドおよびブラウザでの実行時の動作を拡張する仕組みを説明します。'
+---
+
+# はじめに \{#introduction}
+
+プラグインシステムは Rspress の中核であり、サイトのビルドプロセスで Rspress を拡張できます。まず、Rspress 全体のアーキテクチャを見てみましょう。
+
+Rspress の全体的なアーキテクチャを次の図に示します。
+
+![Rspress のアーキテクチャ](https://assets.rspack.rs/rspress/assets/rspress-architecture.png)
+
+Rspress は、大きく **Node 側**と**ブラウザのランタイム**の 2 つの部分で構成されています。プラグインシステムでは、その両方を拡張できます。具体的には、プラグインで次のことができます。
+
+- [`remark`](https://github.com/remarkjs/remark) や [`rehype`](https://github.com/rehypejs/rehype) のプラグインを追加して、[**Markdown/MDX のコンパイル**](/plugin/system/plugin-api#markdown)を拡張する。
+- Rspress の規約ベースのルーティングに加えて、[**カスタムページを追加**](/plugin/system/plugin-api#addpages)する。たとえば、独自のブログ一覧をレンダリングする `/blog` ルートを追加できます。
+- 基盤の [Rsbuild](https://rsbuild.rs) の設定を変更したり、Rspack/Rsbuild プラグインを追加したりして、[**ビルドツールの動作をカスタマイズ**](/plugin/system/plugin-api#builderconfig)する。
+- [**ページのメタデータを拡張**](/plugin/system/plugin-api#extendpagedata)する。Rspress は、各ページの `title` や `description` などのメタデータを計算します。プラグインでその処理を拡張し、テーマのコードから [usePageData](/ui/hooks/use-page-data) で結果を読み取れます。
+- ビルドの前後に[**独自の処理**](/plugin/system/plugin-api#beforebuildafterbuild)を実行する。たとえば、ビルドの終了後にイベントリスナーを閉じることができます。
+- [**グローバルコンポーネントを追加**](/plugin/system/plugin-api#globaluicomponents)する。Rspress は React でレンダリングするため、BackToTop コンポーネントや副作用を持つグローバルコンポーネントなど、グローバルな React コンポーネントを追加できます。

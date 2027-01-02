@@ -1,0 +1,1136 @@
+---
+description: 'サイトのメタデータ、ロケール、ルート、サイトマップ、検索など、Rspress の基本設定オプションを説明します。'
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# 基本設定 \{#basic-config}
+
+## root
+
+- **型**: `string`
+- **デフォルト**: `docs`
+
+ドキュメントのルートディレクトリを指定します。例：
+
+```ts filename="rspress.config.ts" twoslash
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  root: 'docs',
+});
+```
+
+相対パスと絶対パスの両方に対応しています。相対パスは、カレントワーキングディレクトリ（cwd）を基準に解決されます。
+
+ドキュメントのルートは CLI の引数でも指定できます。
+
+```bash
+rspress dev docs
+rspress build docs
+```
+
+## base
+
+- **型**: `string`
+- **デフォルト**: `/`
+
+デプロイ先のベースパスです。たとえば、サイトを `https://foo.github.io/bar/` にデプロイする場合は、`base` を `"/bar/"` に設定します。
+
+```ts filename="rspress.config.ts" twoslash
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  base: '/bar/',
+});
+```
+
+## siteOrigin
+
+<VersionBadge version="2.0.17" />
+
+- **型**: `string`
+- **デフォルト**: `""`
+
+サイトのデプロイ先オリジンです（省略可能）。例：`https://foo.github.io`
+
+`sitemap.xml`、`llms.txt` のリンク、プラグインの出力など、生成ファイルに絶対 URL が必要な場合、Rspress はこの値を [`base`](#base) と組み合わせて使用します。完全な URL は `siteOrigin + base + routePath` の順に連結されます。
+
+`siteOrigin` が未設定の場合は、`base + routePath` が使われます。
+
+サイトを `https://foo.github.io/bar/` にデプロイする場合は、`siteOrigin` を `"https://foo.github.io"`、`base` を `"/bar/"` に設定します。
+
+```ts filename="rspress.config.ts" twoslash
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  siteOrigin: 'https://foo.github.io',
+  base: '/bar/',
+});
+```
+
+## title
+
+- **型**: `string`
+- **デフォルト**: `"Rspress"`
+
+サイトのタイトルです。HTML ページのタイトルとして使用されます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  title: '私のサイト',
+});
+```
+
+## description
+
+- **型**: `string`
+- **デフォルト**: `""`
+
+サイトの説明です。HTML ページの説明として使用されます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  description: 'サイトの説明',
+});
+```
+
+## icon
+
+- **型**: `string | URL`
+- **デフォルト**: `""`
+
+サイトのアイコンです。このパスがページのアイコンとして使用されます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  icon: '/favicon.ico',
+});
+```
+
+通常のパスの場合、アイコンは `public` ディレクトリから解決されます。CDN の URL、`file://` プロトコル、ローカルの絶対パスを表す `URL` オブジェクトも使用できます。
+
+## lang
+
+- **型**: `string`
+- **デフォルト**: `"en"`
+
+サイトのデフォルト言語です。詳しくは[多言語対応](/guide/basic/i18n)を参照してください。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  lang: 'en',
+  locales: [
+    {
+      lang: 'en',
+      label: 'English',
+    },
+    {
+      lang: 'zh',
+      label: '中文',
+    },
+  ],
+});
+```
+
+## locales
+
+- **型**: `Locale[]`
+- **デフォルト**: `undefined`
+
+対応する言語と、言語ごとのサイト情報を設定します。
+
+```ts
+export interface Locale {
+  lang: string;
+  label: string;
+  title?: string;
+  description?: string;
+}
+```
+
+| フィールド    | 説明                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `lang`        | 言語コード。ドキュメントのルート直下にある対応するディレクトリ名と一致している必要があります。 |
+| `label`       | ナビゲーションバーの言語切り替えに表示されるテキスト。                                         |
+| `title`       | この言語でのサイトタイトル。                                                                   |
+| `description` | この言語でのサイトの説明。                                                                     |
+
+デフォルト言語を選ぶには、トップレベルの [`lang`](#lang) にこれらの言語コードのいずれかを設定します。デフォルト言語のルートでは、言語プレフィックスが省略されます。
+
+例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  lang: 'en',
+  locales: [
+    {
+      lang: 'en',
+      label: 'English',
+      title: 'My Site',
+      description: 'My site description',
+    },
+    {
+      lang: 'zh',
+      label: '简体中文',
+      title: '站点标题',
+      description: '站点描述',
+    },
+  ],
+});
+```
+
+設定の全体像は[多言語対応](/guide/basic/i18n)を参照してください。`nav` や `sidebar` など、言語ごとのテーマオプションについては [`themeConfig.locales`](/api/config/config-theme#locales) を参照してください。
+
+## i18nSourcePath
+
+- **型**: `string`
+- **デフォルト**: `path.join(cwd, 'i18n.json')`
+
+i18n テキストのデータソースファイルのパスを指定します。デフォルトでは、カレントワーキングディレクトリの `i18n.json` が読み込まれます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  i18nSourcePath: path.join(__dirname, 'config/i18n.json'),
+});
+```
+
+:::tip
+
+プロジェクトのルートに `i18n.json` を置くのと同じ効果があります。`i18nSource` も設定した場合は、`i18nSourcePath` から読み込んだデータとマージされ、`i18nSource` が優先されます。
+
+:::
+
+## i18nSource
+
+- **型**: `Record<string, Record<string, string>> | ((value: Record<string, Record<string, string>>) => Record<string, Record<string, string>> | Promise<Record<string, Record<string, string>>>)`
+- **デフォルト**: `{}`
+
+Rspress の組み込み i18n テキストを変更したり、カスタムコンポーネント用のテキストを追加したりするためのオプションです。通常は [useI18n](/ui/hooks/use-i18n.html) と一緒に使用します。
+
+:::tip
+
+実装と効果は `i18n.json` と同じで、どちらを使ってもかまいません。`i18nSource` は `i18n.json` より優先され、関数も指定できます。
+
+:::
+
+`i18nSource` は、次の構造を持つオブジェクトです。
+
+```ts
+{
+  [textKey: string]: {
+    [locale: string]: string;
+  }
+}
+```
+
+1 階層目の `textKey` はテキストのキー、2 階層目の `locale` は言語コード（`zh` や `en` など）、値はその言語に翻訳したテキストです。
+
+Rspress の組み込み i18n テキストを変更する例を示します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+export default defineConfig({
+  i18nSource: {
+    editLinkText: {
+      en: '📝 Edit this page on Gitlab',
+      zh: '📝 在 Gitlab 上编辑此页',
+    },
+  },
+});
+```
+
+`i18nSource` には関数も指定できます。例：
+
+```ts
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  i18nSource: async source => {
+    for (const key of Object.keys(source)) {
+      source[key]['en_US'] = source[key]['en'];
+    }
+    return source;
+  },
+});
+```
+
+Rspress の組み込み i18n テキストは次のとおりです。
+
+<details>
+
+```ts file="../../../../../packages/core/src/node/runtimeModule/i18n/DEFAULT_I18N_TEXT.ts"
+
+```
+
+</details>
+
+## logo \{#logo-1}
+
+- **型**: `string | { dark: string; light: string; width?: number; height?: number }`
+- **デフォルト**: `""`
+
+サイトのロゴです。このパスが、ナビゲーションバー左上のロゴに使用されます。オブジェクト形式では、省略可能な `width` と `height` で両方の画像の固有サイズ（ピクセル）を設定できます。元画像のサイズを指定するとアスペクト比が確保され、レイアウトのずれを抑えられます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logo: '/logo.png',
+});
+```
+
+ロゴは `public` ディレクトリから解決されます。CDN の URL も使用できます。
+
+ダークモードとライトモードで別々のロゴを設定することもできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logo: {
+    dark: '/logo-dark.png',
+    light: '/logo-light.png',
+    width: 120,
+    height: 32,
+  },
+});
+```
+
+## logoHref
+
+- **型**: `string`
+- **デフォルト**: デフォルト言語では `/`、その他の言語では `/${lang}/`
+
+ロゴのリンク先をカスタマイズします。デフォルトでは、ロゴをクリックすると現在の言語のトップページに移動します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logo: '/logo.png',
+  logoHref: 'https://example.com',
+});
+```
+
+## logoText
+
+- **型**: `string`
+- **デフォルト**: `""`
+
+サイトのロゴテキストです。ナビゲーションバーの左上に表示されます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  logoText: 'rspress',
+});
+```
+
+## outDir
+
+- **型**: `string`
+- **デフォルト**: `doc_build`
+
+ビルドしたサイトの出力ディレクトリを指定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  outDir: 'doc_build',
+});
+```
+
+## themeDir
+
+- **型**: `string`
+- **デフォルト**: `theme`
+
+カスタムテーマのディレクトリを指定します。デフォルトでは、カレントワーキングディレクトリ直下の `theme` ディレクトリが使われます。`themeDir` で変更できます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  themeDir: path.join(__dirname, 'my-theme'),
+});
+```
+
+相対パスと絶対パスの両方に対応しています。相対パスは、カレントワーキングディレクトリを基準に解決されます。
+
+カスタムテーマの詳細は[カスタムテーマ](/guide/basic/custom-theme)を参照してください。
+
+## head
+
+- **型**:
+
+```ts
+(
+  | string
+  | [string, Record<string, string>]
+  | ((route: RouteMeta) => string | [string, Record<string, string>] | undefined)
+)[]
+```
+
+- **デフォルト**: `undefined`（追加のタグなし）
+
+本番ビルドで、ページの HTML の `<head>` に要素を追加します。個別のページにタグを追加するには [frontmatter](./config-frontmatter.mdx#head) を使用します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  // ... その他のユーザー設定
+  head: [
+    '<meta name="author" content="John Doe">',
+    // または
+    ['meta', { name: 'author', content: 'John Doe' }],
+    // [htmlTag, { attrName: attrValue, attrName2: attrValue2 }]
+    // または
+    route => {
+      if (route.routePath.startsWith('/jane/'))
+        return "<meta name='author' content='Jane Doe'>";
+      if (route.routePath.startsWith('/john/'))
+        return ['meta', { name: 'author', content: 'John Doe' }];
+      // 何も返さなくてもかまいません
+      return undefined;
+    },
+  ],
+});
+```
+
+## globalStyles
+
+- **型**: `string`
+- **デフォルト**: `undefined`
+
+スタイルファイルのパスを指定して、グローバルスタイルを追加します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  globalStyles: path.join(__dirname, 'styles/global.css'),
+});
+```
+
+```css filename="styles/global.css"
+:root {
+  --rp-c-brand: #f00;
+}
+```
+
+## sitemap
+
+<VersionBadge version="2.1.0" />
+
+- **型**: `boolean | SitemapOptions`
+- **デフォルト**: `true`
+
+本番ビルド時に、出力ディレクトリに `sitemap.xml` を生成します。Rspress の組み込み機能なので、プラグインは不要です。`ssg` が `false` の場合も動作します。public ディレクトリからコピーされた既存のサイトマップは保持されます。生成される URL は `route.cleanUrls` に従います。
+
+Rspress はデフォルトで、各ページの HTML の `<head>` に `<link rel="sitemap">` タグを追加します。サイトマップが public ディレクトリからコピーされた場合も同様です。サイトマップの生成を有効にしたままタグだけを省くには、[`sitemap.discovery.linkTag`](#sitemapdiscoverylinktag) を `false` に設定します。
+
+サイトマップに絶対 URL を含めるには、[`siteOrigin`](#siteorigin) を設定します。Rspress は `siteOrigin`、[`base`](#base)、各ページのルートパスを連結します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  base: '/docs/',
+  // サイトマップはデフォルトで有効です。
+});
+```
+
+生成を無効にするには `sitemap: false` を、カスタマイズするにはオプションオブジェクトを指定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  sitemap: {
+    defaultChangeFreq: 'weekly',
+    defaultPriority: '0.7',
+  },
+});
+```
+
+オプションの型は次のとおりです。`@rspress/core` から `SitemapOptions` としてエクスポートされています。
+
+```ts
+type ChangeFreq =
+  'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+
+type Priority =
+  | '0.0'
+  | '0.1'
+  | '0.2'
+  | '0.3'
+  | '0.4'
+  | '0.5'
+  | '0.6'
+  | '0.7'
+  | '0.8'
+  | '0.9'
+  | '1.0';
+
+// https://www.sitemaps.org/protocol.html
+interface Sitemap {
+  loc: string;
+  lastmod?: string;
+  changefreq?: ChangeFreq;
+  priority?: Priority;
+}
+
+interface CustomMaps {
+  [routePath: string]: Sitemap;
+}
+
+export interface SitemapOptions {
+  siteUrl?: string;
+  customMaps?: CustomMaps;
+  defaultPriority?: Priority;
+  defaultChangeFreq?: ChangeFreq;
+  discovery?: {
+    linkTag?: boolean | { rel?: string; type?: string; href?: string };
+  };
+}
+```
+
+### sitemap.siteUrl
+
+- **型**: `string`
+- **デフォルト**: [`siteOrigin`](#siteorigin) + [`base`](#base)。`siteOrigin` が未設定の場合は `base`
+
+サイトマップの項目で使うデプロイ先 URL を上書きします。`https://example.com/docs/` のように、ベースパスを含む絶対 URL を指定してください。この値は `siteOrigin` と `base` より優先されます。クエリ文字列やフラグメントを含まない HTTP(S) の URL のみ使用できます。
+
+`sitemap.siteUrl` と `siteOrigin` のどちらも未設定の場合、項目は `base + routePath` の相対パスのままになります。絶対 URL を生成するには、どちらかを設定してください。
+
+### sitemap.customMaps
+
+- **型**: `Record<string, Sitemap>`
+- **デフォルト**: `{}`
+
+個別のページについて、サイトマップの値を上書きします。キーは `base` を含まないルートパスで、値は生成された `loc`、`lastmod`、`changefreq`、`priority` を上書きします。デフォルトの `lastmod` は、ソースファイルの更新日時です。このオプションは既存のページをカスタマイズするもので、ルートは追加しません。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  base: '/docs/',
+  sitemap: {
+    customMaps: {
+      '/guide': {
+        loc: 'https://example.com/docs/guide',
+        lastmod: '2026-01-01',
+        changefreq: 'weekly',
+        priority: '0.8',
+      },
+    },
+  },
+});
+```
+
+### sitemap.defaultChangeFreq
+
+- **型**: `ChangeFreq`
+- **デフォルト**: `'monthly'`
+
+各ページの `changefreq` のデフォルト値です。`'always'`、`'hourly'`、`'daily'`、`'weekly'`、`'monthly'`、`'yearly'`、`'never'` を指定できます。特定のページだけ上書きするには `customMaps` を使用します。
+
+### sitemap.defaultPriority
+
+- **型**: `Priority`
+- **デフォルト**: `'0.5'`
+
+各ページの `priority` のデフォルト値です。`'0.0'` から `'1.0'` まで、`0.1` 刻みで指定します。ルートの `/` には `'1.0'` が使われます。特定のページだけ上書きするには `customMaps` を使用します。
+
+### sitemap.discovery.linkTag
+
+<VersionBadge version="2.2.0" />
+
+- **型**: `boolean | { rel?: string; type?: string; href?: string }`
+- **デフォルト**: `true`
+
+本番ビルドのサイトマップのリンクタグを制御します。オブジェクトを渡すと属性を上書きできます。デフォルトでは、`rel` は `'sitemap'`、`type` は `'application/xml'` で、`href` は [`sitemap.siteUrl`](#sitemapsiteurl) または設定済みの `siteOrigin` と `base` の配下にある `sitemap.xml` を指します。オリジンがない場合は、`/docs/sitemap.xml` のようにベースパス付きのパスになります。
+
+## mediumZoom
+
+- **型**: `boolean` | `{ selector?: string }`
+- **デフォルト**: `true`
+
+画像のズームを有効にするかどうかを設定します。デフォルトで有効です。無効にするには `mediumZoom` を `false` に設定します。
+
+> 画像のズームは [medium-zoom](https://github.com/francoischalifour/medium-zoom) ライブラリで実装されています。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: false,
+});
+```
+
+特定の画像だけをズームの対象にするには、デフォルトのセレクター `.rspress-doc img` を `img.zoom` などに変更します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  mediumZoom: {
+    selector: 'img.zoom',
+  },
+});
+```
+
+## search
+
+- **型**:
+
+```ts
+type SearchOptions =
+  | false
+  | {
+      mode?: 'local';
+      searchHooks?: string;
+      versioned?: boolean;
+      codeBlocks?: boolean;
+    };
+```
+
+- **デフォルト**: `undefined`（組み込みの検索設定を使用）
+
+:::tip
+特定のページを検索インデックスから除外するには、そのページの frontmatter で [`search: false`](/api/config/config-frontmatter#search) を設定します。
+:::
+
+### searchHooks
+
+- **型**: `string`
+- **デフォルト**: `undefined`
+
+`searchHooks` を使うと、検索のランタイムフックを追加できます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  search: {
+    searchHooks: path.join(__dirname, 'searchHooks.ts'),
+  },
+});
+```
+
+フックの具体的な処理については、[検索機能のカスタマイズ](/guide/advanced/custom-search)を参照してください。
+
+### versioned
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+[`multiVersion`](/guide/basic/multi-version) を使用している場合、デフォルトではバージョンごとに個別の検索インデックスが作成され、検索結果には閲覧中のバージョンのページだけが表示されます。この動作を無効にし、すべてのバージョンを検索結果に含めるには、`versioned` を `false` に設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  search: {
+    versioned: false,
+  },
+});
+```
+
+### codeBlocks
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+コードブロックの内容を検索インデックスに含めるかどうかを設定します。含めると、コードブロックも検索できるようになります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  search: {
+    codeBlocks: false,
+  },
+});
+```
+
+## globalUIComponents
+
+- **型**: `(string | [string, object])[]`
+- **デフォルト**: `[]`
+
+`globalUIComponents` でグローバル UI コンポーネントを登録できます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  globalUIComponents: [path.join(__dirname, 'components', 'MyComponent.tsx')],
+});
+```
+
+`globalUIComponents` の各項目には、コンポーネントのファイルパス（文字列）またはタプルを指定できます。タプルの場合、1 番目がコンポーネントのファイルパス、2 番目がコンポーネントの props です。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  globalUIComponents: [
+    [
+      path.join(__dirname, 'components', 'MyComponent.tsx'),
+      {
+        foo: 'bar',
+      },
+    ],
+  ],
+});
+```
+
+import GlobalUIComponents from '../../fragments/global-ui-components.mdx';
+
+<GlobalUIComponents />
+
+## multiVersion
+
+- **型**: `{ default?: string; versions: string[] }`
+- **デフォルト**: `undefined`（バージョン管理なし）
+
+`multiVersion` で複数バージョンのサポートを有効にします。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  multiVersion: {
+    default: 'v1',
+    versions: ['v1', 'v2'],
+  },
+});
+```
+
+`default` はデフォルトのバージョン、`versions` はバージョンの一覧です。
+
+## route
+
+- **型**: `RouteOptions`
+- **デフォルト**: `undefined`（以下に示すルートのデフォルト値を使用）
+
+ルートに関する設定です。
+
+### route.include
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+ルートテーブルにファイルを追加します。デフォルトでは、ドキュメントのルート内のファイルだけが対象です。例：
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    include: ['other-dir/**/*.{md,mdx}'],
+  },
+});
+```
+
+> 注意：配列内の文字列には glob パターンを使用できます。glob 式はドキュメントのルートからの相対パスで記述し、対象のファイル拡張子を含めてください。
+
+:::note
+
+ページのルートやファイルとコンテンツの対応をより柔軟に設定するには、独自の Rspress プラグインで [addPages フック](/plugin/system/plugin-api.html#addpages)を使うことをおすすめします。
+
+:::
+
+### route.exclude
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+特定のファイルをルートから除外します。例：
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    exclude: ['custom.tsx', 'component/**/*'],
+  },
+});
+```
+
+> 注意：配列内の文字列には glob パターンを使用できます。glob 式はドキュメントのルートからの相対パスで記述してください。
+
+### route.excludeConvention
+
+- **型**: `string[]`
+- **デフォルト**: `['**/_[^_]*']`
+
+[ドキュメントディレクトリ](/api/config/config-basic#root)にコンポーネントを置きやすくするための[ルーティング規約](../../guide/use-mdx/components.mdx)です。デフォルトでは、`_` で始まるファイルが除外されます。
+
+`_` で始まるルートがどうしても必要な場合は、このルールを調整できます。たとえば、`_fragment-` で始まるファイルだけを除外するには次のように設定します。
+
+```js filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    excludeConvention: ['**/_fragment-*'],
+  },
+});
+```
+
+### route.extensions
+
+- **型**: `string[]`
+- **デフォルト**: `['.js', '.jsx', '.ts', '.tsx', '.md', '.mdx']`
+
+ルートテーブルに含めるファイルの拡張子です。デフォルトでは、`'js'`、`'jsx'`、`'ts'`、`'tsx'`、`'md'`、`'mdx'` のすべてのファイルが含まれます。拡張子を変更するには、このオプションを使用します。
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    extensions: ['.md', '.mdx'],
+  },
+});
+```
+
+### route.cleanUrls
+
+- **型**: `Boolean`
+- **デフォルト**: `true`（v2.1.0 より前は `false`）
+
+拡張子のない URL を生成します。`.html` を残すには、`cleanUrls` を `false` に設定します。
+
+:::warning サーバー側の対応が必要です
+
+有効にすると、ホスティング環境で追加の設定が必要になる場合があります。`/foo` にアクセスしたときに、リダイレクトせずに `/foo.html` を返せるサーバーが必要です。
+
+:::
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    cleanUrls: false,
+  },
+});
+```
+
+### route.cleanUrlsRedirect
+
+- **型**: `Boolean`
+- **デフォルト**: `true`
+
+有効にすると、Rspress はクライアントの起動時に、実際に一致したルートを基準として、
+正規形ではないブラウザの URL を正規化します。正規化後の形式は
+[`route.cleanUrls`](#routecleanurls) に従います。
+
+`route.cleanUrls` は生成されるリンクで優先する URL の形式を決めるもので、
+`route.cleanUrlsRedirect` はブラウザのアドレスバーだけを正規化します。
+
+ブラウザの URL の正規化を無効にするには、`cleanUrlsRedirect` を `false` に設定します。
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    cleanUrlsRedirect: false,
+  },
+});
+```
+
+:::warning クライアント側での代替手段です
+
+このオプションは、リクエストされたページの HTML とクライアントランタイムが読み込まれた後に動作します。
+`history.replaceState` を使用し、HTTP の 301/308 レスポンスは返しません。そのため、
+特に SEO の面では、サーバー側や CDN での正規 URL へのリダイレクトを完全には置き換えられません。
+ホスティング環境は、リクエストされた URL の表記にかかわらず、正しい Rspress のページを
+返す必要があります。可能であれば、サーバー側のリダイレクトを使用してください。
+
+:::
+
+たとえば、`/zh/guide/start/introduction.html` と
+`/zh/guide/start/introduction/index.html` は、どちらも
+`/zh/guide/start/introduction` に一致します。最終的な URL は、ロケールのプレフィックスを保ったまま、設定した
+`cleanUrls` の形式に従います。
+
+正規 URL の形式は Cloudflare の
+[HTML の処理](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)に合わせています。
+ただし、Cloudflare がサーバー側で HTTP リダイレクトを行うのに対し、このオプションは
+ブラウザ上の URL を更新するだけです。
+
+#### `cleanUrls: true` の場合 \{#with-cleanurls-true}
+
+通常のページのルートでは末尾のスラッシュを省略し、ディレクトリのインデックスルートでは
+残します。
+
+| アクセスした URL     | 一致したルート | ブラウザの URL の更新               |
+| -------------------- | -------------- | ----------------------------------- |
+| `/file`              | `/file`        | 更新なし                            |
+| `/file.html`         | `/file`        | `replaceState` で `/file` に更新    |
+| `/file/`             | `/file`        | `replaceState` で `/file` に更新    |
+| `/file/index`        | `/file`        | `replaceState` で `/file` に更新    |
+| `/file/index.html`   | `/file`        | `replaceState` で `/file` に更新    |
+| `/folder`            | `/folder/`     | `replaceState` で `/folder/` に更新 |
+| `/folder.html`       | `/folder/`     | `replaceState` で `/folder/` に更新 |
+| `/folder/`           | `/folder/`     | 更新なし                            |
+| `/folder/index`      | `/folder/`     | `replaceState` で `/folder/` に更新 |
+| `/folder/index.html` | `/folder/`     | `replaceState` で `/folder/` に更新 |
+
+#### `cleanUrls: false` の場合 \{#with-cleanurls-false}
+
+通常のページのルートでは `.html` を使用し、ディレクトリのインデックスルートでは次の形式を使用します：
+`/index.html`.
+
+| アクセスした URL     | 一致したルート | ブラウザの URL の更新                         |
+| -------------------- | -------------- | --------------------------------------------- |
+| `/file`              | `/file`        | `replaceState` で `/file.html` に更新         |
+| `/file.html`         | `/file`        | 更新なし                                      |
+| `/file/`             | `/file`        | `replaceState` で `/file.html` に更新         |
+| `/file/index`        | `/file`        | `replaceState` で `/file.html` に更新         |
+| `/file/index.html`   | `/file`        | `replaceState` で `/file.html` に更新         |
+| `/folder`            | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
+| `/folder.html`       | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
+| `/folder/`           | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
+| `/folder/index`      | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
+| `/folder/index.html` | `/folder/`     | 更新なし                                      |
+
+### route.localeRedirect
+
+<VersionBadge version="2.0.19" />
+
+- **型**: `'auto' | 'never' | 'only-default-lang'`
+- **デフォルト**: `'auto'`
+
+訪問者がページを開いたときに言語を切り替えるかどうかを設定します。
+
+- `auto`: 次のように、選択された言語へ訪問者を自動的にリダイレクトします。
+  1. **訪問者がページを開くたびに**: 使用できる保存済みの言語がない場合、ブラウザの言語設定をサイトの [`locales`](#locales) と照合します。`navigator.language` はブラウザの最優先の言語です。`navigator.languages` がその言語から始まるリストを返す場合は、各言語を順に試します。それ以外の場合は、最優先の言語だけを使用します。たとえば、サイトに `en-US` がなければ、`en-US` は `en` に一致します。
+     - **一致した言語の翻訳がページにある場合**: その翻訳を開きます。自動で選ばれた言語は保存しません。
+     - **一致した言語の翻訳がページにない場合**: リクエストされたページに留まります。ブラウザのどの言語も一致しない場合も同様です。
+  2. **訪問者が言語を切り替えたとき**: サイトの言語メニューで切り替えると、その選択がブラウザの `localStorage` に保存されます。次回以降の訪問では、保存された言語が `locales` に含まれている限り、ブラウザの設定より優先されます。別の言語へのリンクを開いた場合も、保存された言語の翻訳がページにあればリダイレクトされます。なければ、リクエストされたページに留まります。
+- `never`: ロケールの自動リダイレクトを無効にします。
+- `only-default-lang`: 初回訪問時に、サイトのデフォルト言語のページを開いた場合だけリダイレクトを試みます。このモードでは、`navigator.language` の主要言語コード（`en-US` なら `en`）だけを照合します。
+
+:::tip サーバー側のリダイレクトを推奨します
+
+このオプションはブラウザ上でリダイレクトを行います。本番サイトでは、可能であれば言語の判定とリダイレクトをサーバーまたは CDN エッジで処理してください。HTML が配信される前に訪問者をリダイレクトでき、クライアント側の JavaScript に依存しません。
+
+:::
+
+```js filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    localeRedirect: 'never',
+  },
+});
+```
+
+### route.useTransitions
+
+<VersionBadge version="2.0.17" />
+
+- **型**: `Boolean`
+- **デフォルト**: `true`
+
+Rspress のデフォルトの `Link` コンポーネントがレンダリングする内部リンクで、並行かつ楽観的なルーティングを有効にします。Markdown や MDX 内のリンクに加え、サイドバーの項目などデフォルトテーマのナビゲーションリンクも対象です。
+
+このオプションはデフォルトで有効です。`useTransitions` を明示的に `false` に設定しない限り、内部のページ遷移は React の `startTransition` でラップされます。これにより、新しいページの重いレンダリングがユーザーの入力を妨げず、遷移中もページの応答性が保たれます。
+
+```js filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    useTransitions: false,
+  },
+});
+```
+
+### route.prefetchLink
+
+<VersionBadge version="2.0.17" />
+
+- **型**: `Boolean`
+- **デフォルト**: `true`
+
+デフォルトでは、ユーザーが内部リンクにホバーすると、Rspress の `Link` コンポーネントが対応するルートのリソースをプリフェッチします。タッチデバイスでも同様に動作します。これはパフォーマンスの最適化です。無効にするには、このオプションを `false` に設定します。
+
+:::tip
+
+開発時のリンクのプリフェッチは、Rspress がデフォルトで有効にしている [`dev.lazyCompilation`](https://rsbuild.rs/config/dev/lazy-compilation) と連携するように設計されています。遅延コンパイルはページにアクセスしたときだけコンパイルすることで起動を高速化し、リンクのプリフェッチはホバー時に対象ルートのコンパイルを開始することで、初めて開くときの待ち時間を短縮します。
+
+:::
+
+例：
+
+```js filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    prefetchLink: false,
+  },
+});
+```
+
+## ssg
+
+- **型**: `boolean | { experimentalWorker?: boolean; experimentalLoose?: boolean; }`
+- **デフォルト**: `true`
+
+ビルド時にページの内容を HTML にレンダリングするかどうかを設定します。Rspress は SSG をデフォルトで有効にしています。
+
+`ssg: false` を設定すると、クライアントサイドレンダリング用の HTML シェルが生成されます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  ssg: false,
+});
+```
+
+:::tip
+
+[SSG](/guide/basic/ssg) と [SSG-MD](/guide/basic/ssg-md) はどちらも、ソースコードが SSR でコンパイルできる必要があります。SSR に対応していないコードがあるとビルドが失敗します。次の方法を試してください。
+
+1. コードを SSR に対応させます。SSG ガイドの[よくある問題と解決方法](/guide/basic/ssg#common-issues-and-solutions)を参照してください。
+
+2. コードが SSR に対応していない場合は、`ssg: false` と `llms: false` の両方を設定します。
+
+   ```ts filename="rspress.config.ts"
+   import { defineConfig } from '@rspress/core';
+
+   export default defineConfig({
+     ssg: false,
+     llms: false,
+   });
+   ```
+
+:::
+
+### experimentalWorker
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+有効にすると、Rspress はワーカーを使って SSG を高速化し、メモリ使用量を削減します。大規模なドキュメントサイトに適しており、[tinypool](https://github.com/tinylibs/tinypool) をベースにしています。
+
+### experimentalExcludeRoutePaths
+
+- **型**: `(string | RegExp)[]`
+- **デフォルト**: `[]`
+
+指定したページを SSG から除外し、CSR の HTML を直接使用します。大規模なドキュメントサイトで、少数のページで起きる SSG エラーを回避するのに役立ちますが、標準の選択肢としてはおすすめしません。
+
+このオプションは SSG にだけ影響し、SSG-MD からはページを除外しません。除外したページが SSR に対応していない場合は、SSR に対応させるか、`llms: false` を設定して SSG-MD を無効にしてください。
+
+## replaceRules
+
+- **型**: `{ search: string | RegExp; replace: string; }[]`
+- **デフォルト**: `[]`
+
+`replaceRules` で、サイト全体のテキスト置換ルールを設定できます。ルールは `_meta.json` ファイル、frontmatter の設定、ドキュメントの本文とタイトルなど、すべてに適用されます。
+
+```ts filename="rspress.config.ts"
+export default {
+  replaceRules: [
+    {
+      search: /foo/g,
+      replace: 'bar',
+    },
+  ],
+};
+```
+
+## languageParity
+
+- **型**: `{ enabled?: boolean; include?: string[]; exclude?: string[] }`
+- **デフォルト**: `undefined`（言語の整合性チェックは無効）
+
+ドキュメントのルート内の `md` と `mdx` ファイルをスキャンし、不足している言語版を検出して、言語間の整合性を保ちます。
+
+### languageParity.enabled
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+言語の整合性チェックを有効にするかどうかを設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  languageParity: {
+    enabled: true,
+  },
+});
+```
+
+### languageParity.include
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+チェックするフォルダーを指定します。デフォルトでは、ドキュメントのルート内のすべてのファイルがチェックされます。パスは各言語ディレクトリからの相対パスで指定してください。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  languageParity: {
+    // zh/en の言語ディレクトリにある `posts/foods` と `articles` フォルダー
+    include: ['posts/foods', 'articles'],
+  },
+});
+```
+
+### languageParity.exclude
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+特定のフォルダーやファイルをチェックから除外します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  languageParity: {
+    exclude: ['excluded-directory', 'articles/secret.md'],
+  },
+});
+```

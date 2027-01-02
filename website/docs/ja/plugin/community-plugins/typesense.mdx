@@ -1,0 +1,86 @@
+---
+description: 'ビルド時の自動インデックス作成、バージョン別ドキュメント、多言語検索に対応した Typesense 検索を Rspress に組み込む方法を説明します。'
+---
+
+# rspress-plugin-typesense <SourceCode href="https://github.com/typesense/rspress-plugin-typesense" />
+
+import { SourceCode } from '@rspress/core/theme';
+
+このプラグインは、Rspress の組み込みの検索を、入力ミスに強いオープンソースの検索エンジン [Typesense](https://typesense.org/) に置き換えます。
+
+このプラグインは、**ビルド時（`rspress build`）にドキュメントのインデックスを自動的に作成**し、Rspress のマルチバージョンと多言語対応をサポートする、高度に最適化された検索体験を提供します。
+
+:::note
+これはコミュニティが保守する連携機能です。
+:::
+
+## インストール \{#installation}
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="add rspress-plugin-typesense -D" />
+
+## 使い方 \{#usage}
+
+### 1. Typesense サーバーを起動する \{#1-start-typesense-server}
+
+Typesense サーバーは、セルフホストするか、クラウドサービスを利用できます。[スタートガイド](https://typesense.org/docs/guide/install-typesense.html)に従ってサーバーをセットアップし、API キーとサーバーの URL を取得してください。
+
+### 2. プラグインを設定する \{#2-configure-the-plugin}
+
+まず、`rspress.config.ts` にプラグインを追加します。プラグインがビルド時にコレクションを作成し、ドキュメントのインデックスを作成できるよう、Typesense サーバーの情報と**書き込み権限**のある API キーを指定する必要があります。
+
+```ts
+// rspress.config.ts
+import { defineConfig } from '@rspress/core';
+import { pluginTypesense } from 'rspress-plugin-typesense';
+
+export default defineConfig({
+  plugins: [
+    pluginTypesense({
+      collectionName: 'my_docs',
+      serverConfig: {
+        nodes: [{ url: 'YOUR_TYPESENSE_SERVER_URL' }],
+        apiKey: 'YOUR_TYPESENSE_ADMIN_API_KEY', // 書き込み権限が必要
+      },
+    }),
+  ],
+});
+```
+
+### 3. 検索コンポーネントを上書きする \{#3-override-the-search-component}
+
+次に、[カスタムテーマ](/guide/basic/custom-theme)で Rspress のデフォルトの `Search` コンポーネントを上書きします。
+
+ここには**検索専用の API キー**を指定してください。セキュリティ上の理由から、**管理者用の API キーをフロントエンドに決して公開しないでください**。
+
+```tsx
+// theme/index.tsx
+import { Search as PluginTypesenseSearch } from 'rspress-plugin-typesense/runtime';
+
+const Search = () => {
+  return (
+    <PluginTypesenseSearch
+      docSearchProps={{
+        typesenseServerConfig: {
+          nodes: [{ url: 'YOUR_TYPESENSE_SERVER_URL' }],
+          apiKey: 'YOUR_TYPESENSE_SEARCH_ONLY_API_KEY', // ブラウザで安全に使用できます
+        },
+      }}
+    />
+  );
+};
+
+export { Search };
+export * from '@rspress/core/theme-original';
+```
+
+### 4. ビルドしてインデックスを作成する \{#4-build-and-index}
+
+ビルドコマンドを実行すると、サイトが生成され、内容が Typesense にインデックスされます。
+
+<PackageManagerTabs command="run build" />
+
+これで、入力ミスに強い検索をドキュメントに組み込めました。ユーザーの現在の言語とバージョンに基づく絞り込みは、プラグインが自動的に処理します。
+
+より高度な設定と使い方については、[プラグインの README](https://github.com/typesense/rspress-plugin-typesense/) を参照してください。

@@ -1,0 +1,95 @@
+---
+description: '::: 構文または GitHub Markdown Alerts で、tip、warning、danger、note、details などのカスタムコンテナを作成する方法を説明します。'
+---
+
+# コンテナ \{#container}
+
+コンテナは、重要な情報を目立たせたり、ユーザーにヒントを示したりするのに便利です。
+
+:::tip
+Rspress は、[`:::` 構文](#three-colon-syntax)と [GitHub Markdown Alerts 構文](#github-markdown-alerts-syntax)の 2 種類に対応しています。
+:::
+
+## `:::` 構文 \{#three-colon-syntax}
+
+`:::` 構文でカスタムコンテナを作成できます。タイトルも変更できます。例：
+
+import ContainerSyntax from '../../fragments/container-syntax.mdx';
+
+<ContainerSyntax />
+
+:::warning 注意
+
+- コンテナの種類は小文字で書く必要があります。`:::tip`、`:::warning`、`:::caution` などを使用してください。`:::Tip` や `:::Warning` のように大文字で始めると認識されません。
+
+- `.mdx` ファイルの `:::` 構文で、波括弧を使ってタイトルを変更する場合は、波括弧をエスケープする必要があります。そのため、`:::tip カスタムタイトル` のように直接書くことをおすすめします。
+
+```mdx
+:::tip\{title="カスタムタイトル"}
+これは`カスタムタイトル`の`ブロック`です
+:::
+```
+
+:::
+
+## GitHub Markdown alerts 構文 \{#github-markdown-alerts-syntax}
+
+[GitHub Markdown Alerts 構文](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)でカスタムコンテナを作成できます。
+
+import { Tabs, Tab } from '@rspress/core/theme';
+
+<Tabs>
+
+<Tab label="レンダリング結果">
+
+> [!NOTE]
+> これは `note` タイプの `block` です
+
+> [!TIP]
+> これは `tip` タイプの `block` です
+
+> [!IMPORTANT]
+> これは `important` タイプの `block` です
+
+> [!INFO]
+> これは `info` タイプの `block` です
+
+> [!WARNING]
+> これは `warning` タイプの `block` です
+
+> [!DANGER]
+> これは `danger` タイプの `block` です
+
+> [!DETAILS]
+> これは `details` タイプの `block` です
+
+</Tab>
+
+<Tab label="構文">
+
+```markdown
+> [!NOTE]
+> これは `note` タイプの`ブロック`です
+
+> [!TIP]
+> これは `tip` タイプの`ブロック`です
+
+> [!IMPORTANT]
+> これは `important` タイプの`ブロック`です
+
+> [!INFO]
+> これは `info` タイプの`ブロック`です
+
+> [!WARNING]
+> これは `warning` タイプの`ブロック`です
+
+> [!DANGER]
+> これは `danger` タイプの`ブロック`です
+
+> [!DETAILS]
+> これは `details` タイプの`ブロック`です
+```
+
+</Tab>
+
+</Tabs>

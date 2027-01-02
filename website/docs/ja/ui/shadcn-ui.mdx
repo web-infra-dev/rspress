@@ -1,0 +1,102 @@
+---
+description: 'Tailwind CSS、パスエイリアス、コンポーネントの設定、MDX でのインポートなど、Rspress で shadcn/ui コンポーネントを使う方法を説明します。'
+---
+
+# shadcn/ui
+
+[shadcn/ui](https://ui.shadcn.com/) は、Radix UI / Base UI と Tailwind CSS で構築された、再利用可能なコンポーネント集です。このガイドでは、Rspress のドキュメントサイトで shadcn/ui コンポーネントを使う方法を説明します。
+
+始める前に、プロジェクトで [Tailwind CSS](/ja/ui/tailwindcss) を設定済みであることを確認してください。
+
+import { PackageManagerTabs, Steps } from '@rspress/core/theme';
+
+<Steps>
+
+### パスエイリアスを設定する \{#configure-path-aliases}
+
+shadcn/ui コンポーネントを正しく解決できるよう、`tsconfig.json` の `compilerOptions` に `paths` を追加します。
+
+```json filename="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["doc", "src", "rspress.config.ts"]
+}
+```
+
+### components.json とユーティリティ関数を作成する \{#create-componentsjson-and-utility-function}
+
+`shadcn init` は Rspress を自動検出できないため、[手動インストール](https://ui.shadcn.com/docs/installation/manual)の手順に従って設定ファイルを作成する必要があります。
+
+プロジェクトのルートに `components.json` を作成し、shadcn/ui の CLI を設定します。
+
+```json filename="components.json"
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "tailwind": {
+    "config": "",
+    "css": "tailwind.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "rsc": false,
+  "tsx": true,
+  "aliases": {
+    "utils": "@/lib/utils",
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+:::tip
+
+- Tailwind CSS v4 では設定ファイルが不要になったため、`tailwind.config` は省略しています。
+- Rspress は React Server Components を使用しないため、`rsc` は `false` に設定しています。
+
+:::
+
+次に、依存関係をインストールし、ユーティリティ関数を作成します。
+
+<PackageManagerTabs command="install clsx tailwind-merge class-variance-authority" />
+
+```ts filename="src/lib/utils.ts"
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+### コンポーネントを追加する \{#add-components}
+
+`shadcn` CLI で必要なコンポーネントを追加します。たとえば、Button を追加するには次のようにします。
+
+<PackageManagerTabs command="shadcn@latest add button" dlx />
+
+### MDX での使い方 \{#usage-in-mdx}
+
+MDX ファイルでコンポーネントをインポートして使用します。
+
+```mdx filename="doc/index.mdx"
+import { Button } from '@/components/ui/button';
+
+# 私のページ
+
+<Button>クリック</Button>
+<Button variant="outline">アウトライン</Button>
+```
+
+</Steps>
+
+:::tip
+shadcn/ui は従来の npm パッケージではなく、コピーして使うコンポーネント集です。コードを完全に管理でき、必要に応じてカスタマイズできます。
+:::

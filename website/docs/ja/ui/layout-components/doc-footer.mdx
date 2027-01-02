@@ -1,0 +1,32 @@
+---
+description: 編集リンク、最終更新日時、前後のページへのナビゲーションを含む、ドキュメントページのフッター用の DocFooter コンポーネントです。
+overviewHeaders: []
+---
+
+# DocFooter
+
+`DocFooter` は、編集リンク、最終更新日時、前後のページへのナビゲーションを含むフッターを、ドキュメントページの下部にレンダリングします。
+
+## 使い方 \{#usage}
+
+このコンポーネントはドキュメントページの下部に自動的にレンダリングされるため、通常は手動で使用する必要はありません。カスタマイズするには eject してください。
+
+```tsx preview
+import { DocFooter as BasicDocFooter } from '@rspress/core/theme-original';
+
+export default function DocFooter() {
+  return <BasicDocFooter />;
+}
+```
+
+```tsx filename="theme/components/DocFooter/index.tsx" file="<root>/../packages/core/src/theme/components/DocFooter/index.tsx"
+
+```
+
+## 含まれるコンポーネント \{#included-components}
+
+`DocFooter` は次のコンポーネントで構成されています。
+
+- [EditLink](/ui/layout-components/edit-link) - 「このページを編集」リンクを表示
+- [LastUpdated](/ui/layout-components/last-updated) - ページの最終更新日時を表示
+- [PrevNextPage](/ui/layout-components/prev-next-page) - 前後のページへのナビゲーションを表示

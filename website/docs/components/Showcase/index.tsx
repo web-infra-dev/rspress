@@ -3,8 +3,33 @@ import styles from './index.module.scss';
 import { showcaseSites } from './sites';
 import { useMasonry } from './useMasonry';
 
+const TEXT = {
+  en: {
+    intro: 'Discover websites built with Rspress.',
+    using: 'Using Rspress? ',
+    share: 'Share your site',
+    end: '.',
+    screenshot: 'screenshot',
+  },
+  zh: {
+    intro: '探索使用 Rspress 构建的网站。',
+    using: '也在使用 Rspress？',
+    share: '分享你的网站',
+    end: '。',
+    screenshot: '网站截图',
+  },
+  ja: {
+    intro: 'Rspress で構築された Web サイトを紹介します。',
+    using: 'Rspress をお使いですか？',
+    share: 'サイトを共有してください',
+    end: '。',
+    screenshot: 'のスクリーンショット',
+  },
+};
+
 export function Showcase() {
-  const isZh = useLang() === 'zh';
+  const lang = useLang();
+  const text = TEXT[lang as keyof typeof TEXT] ?? TEXT.en;
   const galleryRef = useMasonry();
 
   useHead({
@@ -17,22 +42,18 @@ export function Showcase() {
       <header className={styles.header}>
         <div>
           <h1>Showcase</h1>
-          <p>
-            {isZh
-              ? '探索使用 Rspress 构建的网站。'
-              : 'Discover websites built with Rspress.'}
-          </p>
+          <p>{text.intro}</p>
         </div>
         <p className={styles.contribute}>
-          {isZh ? '也在使用 Rspress？' : 'Using Rspress? '}
+          {text.using}
           <a
             href="https://github.com/web-infra-dev/rspress/discussions/607"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {isZh ? '分享你的网站' : 'Share your site'}
+            {text.share}
           </a>
-          {isZh ? '。' : '.'}
+          {text.end}
         </p>
       </header>
       <ul ref={galleryRef} className={styles.gallery}>
@@ -45,9 +66,7 @@ export function Showcase() {
               </h2>
               <img
                 src={site.image}
-                alt={
-                  isZh ? `${site.title} 网站截图` : `${site.title} screenshot`
-                }
+                alt={`${site.title} ${text.screenshot}`}
                 width={site.width}
                 height={site.height}
                 loading="lazy"

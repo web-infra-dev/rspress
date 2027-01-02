@@ -1,7 +1,7 @@
 import type { LayoutProps, Outline } from '@rspress/core/theme-original';
 import type { ComponentType } from 'react';
 
-export type PresetText = string | { en: string; zh: string };
+export type PresetText = string | { en: string; zh: string; ja?: string };
 
 export interface ThemePresetColors {
   accent: string;
@@ -50,5 +50,6 @@ export interface ThemePreset extends ThemePresetMeta {
 }
 
 export function localizePresetText(text: PresetText, lang: string): string {
-  return typeof text === 'string' ? text : lang === 'zh' ? text.zh : text.en;
+  if (typeof text === 'string') return text;
+  return (lang === 'zh' || lang === 'ja' ? text[lang] : undefined) ?? text.en;
 }

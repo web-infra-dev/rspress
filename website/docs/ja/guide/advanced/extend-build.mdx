@@ -1,0 +1,94 @@
+---
+description: Rsbuild の設定、Rspack プラグイン、カスタム MDX remark/rehype プラグインでビルドの動作を拡張する方法を説明します。
+---
+
+# ビルドの拡張 \{#build-extension}
+
+## Rsbuild
+
+Rspress は [Rsbuild](https://github.com/web-infra-dev/rsbuild) を使ってドキュメントをビルドします。
+
+### Rsbuild の設定 \{#configure-rsbuild}
+
+[builderConfig](/api/config/config-build#builderconfig) で Rsbuild をカスタマイズできます。たとえば、`output.distPath.js` と `output.distPath.css` を設定すると、JavaScript と CSS のファイルを `assets/` 配下の別々のディレクトリに出力できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    output: {
+      distPath: {
+        js: 'assets/js',
+        css: 'assets/css',
+      },
+    },
+  },
+});
+```
+
+サイト全体の出力ディレクトリを変更するには、トップレベルの [outDir](/api/config/config-basic#outdir) オプションを設定します。
+
+Rsbuild プラグインを登録するための [builderConfig.plugins](/api/config/config-build#builderconfigplugins) も用意されています。Rsbuild のプラグインエコシステムを使って、ビルドの動作を拡張できます。
+
+たとえば、[rsbuild-plugin-google-analytics](https://github.com/rstackjs/rsbuild-plugin-google-analytics) で Google Analytics を追加できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginGoogleAnalytics } from 'rsbuild-plugin-google-analytics';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [
+      pluginGoogleAnalytics({
+        // ご自身の Google タグ ID に置き換えてください
+        id: 'G-xxxxxxxxxx',
+      }),
+    ],
+  },
+});
+```
+
+:::tip
+詳しくは [Rsbuild - Config](https://rsbuild.rs/config/) のドキュメントを参照してください。
+:::
+
+### Rspack の設定 \{#configure-rspack}
+
+Rsbuild が提供する [tools.rspack](https://rsbuild.rs/config/tools/rspack) オプションで、Rspack を設定できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    tools: {
+      rspack(options) {
+        // Rspack の設定を変更する
+      },
+    },
+  },
+});
+```
+
+## MDX のコンパイル \{#mdx-compilation}
+
+Rspress は [unified](https://github.com/unifiedjs/unified) を使って MDX をコンパイルします。関連するコンパイルプラグインは `markdown` の設定で追加できます。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    remarkPlugins: [
+      [
+        require('remark-autolink-headings'),
+        {
+          behavior: 'wrap',
+        },
+      ],
+    ],
+    rehypePlugins: [require('rehype-slug')],
+  },
+});
+```

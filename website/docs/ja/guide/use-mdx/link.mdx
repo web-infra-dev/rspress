@@ -1,0 +1,294 @@
+---
+description: ファイルパスと URL のリンク形式、アンカーリンク、アンカー ID のカスタマイズ、リンク切れの検出について説明します。
+---
+
+# リンク \{#links}
+
+## リンクの形式 \{#link-format}
+
+Rspress は、**ファイルパス形式**と **URL 形式**の 2 つのリンク形式に対応しています。レンダリング結果はまったく同じで、コードの書き方だけが異なります。
+
+import { Tabs, Tab } from '@rspress/core/theme';
+
+<Tabs>
+<Tab label="構文">
+
+```mdx
+[ファイルパス形式 - ../start/getting-started.mdx](../start/getting-started.mdx)
+
+[URL 形式 - /guide/start/getting-started](/guide/start/getting-started)
+```
+
+</Tab>
+
+<Tab label="レンダリング結果">
+
+[ファイルパス形式 - ../start/getting-started.mdx](../start/getting-started.mdx)
+
+[URL 形式 - /guide/start/getting-started](/guide/start/getting-started)
+
+</Tab>
+</Tabs>
+
+:::tip
+書き方を統一するため、同じ Rspress プロジェクトでは 1 つのリンク形式に揃えてください。
+:::
+
+### ファイルパス形式 \{#file-path-format}
+
+ファイルパス形式では、**ファイルの絶対パス**または**相対パス**で、特定の `.md` または `.mdx` ファイルを参照します。
+
+このサイトでの例を示します。
+
+<Tabs>
+<Tab label="構文">
+
+```mdx
+[相対パス - ../start/getting-started.mdx](../start/getting-started.mdx)
+
+[絶対パス - /guide/start/getting-started.mdx](/guide/start/getting-started.mdx)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started.mdx](/ja/guide/start/getting-started.mdx)
+
+[他の言語のページへの絶対パス - /en/guide/start/getting-started.mdx](/en/guide/start/getting-started.mdx)
+```
+
+</Tab>
+
+<Tab label="レンダリング結果">
+
+[相対パス - ../start/getting-started.mdx](../start/getting-started.mdx)
+
+[絶対パス - /guide/start/getting-started.mdx](/guide/start/getting-started.mdx)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started.mdx](/ja/guide/start/getting-started.mdx)
+
+[他の言語のページへの絶対パス - /en/guide/start/getting-started.mdx](/en/guide/start/getting-started.mdx)
+
+</Tab>
+</Tabs>
+
+:::tip
+
+絶対パスを使う場合、ルートは [`docs`](/api/config/config-basic#root) ディレクトリです。プロジェクトで[多言語対応](/guide/basic/i18n)や[マルチバージョン](/guide/basic/multi-version)を使用している場合は、[`markdown.link.autoPrefix`](/api/config/config-markdown#markdownlinkautoprefix) の設定によりプレフィックスが自動的に追加されるため、リンクの言語ディレクトリを省略できます。
+
+例：
+
+[絶対パス - /guide/start/getting-started.mdx](/guide/start/getting-started.mdx)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started.mdx](/ja/guide/start/getting-started.mdx)
+
+どちらも同じページを指します。
+
+:::
+
+次の利点があるため、ファイルの相対パスをおすすめします。
+
+1. IDE のサポート：入力候補、対応するファイルへのジャンプ、ファイル移動時のリンクの自動更新など。
+
+2. GitHub の UI や他の Markdown エディターでのサポート。
+
+3. URL 形式と異なり、ファイルパスのリンクは [`cleanUrls`](/api/config/config-basic#routecleanurls) の設定の影響を受けません。
+
+### URL 形式 \{#url-format}
+
+URL 形式では、ルートの URL で特定のページを参照します。
+
+このサイトでの例を示します。
+
+<Tabs>
+<Tab label="構文">
+
+```mdx
+[相対パス - ../start/getting-started](../start/getting-started)
+
+[絶対パス - /guide/start/getting-started](/guide/start/getting-started)
+
+[絶対パス - /guide/start/getting-started.html](/guide/start/getting-started.html)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started.html](/ja/guide/start/getting-started.html)
+
+[他の言語のページへの絶対パス - /en/guide/start/getting-started.html](/en/guide/start/getting-started.html)
+```
+
+</Tab>
+
+<Tab label="レンダリング結果">
+
+[相対パス - ../start/getting-started](../start/getting-started)
+
+[相対パス - ../start/getting-started.html](../start/getting-started.html)
+
+[絶対パス - /guide/start/getting-started](/guide/start/getting-started)
+
+[絶対パス - /guide/start/getting-started.html](/guide/start/getting-started.html)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started.html](/ja/guide/start/getting-started.html)
+
+[他の言語のページへの絶対パス - /en/guide/start/getting-started.html](/en/guide/start/getting-started.html)
+
+</Tab>
+</Tabs>
+
+:::tip
+
+絶対パスを使う場合、ルートは [`docs`](/api/config/config-basic#root) ディレクトリです。プロジェクトで[多言語対応](/guide/basic/i18n)や[マルチバージョン](/guide/basic/multi-version)を使用している場合は、[`markdown.link.autoPrefix`](/api/config/config-markdown#markdownlinkautoprefix) の設定によりプレフィックスが自動的に追加されるため、リンクの言語ディレクトリを省略できます。
+
+例：
+
+[絶対パス - /guide/start/getting-started](/guide/start/getting-started)
+
+[言語を含む絶対パス - /ja/guide/start/getting-started](/ja/guide/start/getting-started)
+
+どちらも同じページを指します。
+
+:::
+
+ファイルパス形式との違いは、URL 形式では [`cleanUrls`](/api/config/config-basic#routecleanurls) の設定に従って `.html` が自動的に付加される点です。拡張子を手動で管理する必要はなく、`.html` の有無にかかわらず同じようにレンダリングされます。
+
+## 外部リンク \{#external-links}
+
+このドキュメントサイト以外への外部リンクには、`target="_blank" rel="noreferrer"` が自動的に追加されます。
+
+- [Rspack のドキュメント](https://rspack.rs/)
+- [Rsbuild のドキュメント](https://rsbuild.rs/)
+
+## アセットへのリンク \{#assets-links}
+
+ドキュメントサイトの静的リソースへのリンクは、書いたとおりに保持されます。
+
+- public フォルダーの静的アセット - [/og-image.png](/og-image.png)
+- @rspress/plugin-llms が生成したファイル - [/llms-full.txt](/llms-full.txt)
+
+:::tip
+
+これらのリンクは、[リンク切れのチェック](#dead-links-checking)から除外する必要があります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkDeadLinks: {
+        excludes: ['/og-image.png', '/llms-full.txt'],
+      },
+    },
+  },
+});
+```
+
+:::
+
+## リンクの定義構文 \{#link-definition-syntax}
+
+Rspress は、Markdown のもう 1 つのリンク構文 `definition` にも対応しています。リンクが多い場合に、記述を簡潔にできます。
+
+<Tabs>
+<Tab label="構文">
+
+```mdx
+Rspress は[ファイルの相対パス]と[ファイルの絶対パス]に対応しています。
+
+[ファイルの相対パス]: ../start/getting-started.mdx
+[ファイルの絶対パス]: /guide/start/getting-started.mdx
+```
+
+</Tab>
+
+<Tab label="レンダリング結果">
+Rspress は[ファイルの相対パス]と[ファイルの絶対パス]に対応しています。
+
+[ファイルの相対パス]: ../start/getting-started.mdx
+[ファイルの絶対パス]: /guide/start/getting-started.mdx
+
+</Tab>
+
+</Tabs>
+
+## アンカーリンク \{#anchor-links}
+
+リンクにはアンカーを付けることができます。`#` 記号で、ページ内の特定の位置へのジャンプを指定します。
+
+<Tabs>
+<Tab label="構文">
+
+```mdx
+[#file-path-format へジャンプ](#file-path-format)
+
+[クイックスタート#Rspress プロジェクトを作成する へジャンプ](../start/getting-started.mdx#create-a-rspress-project)
+```
+
+</Tab>
+<Tab label="レンダリング結果">
+
+[#file-path-format へジャンプ](#file-path-format)
+
+[クイックスタート#Rspress プロジェクトを作成する へジャンプ](../start/getting-started.mdx#create-a-rspress-project)
+
+</Tab>
+</Tabs>
+
+### アンカー ID のカスタマイズ \{#customizing-anchor-id}
+
+デフォルトでは、各見出しの内容に基づいて ID が自動生成され、アンカーとしても使われます。次の構文で見出しの ID を変更できます。
+
+```md
+## Hello world {#custom-id}
+```
+
+`custom-id` が独自の ID です。
+
+## リンク切れのチェック \{#dead-links-checking}
+
+ドキュメントサイトの保守では、リンク切れがよく発生します。Rspress は、この面倒な問題に対処するため、リンク切れのチェック機能を提供しています。
+
+[markdown.link.checkDeadLinks](/api/config/config-markdown#markdownlinkcheckdeadlinks) を設定すると、無効なリンクを自動的にチェックできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkDeadLinks: true,
+    },
+  },
+});
+```
+
+## アンカー切れのチェック \{#dead-anchors-checking}
+
+Rspress は、内部リンクのアンカーがリンク先のページに存在するかもチェックできます。同じページ内のアンカー、相対リンク、絶対リンクが対象で、外部 URL のアンカーはスキップされます。
+
+アンカーのチェックはデフォルトで有効です。無効にするには、[markdown.link.checkAnchors](/api/config/config-markdown#markdownlinkcheckanchors) を `false` に設定します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkAnchors: false,
+    },
+  },
+});
+```
+
+## 画像のリンク切れのチェック \{#dead-images-checking}
+
+リンク切れのチェックと同様に、ドキュメント内の画像の参照切れもチェックできます。存在しないローカルファイルを参照している画像を検出します。相対パスと、`public` ディレクトリを参照する絶対パスの両方が対象です。
+
+[markdown.image.checkDeadImages](/api/config/config-markdown#markdownimagecheckdeadimages) を設定すると、無効な画像を自動的にチェックできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      checkDeadImages: true,
+    },
+  },
+});
+```

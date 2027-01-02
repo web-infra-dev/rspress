@@ -1,0 +1,60 @@
+---
+description: 'グローバル UI コンポーネントとビルド時の変数を注入する Rspress プラグインを作成し、登録する方法を説明します。'
+---
+
+# プラグインを作成する \{#write-a-plugin}
+
+この例では、グローバルコンポーネントを注入しながら、プラグインの定義と使用の方法を説明します。
+
+### 1. プラグインを定義する \{#1-define-a-plugin}
+
+```tsx filename="plugin.ts"
+import type { RspressPlugin } from '@rspress/core';
+
+export function pluginExample(slug: string): RspressPlugin {
+  // コンポーネントのパス。コンポーネントはご自身で実装してください。
+  const componentPath = path.join(__dirname, 'Example.tsx');
+  return {
+    name: 'plugin-example',
+    // グローバルコンポーネントのパス
+    globalUIComponents: [componentPath],
+    // ビルド時のグローバル変数の定義
+    builderConfig: {
+      source: {
+        define: {
+          'process.env.SLUG': JSON.stringify(slug),
+        },
+      },
+    },
+  };
+}
+```
+
+```tsx filename="Example.tsx"
+import React from 'react';
+
+const Example = () => {
+  console.log(process.env.SLUG);
+  return <div>Example</div>;
+};
+
+export default Example;
+```
+
+プラグインは通常、任意のパラメーターを受け取り、プラグイン名などの設定を含むオブジェクトを返す関数です。
+
+上記の例では、`plugin-example` という名前のプラグインを定義しています。ビルド時にグローバルな環境変数 `process.env.SLUG` を定義し、グローバルコンポーネント `Example.tsx` をページに注入します。
+
+### 2. プラグインを使用する \{#2-use-a-plugin}
+
+`rspress.config.ts` の `plugins` でプラグインを登録します。
+
+```tsx filename="rspress.config.ts"
+import { pluginExample } from './plugin';
+
+export default {
+  plugins: [pluginExample('test')],
+};
+```
+
+これで `Example` コンポーネントがページに注入され、コンポーネントから `process.env.SLUG` にアクセスできます。

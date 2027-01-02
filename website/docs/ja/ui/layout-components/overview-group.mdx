@@ -1,0 +1,99 @@
+---
+description: 概要ページでグループカードとページの一覧をレンダリングする OverviewGroup コンポーネントです。
+overviewHeaders: []
+---
+
+# OverviewGroup
+
+`OverviewGroup` は、概要ページにグループカードをレンダリングし、ページの一覧とその見出しのアンカーを表示します。[概要ページ](/guide/advanced/overview-page)の一部です。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme)でコンポーネントのスタイルを変更できます。また、Rspress の組み込みの概要ページ機能に頼らず、`OverviewGroup` を UI の表示に自由に使用することもできます。例：
+
+```mdx filename="index.mdx"
+import { OverviewGroup } from '@rspress/core/theme';
+
+<OverviewGroup
+  group={{
+    name: '使用テスト',
+    items: [
+      {
+        text: '紹介',
+        link: '/guide/start/introduction',
+        headers: [
+          { id: 'why-rspress', text: 'Rspress を選ぶ理由', depth: 2 },
+          { id: 'try-rspress', text: 'Rspress を試す', depth: 2 },
+        ],
+      },
+      {
+        text: 'クイックスタート',
+        link: '/guide/start/getting-started',
+      },
+    ],
+  }}
+/>
+```
+
+import { OverviewGroup } from '@rspress/core/theme';
+import { Border } from '../../../components/Border';
+
+<Border className="rp-toc-exclude">
+  <OverviewGroup
+    group={{
+      name: '使用テスト',
+      items: [
+        {
+          text: '紹介',
+          link: '/guide/start/introduction',
+          headers: [
+            { id: 'why-rspress', text: 'Rspress を選ぶ理由', depth: 2 },
+            { id: 'try-rspress', text: 'Rspress を試す', depth: 2 },
+          ],
+        },
+        {
+          text: 'クイックスタート',
+          link: '/guide/start/getting-started',
+        },
+      ],
+    }}
+  />
+</Border>
+
+## Props
+
+### group
+
+- **型**: `Group`
+- **必須:** はい
+
+```ts
+interface GroupItem {
+  /** 項目のタイトル */
+  text: string;
+  /** 項目のリンク */
+  link: string;
+  /** ページ内の見出しアンカーの一覧 */
+  headers?: Header[];
+  /** 独自のサブ項目の一覧 */
+  items?: { text: string; link: string }[];
+}
+
+interface Group {
+  /** グループ名 */
+  name: string;
+  /** グループ内の項目の一覧 */
+  items: GroupItem[];
+}
+
+interface Header {
+  id: string;
+  text: string;
+  depth: number;
+}
+```
+
+- `name` - グループのタイトル。h2 見出しとしてレンダリングされます
+- `items` - グループ内のページの一覧
+- `headers` - 各ページ内の見出しのアンカー。クリックすると対応する位置に移動します
+- `items`（GroupItem 内） - 独自のサブ項目。自動抽出された見出しの代わりに使用します

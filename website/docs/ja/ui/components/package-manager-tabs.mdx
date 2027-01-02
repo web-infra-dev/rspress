@@ -1,0 +1,111 @@
+---
+description: 各種パッケージマネージャーのインストールコマンドを表示する PackageManagerTabs コンポーネントです。
+overviewHeaders: []
+---
+
+import { PackageManagerTabs, Tag } from '@rspress/core/theme';
+
+# PackageManagerTabs
+
+PackageManagerTabs は、パッケージマネージャーごとのコマンドを表示します。
+
+## 基本的な使い方 \{#basic-usage}
+
+```mdx filename="index.mdx"
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="install -D @rspress/core" />
+```
+
+<PackageManagerTabs command="install -D @rspress/core" />
+
+## パッケージマネージャーごとにコマンドを設定する \{#set-commands-per-package-manager}
+
+オブジェクトを渡すと、パッケージマネージャーごとにコマンドを定義できます。
+
+```mdx preview filename="index.mdx"
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs
+  command={{
+    npm: 'npm create rspress@latest',
+    yarn: 'yarn create rspress',
+    pnpm: 'pnpm create rspress@latest',
+    bun: 'bun create rspress@latest',
+    deno: 'deno init --npm rspress@latest',
+    vlt: 'vlt create rspress@latest',
+  }}
+/>
+```
+
+## タブを追加する \{#add-extra-tabs}
+
+`additionalTabs` を使うと、パッケージマネージャーを追加できます。追加する各タブの `command` に、完全なコマンドを指定してください。
+
+```mdx preview filename="index.mdx"
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs
+  command="install -D @rspress/core"
+  additionalTabs={[
+    {
+      tool: 'custom',
+      command: 'custom add --dev @rspress/core',
+    },
+  ]}
+/>
+```
+
+## Props
+
+```ts
+type PackageManagerTabProps = (
+  | {
+      command: string;
+      /**
+       * true の場合、ローカルのパッケージ実行を使用します（npx <pkg>, yarn <pkg>, pnpm <pkg>, bun <pkg>, deno run <pkg>, vlx <pkg>）。
+       * node_modules にインストール済みのパッケージ用です。
+       */
+      exec?: boolean;
+      /**
+       * true の場合、リモートのパッケージ実行を使用します（npx, yarn dlx, pnpm dlx, bunx, deno run, vlx）。
+       * ローカルにインストールせず、パッケージを直接ダウンロードして実行します。
+       * exec より優先されます。
+       */
+      dlx?: boolean;
+    }
+  | {
+      command: {
+        // パッケージマネージャーごとのコマンドを設定
+        npm?: string;
+        yarn?: string;
+        pnpm?: string;
+        bun?: string;
+        deno?: string;
+        vlt?: string;
+      };
+      exec?: never;
+      dlx?: never;
+    }
+) &
+  // 追加のタブを設定
+  {
+    additionalTabs?: {
+      // 追加するパッケージマネージャーの名前
+      tool: string;
+      // このタブの完全なコマンド。記述したとおりに表示されます
+      command?: string;
+      // 追加するパッケージマネージャーのアイコン
+      icon?: React.ReactNode;
+    }[];
+  };
+```
+
+:::tip
+
+- `command` が文字列の場合、パッケージマネージャーに応じた正しいコマンドが自動的に先頭に付き、デフォルトで npm、yarn、pnpm、bun、deno、vlt のタブがレンダリングされます。
+- インストールコマンドの場合、yarn、pnpm、bun、deno のタブでは `install` が自動的に `add` に置き換えられます。
+- deno のタブでは、取得元が明示されていないパッケージに自動的に `npm:` プレフィックスが付きます。
+- vlt のタブでは、フラグ付きの `vlx` コマンドの `vlx` の後に自動的に `--` が付き、フラグがパッケージに渡されます。
+
+:::

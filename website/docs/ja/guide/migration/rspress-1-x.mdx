@@ -1,0 +1,575 @@
+---
+description: パッケージ名、インポートパス、カスタムテーマ、Shiki のコードハイライトなどの変更点を含む、Rspress 1.x から V2 への移行ガイドです。
+---
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+# Rspress 1.x からの移行 \{#migrating-from-rspress-1x}
+
+このドキュメントでは、Rspress 1.x から Rspress V2 への移行方法を説明します。「Markdown をコピー」機能でこのドキュメントを LLM に渡し、移行を自動化することをおすすめします。
+
+## 移行チェックリスト \{#quick-migration-checklist}
+
+- [ ] **Node.js** ^20.19.0 || >=22.12.0
+- [ ] **依存関係**: `rspress` → `@rspress/core`。`@rspress/shared` は削除
+- [ ] **インポートパス**: `rspress/runtime` → `@rspress/core/runtime`、`rspress/theme` → `@rspress/core/theme`
+- [ ] **カスタムテーマ**: デフォルトエクスポートを名前付きエクスポートに変更し、`@rspress/core/theme-original` を使用
+- [ ] **最上位のナビゲーション**: `_meta.json` → `_nav.json`（最上位のみ）
+- [ ] **コードハイライト**: Prism → Shiki。行ハイライトの構文 `{1,3-4}` にはトランスフォーマーの設定が必要
+- [ ] **builderPlugins**: `builderConfig.plugins` に移動
+- [ ] **Sass/Less**: `@rsbuild/plugin-sass` または `@rsbuild/plugin-less` を手動でインストール
+- [ ] **外部コードブロック**: `<code src="..." />` → ` ```tsx file="..." `
+- [ ] **markdown.mdxRs**: `markdown.mdxRs` オプションを削除（サポート終了）
+- [ ] **themeConfig.locales**: `outlineTitle` などのテキスト設定を削除し、代わりに `i18nSource` を使用
+
+## ［重要］Node.js と上流の依存関係の要件 \{#important-nodejs-and-upstream-dependency-requirements}
+
+### Node.js のバージョン \{#nodejs-version}
+
+Rspress V2 は Node.js 16 と 18 のサポートを終了しました。**Node.js ^20.19.0 || >=22.12.0** にアップグレードしてください。Node.js 22 LTS を推奨します。
+
+### 上流の依存関係のバージョン \{#upstream-dependency-versions}
+
+| 依存関係           | 許容範囲               | デフォルト | 備考                                                   |
+| ------------------ | ---------------------- | ---------- | ------------------------------------------------------ |
+| `react`            | `^18.0.0 \|\| ^19.0.0` | 19         | React 17 はサポート終了                                |
+| `react-dom`        | `^18.0.0 \|\| ^19.0.0` | 19         | react のバージョンと揃えます                           |
+| `react-router-dom` | `^6.0.0 \|\| ^7.0.0`   | 7          | インストール済みの場合はプロジェクトのバージョンを使用 |
+| `unified`          | `^11.0.0`              | 11         | カスタム remark/rehype プラグインは互換性が必要        |
+
+:::tip
+
+プロジェクトに `react`、`react-dom`、`react-router-dom` がすでにインストールされている場合は、組み込みのデフォルトではなくプロジェクトのバージョンが使用されます。
+
+:::
+
+## ［重要］パッケージ名とインポートパスの変更 \{#important-package-name-and-import-path-changes}
+
+Rspress V2 では、複数のパッケージが `@rspress/core` に統合されました。以前の `rspress` パッケージは使用しません。
+
+- 変更前：
+
+```json filename="package.json"
+{
+  "dependencies": {
+    "rspress": "^1.x",
+    "@rspress/shared": "^1.x"
+  }
+}
+```
+
+- 変更後：
+
+```json filename="package.json"
+{
+  "dependencies": {
+    "@rspress/core": "^2.0.0"
+  }
+}
+```
+
+Rspress プラグインを開発している場合は、プラグインの peerDependencies を `rspress` から `@rspress/core` に変更してください。
+
+```json filename="package.json"
+{
+  "peerDependencies": {
+    "@rspress/core": "^2.0.0"
+  }
+}
+```
+
+### インポートパスの変更 \{#import-path-changes}
+
+| 以前のパス                   | 新しいパス                                                   |
+| ---------------------------- | ------------------------------------------------------------ |
+| `rspress` / `rspress/config` | `@rspress/core`                                              |
+| `rspress/runtime`            | `@rspress/core/runtime`                                      |
+| `rspress/theme`              | docs ディレクトリでは `@rspress/core/theme` を使用           |
+| `@rspress/theme-default`     | theme ディレクトリでは `@rspress/core/theme-original` を使用 |
+
+インポートパスの更新には、一括置換を使うことをおすすめします。
+
+例：
+
+- 変更前：
+
+```ts
+import { usePageData, useDark } from 'rspress/runtime';
+import type { RspressPlugin } from 'rspress';
+```
+
+- 変更後：
+
+```ts
+import { usePageData, useDark } from '@rspress/core/runtime';
+import type { RspressPlugin } from '@rspress/core';
+```
+
+### 廃止された単独パッケージ \{#removed-standalone-packages}
+
+次のパッケージは `@rspress/core` に組み込まれました。1.x からアップグレードする場合は、上記のインポートパスの変更表に従って更新してください。
+
+- `rspress` - `@rspress/core` に名称変更
+- `@rspress/runtime` - ランタイムは組み込み
+- `@rspress/theme-default` - デフォルトテーマは組み込み
+- `@rspress/plugin-shiki` - Shiki のコードハイライトがデフォルトに
+- `@rspress/plugin-auto-nav-sidebar` - ナビゲーションとサイドバーの自動生成は組み込み
+- `@rspress/plugin-container-syntax` - コンテナ構文は組み込み
+- `@rspress/plugin-last-updated` - 最終更新日時は組み込み
+- `@rspress/plugin-medium-zoom` - 画像のズームは組み込み
+
+## ［重要］カスタムテーマの ESM エクスポートの変更 \{#important-custom-theme-esm-export-changes}
+
+カスタムテーマではデフォルトエクスポートを使用しなくなりました。代わりに名前付きエクスポートを使用してください。
+
+- 変更前：
+
+```tsx filename="theme/index.tsx"
+import Theme from 'rspress/theme';
+
+const Layout = () => <Theme.Layout beforeNavTitle={<div>内容</div>} />;
+
+export default { ...Theme, Layout };
+
+export * from 'rspress/theme';
+```
+
+- 変更後：
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout beforeNavTitle={<div>内容</div>} />;
+
+export { Layout };
+
+export * from '@rspress/core/theme-original';
+```
+
+### テーマのインポートパス \{#theme-import-paths}
+
+| 場所                | インポートパス                        | 説明                                                                 |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------- |
+| `theme` フォルダー  | `@rspress/core/theme-original`        | テーマのカスタマイズ時に使用し、元のテーマコンポーネントを取得します |
+| `docs` ディレクトリ | `@rspress/core/theme` または `@theme` | ドキュメントでテーマコンポーネントを使用します。テーマの上書きに対応 |
+
+`docs` ディレクトリ内の MDX ファイルでテーマコンポーネントを使用する場合：
+
+```tsx filename="docs/guide/index.mdx"
+import { PackageManagerTabs } from '@rspress/core/theme';
+// またはエイリアスを使用
+import { PackageManagerTabs } from '@theme';
+```
+
+`@theme` エイリアスを使用する場合は、型のヒントのために `tsconfig.json` にパスマッピングを追加します。
+
+```json filename="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@theme": ["./theme/index.tsx"]
+    }
+  }
+}
+```
+
+:::tip
+
+`@theme` または `@rspress/core/theme` にエクスポートがないというエラーが出る場合、多くは theme フォルダーでテーマを上書きする際に `@rspress/core/theme-original` を使っておらず、循環参照が起きていることが原因です。
+
+```txt
+× ESModulesLinkingError: export 'SvgWrapper' (imported as 'SvgWrapper') was not found in '@theme' (possible exports: HomeLayout, Layout, Search, Tag, getCustomMDXComponent)
+
+× ESModulesLinkingError: export 'Banner' (imported as 'Banner') was not found in '@rspress/core/theme' (possible exports: HomeLayout, Layout, Search, Tag, getCustomMDXComponent)
+```
+
+`theme` フォルダーでは `@rspress/core/theme-original` を使用し、すべてのコンポーネントを正しくエクスポートしてください。
+
+:::
+
+## ［重要］Prism から Shiki への変更 \{#important-shiki-code-highlighting-replaces-prism}
+
+Rspress V2 は、コードハイライトにデフォルトで Shiki v3 を使用します。Prism は削除されました。
+
+Shiki が対応する言語の一覧は [Shiki Languages](https://shiki.style/languages) を、Shiki の使い方の詳細は[コードブロックのドキュメント](/guide/use-mdx/code-blocks)を参照してください。
+
+### 設定の移行 \{#configuration-migration}
+
+- 変更前：
+
+highlightLanguages で言語のエイリアスを設定する場合：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  markdown: {
+    highlightLanguages: [['ejs', 'javascript']],
+  },
+});
+```
+
+- 変更後：
+
+[markdown.shiki](/api/config/config-markdown#markdownshiki) で `langAlias` などの Shiki のオプションを設定する場合：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    shiki: {
+      langAlias: {
+        ejs: 'javascript',
+      },
+    },
+  },
+});
+```
+
+### 行ハイライトの構文の変更 \{#line-highlighting-syntax-changes}
+
+V2 では、メタによる行ハイライトの構文 `{1,3-4}` がデフォルトで含まれなくなりました。必要に応じて次の方法から選んでください。
+
+- **[記法による行ハイライト](/guide/use-mdx/code-blocks#notation-line-highlight)**: `// [!code highlight]` コメント構文を使用します。`transformerNotationHighlight` の設定が必要です
+- **[メタによる行ハイライト](/guide/use-mdx/code-blocks#meta-line-highlight)**: 従来の `{1,3-4}` 構文と互換性があります。`transformerCompatibleMetaHighlight` の設定が必要です
+
+V1 のメタによる行ハイライトの構文との互換性を保つには、次の設定を追加します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { transformerCompatibleMetaHighlight } from '@rspress/core/shiki-transformers';
+
+export default defineConfig({
+  markdown: {
+    shiki: {
+      transformers: [transformerCompatibleMetaHighlight()],
+    },
+  },
+});
+```
+
+## ［重要］最上位のナビゲーションファイルの名称変更 \{#important-top-level-navigation-file-renamed}
+
+Rspress V2 では、ナビゲーションバーとサイドバーの設定が分離されました。最上位の `_meta.json` は `_nav.json` に名前を変更する必要があります。内側のファイルは変更不要です。
+
+- 変更前：
+
+```
+docs/
+├── en/
+│   ├── _meta.json        # 最上位のナビゲーション
+│   └── guide/
+│       └── _meta.json    # 内側のサイドバー
+```
+
+- 変更後：
+
+```
+docs/
+├── en/
+│   ├── _nav.json         # 最上位のナビゲーション（名前を変更）
+│   └── guide/
+│       └── _meta.json    # 内側のサイドバー（変更なし）
+```
+
+## ［重要］SSG がデフォルトで厳格モードに \{#important-ssg-strict-mode-by-default}
+
+SSG はデフォルトで厳格モードになりました。失敗すると CSR にフォールバックせず、ビルドがすぐに終了します。`ssg.strict` の設定は削除されました。
+
+コードが SSR に対応していない場合は、`ssg: false` と `llms: false` の両方を設定して、SSG と SSG-MD をスキップしてください。v2.1.0 以降、`llms` はデフォルトで有効です。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  ssg: false,
+  llms: false,
+});
+```
+
+## ［重要］デフォルトで有効になった機能 \{#important-features-enabled-by-default}
+
+V2 では、次の機能がデフォルトで有効です。
+
+| 機能                           | 説明                                               |
+| ------------------------------ | -------------------------------------------------- |
+| `markdown.link.checkDeadLinks` | リンク切れのチェック。ログに従って修正してください |
+| `search.codeBlocks`            | 検索結果にコードブロックを含めます                 |
+| `dev.lazyCompilation`          | 遅延コンパイルで開発時の起動を高速化               |
+| `performance.buildCache`       | 永続キャッシュでビルドを高速化                     |
+
+:::tip
+リンク切れのエラーが出た場合は、`markdown.link.checkDeadLinks` を無効にするのではなく、できるだけリンクを修正してください。
+:::
+
+遅延コンパイルを無効にするには：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    dev: {
+      lazyCompilation: false,
+    },
+  },
+});
+```
+
+## base 設定の再実装 \{#base-configuration-reimplemented}
+
+`base` の設定は、react-router の `basename` を使って実装されるようになりました。
+
+主な変更点：
+
+- `useLocation().pathname` に `base` プレフィックスが含まれなくなりました
+- ページの移動には、`window.location` を直接操作せず `Link` / `useNavigate` を使用してください
+
+## `cleanUrls: true` のリンクの短縮 \{#cleanurls-true-links-are-shortened}
+
+`cleanUrls: true` の場合、生成されるリンクに `/index` が含まれなくなりました。
+
+- 変更前：`/guide/index`
+- 変更後：`/guide/`
+
+## builderPlugins 設定の削除 \{#builderplugins-configuration-removed}
+
+`builderPlugins` は削除されました。`builderConfig.plugins` に移行してください。
+
+- 変更前：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  builderPlugins: [pluginFoo()],
+});
+```
+
+- 変更後：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [pluginFoo()],
+  },
+});
+```
+
+## `markdown.mdxRs` オプションの削除 \{#markdownmdxrs-option-removed}
+
+`markdown.mdxRs` オプションは V2 で削除されました。Rspress は Rust ベースの MDX パーサー（`@rspress/mdx-rs`）を使用しなくなりました。設定から `markdown.mdxRs` を削除してください。
+
+このオプションを残しておくと TypeScript の型チェックでエラーになりますが、実行時の動作には影響しません。
+
+- 変更前：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  markdown: {
+    mdxRs: false,
+    remarkPlugins: [plugin1, plugin2],
+  },
+});
+```
+
+- 変更後：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    // mdxRs オプションは削除。代わりの設定は不要
+    remarkPlugins: [plugin1, plugin2],
+  },
+});
+```
+
+## Sass/Less は手動インストールが必要に \{#sassless-requires-manual-installation}
+
+組み込みの Sass/Less プラグインは削除されました。必要な場合は手動でインストールしてください。
+
+```bash
+# Sass
+npm add @rsbuild/plugin-sass -D
+
+# Less
+npm add @rsbuild/plugin-less -D
+```
+
+次に、設定で登録します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginSass } from '@rsbuild/plugin-sass';
+
+export default defineConfig({
+  builderConfig: {
+    plugins: [pluginSass()],
+  },
+});
+```
+
+## 外部コードブロックの構文の変更 \{#external-code-block-syntax-changed}
+
+外部コードブロックの構文が変わりました。
+
+- 変更前：
+
+```tsx
+<code src="./example.tsx" />
+```
+
+- 変更後：
+
+````md
+```tsx file="./example.tsx"
+
+```
+````
+
+## 相対リンクの解決方法の変更 \{#relative-link-resolution-changed}
+
+相対リンクに `./` プレフィックスは不要になりました。次の 2 つの書き方は同等です。
+
+```md
+[subfolder](subfolder)
+[subfolder](./subfolder)
+```
+
+## MDX ファイルのルートからの除外 \{#mdx-file-route-exclusion}
+
+アンダースコア `_` で始まるファイルは、自動的にルーティングから除外されます。MDX フラグメントや React コンポーネントに適しています。
+
+```
+docs/
+├── guide/
+│   ├── _components.tsx  # ルートは生成されません
+│   └── index.mdx
+```
+
+## テーマのスタイルの変更 \{#theme-style-changes}
+
+### Tailwind クラス名のプレフィックス \{#tailwind-class-name-prefix}
+
+競合を避けるため、組み込みテーマのクラス名に Tailwind のプレフィックスが付くようになりました。`dark:hidden` などのクラスに依存している場合は、プロジェクトで Tailwind/UnoCSS を設定してください。
+
+### ネイティブ HTML タグのスタイル \{#native-html-tag-styling}
+
+ネイティブ HTML タグに、デフォルトでドキュメント用のスタイルが適用されるようになりました。スタイルを適用しないようにするには、`.rp-not-doc` クラスを追加します。
+
+```html
+<div class="rp-not-doc">
+  <!-- ドキュメントのスタイルの影響を受けません -->
+</div>
+```
+
+### 組み込みの多言語テキスト \{#built-in-multilingual-text}
+
+デフォルトテーマに多言語の翻訳テキストが組み込まれました。プロジェクトで設定した言語に基づいて tree shaking されます。
+
+主な変更点：
+
+- ドキュメントに `en` と `zh` しか含まれない場合は、その 2 言語だけがバンドルされます
+- Rspress が対応していない言語では、自動的に `en` が使われます
+- ほとんどの場合、i18n テキストを手動で設定する必要はありません
+
+次の `themeConfig.locales` のテキスト設定は削除されました。関連する設定を削除してください。
+
+- `outlineTitle`
+- `lastUpdatedText`
+- `editLink.text`
+- `prevPageText`
+- `nextPageText`
+- `sourceCodeText`
+- `searchPlaceholderText`
+- `searchNoResultsText`
+- `searchSuggestedQueryText`
+- `overview.filterNameText`
+- `overview.filterPlaceholderText`
+- `overview.filterNoResultText`
+
+- 変更前：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from 'rspress/config';
+
+export default defineConfig({
+  themeConfig: {
+    locales: [
+      {
+        lang: 'en',
+        label: 'English',
+        outlineTitle: 'ON THIS PAGE',
+      },
+      {
+        lang: 'zh',
+        label: '中文',
+        outlineTitle: '目录',
+      },
+    ],
+  },
+});
+```
+
+- 変更後：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  locales: [
+    {
+      lang: 'en',
+      label: 'English',
+    },
+    {
+      lang: 'zh',
+      label: '中文',
+    },
+  ],
+  // 組み込みテキストを変更したい場合にのみ i18nSource を使用
+  i18nSource: {
+    outlineTitle: {
+      zh: '大纲',
+      en: 'On This Page',
+    },
+  },
+});
+```
+
+## plugin-preview
+
+`@rspress/plugin-preview` V2 では、`@rsbuild/plugin-less` と `@rsbuild/plugin-sass` が組み込みの依存関係から外れました。プレビューで Less や Sass が必要な場合は、対応するプラグインをインストールし、`iframeOptions.builderConfig` で設定してください。
+
+<PackageManagerTabs command="add @rsbuild/plugin-less -D" />
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginPreview } from '@rspress/plugin-preview';
+import { pluginLess } from '@rsbuild/plugin-less';
+
+export default defineConfig({
+  plugins: [
+    pluginPreview({
+      iframeOptions: {
+        builderConfig: {
+          plugins: [pluginLess()],
+        },
+      },
+    }),
+  ],
+});
+```
+
+移行の詳細は [plugin-preview の移行ガイド](/plugin/official-plugins/preview#migrating-from-v1)を参照してください。
+
+## 関連リソース \{#resources}
+
+- [GitHub Discussion: Rspress v2 Breaking Changes](https://github.com/web-infra-dev/rspress/discussions/1891)

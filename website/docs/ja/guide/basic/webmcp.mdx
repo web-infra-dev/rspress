@@ -1,0 +1,65 @@
+import { Prompt } from '@rspress/core/theme';
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# WebMCP
+
+<VersionBadge version="2.1.0" />
+
+Rspress は [`webMcp`](/api/config/config-agent#webmcp) をデフォルトで有効にしているため、Agent は [WebMCP](https://developer.chrome.com/docs/ai/webmcp) を使って Rspress のドキュメントを検索、閲覧、移動できます。詳しくは [ChatGPT - Site tools](https://learn.chatgpt.com/docs/webmcp) を参照してください。
+
+<Prompt
+  title="Agent で WebMCP を試す"
+  description="このプロンプトを Codex などの Agent に送ると、ページが提供する WebMCP ツールを確認できます。"
+  prompt={`## タスク
+
+ブラウザで https://rspress.rs を開き、現在のページで利用できる WebMCP ツールを確認してください。ブラウザが返した実際のツール名と説明を使って、各ツールの名前を挙げ、何ができるかを 1 文で説明してください。
+
+## WebMCP の接続方法 \{#webmcp-connection-options}
+
+- ネイティブ接続：Agent 環境が WebMCP のブラウザ接続を提供している場合は、それを使ってページのツールを検出します。
+- CLI による代替手段：次のコマンドを実行し、ページを開いて読み込みを待ち、WebMCP ツールを JSON で一覧表示してからブラウザを閉じます。
+
+npx -y agent-browser@latest --session rspress-webmcp --json batch "open https://rspress.rs" "wait --load networkidle" "webmcp list" "close"
+
+Chrome がない場合は、先に npx -y agent-browser@latest install を実行してから再試行してください。コマンドの詳細は https://agent-browser.dev/webmcp を参照してください。
+
+HTML やドキュメントからツールを推測せず、実際のツールレジストリを読み取ってください。セットアップや検出に失敗した場合は、実際のエラーを報告し、ツールの一覧が正常に取得できて空だった場合と区別してください。`}
+/>
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  webMcp: true, // デフォルト値
+});
+```
+
+Rspress の組み込みツールを無効にするには、`webMcp: false` を設定します。その場合も、[`useWebMcp`](/ui/hooks/use-web-mcp) フックでカスタムツールを登録できます。
+
+## 組み込みツール \{#built-in-tools}
+
+| ツール             | 用途                                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_site_info`    | サイトのメタデータ、ロケール、バージョン、ナビゲーション、アクティブなサイドバーを取得します。                                                       |
+| `list_pages`       | ページのメタデータを絞り込み、ページ分割して取得します。デフォルトは現在の言語とバージョンです。検索機能とは独立して動作します。                     |
+| `get_page`         | ページを移動せずに、既知のルートのメタデータ、frontmatter、目次、Markdown を読み取ります（Markdown は [SSG-MD](/guide/basic/ssg-md) が有効な場合）。 |
+| `get_current_page` | 現在のページのメタデータ、frontmatter、目次、Markdown を読み取ります（Markdown は [SSG-MD](/guide/basic/ssg-md) が有効な場合）。                     |
+| `search_docs`      | 現在の言語とバージョンのローカルのドキュメントインデックスを検索します（デフォルトテーマのローカル検索のみ）。                                       |
+| `navigate`         | 既知の内部ルートに移動し、確定したページのメタデータ、セクションのルート、前後のページを返します。                                                   |
+
+<details>
+<summary>ツールの入力スキーマを表示</summary>
+
+```json file="../../../../../e2e/fixtures/webmcp/toolInputSchemas.json" filename="toolInputSchemas.json"
+
+```
+
+</details>
+
+## クロスオリジンの Agent \{#cross-origin-agents}
+
+特定のセキュアオリジンにツールの検出を許可するには、[`webMcp.exposedTo`](/api/config/config-agent#webmcp) を使用します。
+
+## カスタムツール \{#custom-tools}
+
+独自のコンポーネントでツールを登録するには、`@rspress/core/runtime` の [`useWebMcp`](/ui/hooks/use-web-mcp) を使用します。コンポーネントがアンマウントされると、ツールは自動的に削除されます。

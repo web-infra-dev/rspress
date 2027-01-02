@@ -1103,7 +1103,7 @@ function ExtendVisual(props: { langPrefix?: string; yourPluginText: string }) {
 export function HomeSections() {
   const t = useI18n<typeof import('i18n')>();
   const lang = useLang();
-  const prefix = lang === 'zh' ? '/zh' : '';
+  const prefix = lang === 'en' ? '' : `/${lang}`;
 
   return (
     <div className={styles.root}>

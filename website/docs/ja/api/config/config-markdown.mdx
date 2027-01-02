@@ -1,0 +1,413 @@
+---
+description: remark・rehype プラグイン、Shiki によるハイライト、リンクの検証、画像サイズ、グローバル MDX コンポーネントなど、Rspress の Markdown と MDX をカスタマイズする方法を説明します。
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# Markdown 設定 \{#markdown-config}
+
+`markdown` を使うと、Markdown と MDX の構文の拡張、コードハイライトの設定、リンクと画像のチェック、グローバル MDX コンポーネントの登録ができます。
+
+## markdown.remarkPlugins
+
+- **型**: `Array`
+- **デフォルト**: `[]`
+
+remark プラグインを設定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    remarkPlugins: [
+      [
+        require('remark-autolink-headings'),
+        {
+          behavior: 'wrap',
+        },
+      ],
+    ],
+  },
+});
+```
+
+## markdown.rehypePlugins
+
+- **型**: `Array`
+- **デフォルト**: `[]`
+
+rehype プラグインを設定します。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    rehypePlugins: [
+      [
+        require('rehype-autolink-headings'),
+        {
+          behavior: 'wrap',
+        },
+      ],
+    ],
+  },
+});
+```
+
+## markdown.shiki
+
+- **型**: `import('@shikijs/rehype').RehypeShikiOptions`
+- **デフォルト**:
+
+```ts
+import { createCssVariablesTheme } from 'shiki';
+
+const cssVariablesTheme = createCssVariablesTheme({
+  name: 'css-variables',
+  variablePrefix: '--shiki-',
+  variableDefaults: {},
+  fontStyle: true,
+});
+const shikiOptions = {
+  theme: cssVariablesTheme,
+  defaultLanguage: 'txt',
+  lazy: true,
+  langs: ['tsx', 'ts', 'js'],
+};
+```
+
+Shiki に関するオプションを設定します。詳しくは [RehypeShikiOptions](https://github.com/shikijs/shiki/blob/main/packages/rehype/src/types.ts) を参照してください。
+
+### markdown.shiki.transformers
+
+- **型**: `import('shiki').ShikiTransformer[]`
+- **デフォルト**:
+
+```ts
+import {
+  transformerNotationDiff,
+  transformerNotationErrorLevel,
+  transformerNotationFocus,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+  transformerRemoveNotationEscape,
+} from '@shikijs/transformers';
+
+const transformers = [
+  transformerNotationHighlight(),
+  transformerNotationWordHighlight(),
+  transformerNotationDiff(),
+  transformerNotationFocus(),
+  transformerNotationErrorLevel(),
+  transformerRemoveNotationEscape(),
+];
+```
+
+これらのデフォルトは `CodeBlockRuntime` にも適用されます。記法をそのまま表示するには、`[\!code ...]` のようにエスケープします。
+
+カスタムトランスフォーマーは、デフォルトの記法トランスフォーマーより先に実行されます。同じ `name` のカスタムトランスフォーマーは対応するデフォルトを置き換え、それ以外のデフォルトは維持されます。`transformers: []` を設定しても、デフォルトは有効なままです。
+
+`@shikijs/transformers` を別途インストールしなくても、`@rspress/core/shiki-transformers` から直接トランスフォーマーをインポートできます。たとえば、`transformerMetaWordHighlight` を追加すると、コードブロックのメタ属性の `/word/` で単語をハイライトできます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { transformerMetaWordHighlight } from '@rspress/core/shiki-transformers';
+
+export default defineConfig({
+  markdown: {
+    shiki: {
+      transformers: [transformerMetaWordHighlight()],
+    },
+  },
+});
+```
+
+````md
+```ts /message/
+const message = 'Hello, Rspress!';
+console.log(message);
+```
+````
+
+記法の例やその他のトランスフォーマーについては、[Shiki トランスフォーマー](/guide/use-mdx/code-blocks#shiki-transformers)を参照してください。
+
+## markdown.link
+
+- **型**:
+
+```ts
+export type RemarkLinkOptions = {
+  checkDeadLinks?:
+    boolean | { excludes: string[] | ((url: string) => boolean) };
+  checkAnchors?: boolean | { excludes: string[] | ((url: string) => boolean) };
+  autoPrefix?: boolean;
+};
+```
+
+- **デフォルト**: `{ checkDeadLinks: true, checkAnchors: true, autoPrefix: true }`
+
+リンクに関するオプションを設定します。
+
+### markdown.link.checkDeadLinks
+
+- **型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **デフォルト**: `true`
+
+有効にすると、ドキュメント内のリンクを規約ベースのルートと照合します。アクセスできないリンクがあると、ビルドが失敗します。
+
+リンクが誤って報告される場合は、`excludes` で除外します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkDeadLinks: {
+        excludes: ['/guide/getting-started', '/llms.txt'],
+      },
+    },
+  },
+});
+```
+
+### markdown.link.checkAnchors
+
+- **型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **デフォルト**: `true`（v2.1.0 より前は `false`）
+
+有効にすると、内部リンクのアンカーがリンク先の Markdown または MDX ページに存在するかをチェックします。同じページ内のアンカー、相対リンク、絶対リンクが対象で、外部 URL のアンカーはスキップされます。
+
+アンカーのチェックを無効にするには、このオプションを `false` に設定します。
+
+アンカーが誤って報告される場合は、`excludes` で除外します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    link: {
+      checkAnchors: {
+        excludes: ['/guide/getting-started#custom-anchor'],
+      },
+    },
+  },
+});
+```
+
+### markdown.link.autoPrefix
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+有効にすると、[多言語対応](/guide/basic/i18n)と[マルチバージョンのドキュメント](/guide/basic/multi-version)の規約ベースのルートに基づいて、リンクのプレフィックスを自動的に追加します。
+
+`docs/zh/guide/index.md` に `[](/guide/getting-started)` というリンクを書くと、自動的に `[](/zh/guide/getting-started)` に変換されます。
+
+## markdown.image
+
+- **型**:
+
+```ts
+export type RemarkImageOptions = {
+  addDimensions?:
+    | boolean
+    | {
+        remote?: { origins: string[]; timeout?: number };
+        sizes?: Record<string, { width: number; height: number }>;
+      };
+  checkDeadImages?:
+    boolean | { excludes: string[] | ((url: string) => boolean) };
+};
+```
+
+- **デフォルト**: `{ checkDeadImages: true }`
+
+画像の検証とサイズを設定します。
+
+### markdown.image.addDimensions
+
+<VersionBadge version="2.2.0" />
+
+- **型**: `boolean | { remote?: { origins: string[]; timeout?: number }; sizes?: Record<string, { width: number; height: number }> }`
+- **デフォルト**: `false`
+
+`addDimensions: true` を設定すると、ローカルの Markdown 画像と、`src` がリテラルの MDX `<img>` タグに、固有の `width` と `height` が追加されます。これにより、画像の読み込み前にブラウザがスペースを確保できます。`width`、`height`、またはスプレッド props を明示した MDX タグは変更されません。
+
+画像ホストにアクセスできない環境でビルドする場合は、`sizes` に画像の絶対 URL をキーとして既知のサイズを指定します。この値はリクエストなしで使用されます。リストにない画像を調べるには、信頼できるオリジン（スキーム、ホスト名、必要に応じてポート）を `remote.origins` に設定します。`remote.timeout` のデフォルトは、リクエストごとに `3000` ミリ秒です。
+
+```ts title="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      addDimensions: {
+        sizes: {
+          'https://assets.rspack.rs/rspress/assets/rspress-banner-v2-1.png': {
+            width: 2172,
+            height: 724,
+          },
+        },
+        remote: {
+          origins: ['https://assets.rspack.rs'],
+          timeout: 3000,
+        },
+      },
+    },
+  },
+});
+```
+
+コンパイル時には、対応している各画像を必要な分だけ読み込み、同じコンパイル内で繰り返し参照される場合は結果を再利用します。リモートリクエストではリダイレクトをたどりません。サイズを読み取れない場合、画像はそのまま残ります。`checkDeadImages` は無効になりません。
+
+### markdown.image.checkDeadImages
+
+- **型**: `boolean | { excludes: string[] | ((url: string) => boolean) }`
+- **デフォルト**: `true`
+
+有効にすると、ドキュメント内のローカル画像をチェックします。存在しないファイルを参照している画像があると、ビルドが失敗します。
+
+相対パス（例：`./image.png`）の画像は、現在のドキュメントを基準に解決されます。絶対パス（例：`/image.png`）の画像は、`public` ディレクトリから解決されます。
+
+画像が誤って報告される場合は、`excludes` で除外します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    image: {
+      checkDeadImages: {
+        excludes: ['/generated-diagram.png'],
+      },
+    },
+  },
+});
+```
+
+## markdown.showLineNumbers
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+コードブロックに行番号を表示するかどうかを設定します。
+
+グローバルで有効にした場合、コードブロックのメタで `lineNumbers=false` を使うと、そのブロックだけ行番号を非表示にできます。逆にグローバルで無効にした場合は、`lineNumbers` または `lineNumbers=true` で特定のブロックだけ表示できます。詳しくは[コードの行番号を表示する](/guide/use-mdx/code-blocks#show-code-line-numbers)を参照してください。
+
+## markdown.defaultWrapCode
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+コードブロックの長い行を折り返すかどうかを設定します。
+
+グローバルで有効にした場合、コードブロックのメタで `wrapCode=false` を使うと、そのブロックだけ折り返しを無効にできます。逆にグローバルで無効にした場合は、`wrapCode` または `wrapCode=true` で特定のブロックだけ折り返せます。詳しくは[コードを折り返す](/guide/use-mdx/code-blocks#wrap-code)を参照してください。
+
+## markdown.defaultCodeOverflow
+
+- **型**: `{ height?: number; behavior?: 'fold' | 'scroll' }`
+- **デフォルト**: `undefined`
+
+デフォルトでは、コードブロックはすべて展開され、オーバーフローの処理は行われません。個別のコードブロックは、` ```tsx fold ` のようなメタ属性で制御できます。この設定はグローバルなデフォルトの動作を定めるもので、コードブロックが指定した高さを超えると自動的に適用されます。
+
+- `height`: 高さのしきい値（ピクセル）。未設定の場合、オーバーフローの処理は行われません。
+- `behavior`: 高さを超えたコードブロックの処理方法。
+  - **デフォルト**: `'scroll'`
+  - `'scroll'`: 高さを固定し、縦スクロールバーを表示します。
+  - `'fold'`: 折りたたみ、展開・折りたたみボタンを表示します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    defaultCodeOverflow: {
+      height: 400,
+      behavior: 'fold',
+    },
+  },
+});
+```
+
+個別のコードブロックでは、メタ属性の `height` または `fold` でデフォルトを上書きできます。詳しくは[コードブロックの高さ](/guide/use-mdx/code-blocks#code-block-height)を参照してください。
+
+## markdown.crossCompilerCache
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+`rspress build` の MDX コンパイルで、コンパイラー間のキャッシュを有効にするかどうかを設定します。有効にすると、MDX の解析結果を複数のコンパイラー（web と node）で共有し、本番ビルドを約 10% 高速化できます。
+
+このオプションは本番ビルドでのみ有効で、[Docusaurus](https://docusaurus.io/) から着想を得ています。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    crossCompilerCache: true,
+  },
+});
+```
+
+## markdown.globalComponents
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+コンポーネントをグローバルに登録し、すべての MDX ファイルで import 文なしに使えるようにします。例：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import path from 'path';
+
+export default defineConfig({
+  markdown: {
+    globalComponents: [path.join(__dirname, 'src/src/components/Alert.tsx')],
+  },
+});
+```
+
+これで、どの MDX ファイルでも `Alert` コンポーネントを使用できます。
+
+```mdx filename="test.mdx"
+<Alert type="info">これは info のアラートです</Alert>
+```
+
+## markdown.extractDescription
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+Markdown の内容から説明を自動的に抽出するかどうかを設定します。有効にすると、`h1` 見出しの下にある、内容を持つ最初の段落をページの説明として抽出します。[frontmatter](/api/config/config-frontmatter#description) で `description` を指定した場合はそちらが優先され、自動抽出は行われません。
+
+抽出された説明は、`<meta name="description">` と Open Graph の `<meta property="og:description">` タグに使用されます。詳しくは[カスタム Head - 説明の決定方法](/guide/advanced/custom-head#how-description-is-determined)を参照してください。
+
+## markdown.cjkFriendlyEmphasis
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+太字、斜体、取り消し線の記号のすぐ内側に句読点がある場合でも、記号を CJK 文字に隣接して書けるようにします。
+
+```md
+**注意！**请先保存文件。
+```
+
+このオプションを有効にすると、“注意！” が太字で表示されます。無効にすると、[CommonMark の制約](https://github.com/commonmark/commonmark-spec/issues/650)によりアスタリスクがそのまま表示されます。詳しくは [markdown-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly) を参照してください。
+
+無効にするには：
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  markdown: {
+    cjkFriendlyEmphasis: false,
+  },
+});
+```

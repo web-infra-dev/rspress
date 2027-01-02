@@ -1,0 +1,437 @@
+---
+description: タイトル、説明、ページレイアウト、ナビゲーションの表示など、frontmatter のオプションで Rspress の個別ページを設定する方法を説明します。
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# Frontmatter 設定 \{#frontmatter-config}
+
+このページでは、タイトル、説明、ページタイプ、ナビゲーションバーの表示など、ページ単位のプロパティを frontmatter で設定する方法を説明します。
+
+frontmatter の構文は [Frontmatter](/guide/use-mdx/frontmatter)、コードから frontmatter にアクセスする方法は [useFrontmatter](/ui/hooks/use-frontmatter) を参照してください。
+
+## title
+
+- **型**: `string`
+- **デフォルト**: ページの H1 見出し
+
+ページのタイトルを上書きします。
+
+```mdx
+---
+title: 私のホームページ
+---
+
+これは**トップページの内容**です。
+```
+
+次の記述と同等です。
+
+```mdx
+# 私のホームページ
+
+これは**トップページの内容**です。
+```
+
+## description
+
+- **型**: `string`
+- **デフォルト**: [`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription) が有効な場合、H1 見出しの下にある、内容を持つ最初の段落
+
+ページの説明をカスタマイズします。SEO のために、ページの `<meta name="description" content="..." />` タグの生成に使用されます。
+
+Rspress が説明を決める方法について詳しくは、[カスタム Head - 説明の決定方法](/guide/advanced/custom-head#how-description-is-determined)を参照してください。
+
+```yaml
+---
+description: これは私のトップページです
+---
+```
+
+## pageType
+
+- **型**: `'home' | 'doc' | 'doc-wide' | 'custom' | 'blank' | '404'`
+- **デフォルト**: `'doc'`
+
+ページのレイアウトを設定します。たとえば、トップページ用のレイアウトを使うには次のように設定します。
+
+```yaml
+---
+pageType: home
+---
+```
+
+`pageType` の各値の意味は次のとおりです。
+
+import PageType from '@ja/fragments/page-type.mdx';
+
+<PageType />
+
+## titleSuffix
+
+- **型**: `string`
+- **デフォルト**: サイトの [`title`](/api/config/config-basic#title)
+
+ページタイトルのサフィックスを設定します。
+
+```yaml
+---
+titleSuffix: 'Rsbuild ベースの静的サイトジェネレーター'
+---
+```
+
+タイトルとサフィックスの区切り文字は、デフォルトでは `-` です。`|` も使用できます。
+
+```yaml
+---
+titleSuffix: '| Rsbuild ベースの静的サイトジェネレーター'
+---
+```
+
+## sidebar
+
+- **型**: `boolean | 'placeholder'`
+- **デフォルト**: `true`
+
+左サイドバーを表示するかどうかを設定します。デフォルトでは、`doc` ページに左サイドバーが表示されます。非表示にするには、次の frontmatter を使用します。
+
+```yaml
+---
+sidebar: false
+---
+```
+
+:::tip
+`sidebar: false` を設定するとサイドバーが非表示になり、大画面でもコンテンツが見た目上中央に来るよう、左側に `12vw` の余白が残ります。メインコンテンツをより広く表示したい場合は、[`pageType: doc-wide`](#pagetype) を `sidebar: false` と組み合わせます。
+
+```yaml
+---
+pageType: doc-wide
+sidebar: false
+---
+```
+
+メインコンテンツの領域が、通常サイドバーが占めるスペースまで広がります。
+
+左サイドバー分の空白を残したい場合は、`sidebar: 'placeholder'` を使用します。
+
+```yaml
+---
+sidebar: 'placeholder'
+---
+```
+
+:::
+
+## outline
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+ドキュメントページの右側に目次を表示するかどうかを設定します。非表示にするには次のように設定します。
+
+```yaml
+---
+outline: false
+---
+```
+
+:::tip
+`outline: false` は目次の列を非表示にするだけで、その列が占めていたスペースは残ります。メインコンテンツをより広く表示したい場合は、[`pageType: doc-wide`](#pagetype) を `outline: false` と組み合わせます。
+
+```yaml
+---
+pageType: doc-wide
+outline: false
+---
+```
+
+メインコンテンツの領域が、通常目次が占めるスペースまで広がります。
+:::
+
+## footer
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+前後のページへのリンクを含むフッターを、ドキュメントページに表示するかどうかを設定します。非表示にするには次のように設定します。
+
+```yaml
+---
+footer: false
+---
+```
+
+## navbar
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+上部のナビゲーションバーを表示するかどうかを設定します。非表示にするには次のように設定します。
+
+```yaml
+---
+navbar: false
+---
+```
+
+## icon
+
+<VersionBadge version="2.0.19" />
+
+- **型**: `string`
+- **デフォルト**: `undefined`
+
+自動生成されるサイドバーで、ページタイトルの前に表示するアイコンを設定します。ローカル画像の場合は、`public` ディレクトリに置いて絶対パスで参照します。
+
+```yaml
+---
+icon: /icon.png
+---
+```
+
+インライン SVG の文字列、絵文字、外部 URL、data URL にも対応しています。同じファイル項目の `icon` を frontmatter と `_meta.json` の両方で定義した場合は、frontmatter の値が優先されます。
+
+その他の例は[サイドバーのアイコンとタグ](/guide/basic/auto-nav-sidebar#sidebar-icons-and-tags)を参照してください。
+
+## context
+
+- **型**: `string`
+- **デフォルト**: `undefined`
+
+設定すると、生成されるサイドバーの DOM ノードに、この値を持つ `data-context` 属性が追加されます。
+
+```yaml filename="foo.mdx"
+---
+context: 'context-foo'
+---
+```
+
+```yaml filename="bar.mdx"
+---
+context: 'context-bar'
+---
+```
+
+最終的に生成されるサイドバーの DOM 構造は、簡略化すると次のようになります。
+
+```html
+<div class="rspress-sidebar-group">
+  <div className="rspress-sidebar-item" data-context="context-foo"></div>
+  <div className="rspress-sidebar-item" data-context="context-bar"></div>
+</div>
+```
+
+## search
+
+- **型**: `boolean`
+- **デフォルト**: `true`
+
+現在のページを組み込みの検索インデックスに含めるかどうかを設定します。デフォルトでは、すべての `doc` ページが全文検索の対象になります。特定のページを検索結果から除外するには、`search` を `false` に設定します。
+
+```yaml
+---
+search: false
+---
+```
+
+組み込みの検索にだけ影響します。`pageType: home` のページは、このフィールドにかかわらず常に検索インデックスから除外されます。
+
+## head
+
+- **型**: `[string, Record<string, string>][]`
+- **デフォルト**: `undefined`（追加のタグなし）
+
+現在のページに挿入する追加の head タグを指定します。Rspress がグローバルに挿入する head タグの後に追加されます。
+
+たとえば、[Open Graph](https://ogp.me/) 用のカスタムメタタグを指定できます。
+
+```yaml
+---
+head:
+  - - meta
+    - property: og:url
+      content: https://example.com/foo/
+  - - meta
+    - property: og:image
+      content: https://example.com/bar.jpg
+# - - [htmlTag]
+#   - [attributeName]: [attributeValue]
+#     [attributeName]: [attributeValue]
+---
+```
+
+生成される head タグは次のとおりです。
+
+```html
+<head>
+  <meta property="og:url" content="https://example.com/foo/" />
+  <meta property="og:image" content="https://example.com/bar.jpg" />
+</head>
+```
+
+## 概要ページ関連 \{#overview-page-related}
+
+以下の設定は[概要ページ](/guide/advanced/overview-page)機能に関するものです。
+
+### overview
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+現在のドキュメントページで概要ページ機能を有効にします。`true` に設定すると、現在のページが[概要ページ](../../guide/advanced/overview-page.mdx)になります。例：
+
+```yaml
+---
+overview: true
+---
+```
+
+### overviewHeaders
+
+- **型**: `number[]`
+- **デフォルト**: `[2]`
+
+概要ページに表示する見出しレベルです。デフォルトでは H2 見出しが表示されます。他のレベルを表示するには、frontmatter の `overviewHeaders` フィールドを設定します。
+
+```yaml
+---
+overview: true
+overviewHeaders: []
+---
+```
+
+または
+
+```yaml
+---
+overviewHeaders: [2, 3]
+---
+```
+
+## トップページ関連 \{#homepage-related}
+
+以下のオプションは[トップページ](/guide/basic/home-page)機能に関するものです。
+
+### hero
+
+- **型**: `Hero`
+- **デフォルト**: `undefined`
+
+`home` ページの Hero 設定です。型は次のとおりです。
+
+```ts
+interface Hero {
+  name: string;
+  text: string;
+  tagline: string;
+  image?: {
+    src: string | { dark: string; light: string };
+    alt: string;
+    /**
+     * `srcset` と `sizes` は `<img>` の属性です。使い方は https://mdn.io/srcset を参照してください。
+     * 値が配列の場合、Rspress は要素をカンマで連結します。
+     **/
+    srcset?: string | string[];
+    sizes?: string | string[];
+  };
+  actions: {
+    text: string;
+    link: string;
+    theme: 'brand' | 'alt';
+  }[];
+}
+```
+
+たとえば、次の frontmatter でページの Hero を設定できます。
+
+```yaml
+---
+pageType: home
+
+hero:
+  name: Rspress
+  text: A Documentation Solution
+  tagline: A modern documentation development technology stack
+  actions:
+    - theme: brand
+      text: Introduction
+      link: /en/guide/introduction
+    - theme: alt
+      text: Quick Start
+      link: /en/guide/getting-started
+---
+```
+
+`hero.text` を設定する際は、YAML の `|` 記号を使って改行位置を指定できます。
+
+```yaml
+---
+pageType: home
+
+hero:
+  name: Rspress
+  text: |
+    ドキュメント
+    ソリューション
+```
+
+ページの Hero 設定では `HTML` も使用できます。
+
+```yaml
+---
+pageType: home
+
+hero:
+  name: <span class="hero-name">Rspress</span>
+  text: <span class="hero-text">ドキュメントソリューション</span>
+  tagline: <span class="hero-tagline">モダンなドキュメント開発の技術スタック</span>
+  actions:
+    - theme: brand
+      text: <span class="hero-actions-text">はじめに</span>
+      link: /en/guide/introduction
+    - theme: alt
+      text: <span class="hero-actions-text">クイックスタート</span>
+      link: /en/guide/getting-started
+---
+```
+
+### features
+
+- **型**: `Feature[]`
+- **デフォルト**: `[]`
+
+`home` ページの機能紹介の設定です。型は次のとおりです。
+
+```ts
+interface Feature {
+  title: string;
+  details: string;
+  icon: string;
+  // カードのグリッド幅。現在は [3, 4, 6] のみ対応
+  span?: number;
+  // 機能カードのリンク（省略可能）
+  link?: string;
+}
+
+export type Features = Feature[];
+```
+
+たとえば、次の frontmatter で `home` ページの機能紹介を設定できます。
+
+```yaml
+---
+pageType: home
+
+features:
+  - title: 'MDX: 柔軟な構文で内容を記述'
+    details: MDX は、Markdown の中で React コンポーネントを使える強力な記述方法です。
+    icon: 📦
+  - title: '豊富な機能: ワンストップのソリューション'
+    details: 全文検索や多言語対応など、よく使う機能を標準でサポートします。
+    icon: 🎨
+  - title: '高い拡張性: 多彩なカスタマイズ方法'
+    details: 拡張 API でテーマの UI とビルドの動作をカスタマイズできます。
+    icon: 🚀
+---
+```

@@ -1,0 +1,25 @@
+---
+description: 現在のページのメタデータにアクセスする usePageData フック（非推奨）です。代わりに usePage を使用してください。
+tag: deprecated
+---
+
+# ~~usePageData~~
+
+`usePageData` は現在のページのメタデータを公開し、カスタムコンポーネントやユーティリティ内で利用できるようにします。
+
+- **型**: `() => PageDataLegacy`
+
+`usePageData` は、サーバーとクライアントの両方で `{ page, siteData }` を返します。現在のページのメタデータは `page.title`、`page.routePath`、`page.frontmatter` で読み取れます。`siteData` オブジェクトには、サイトの設定とページの一覧（`siteData.pages`）が含まれます。
+
+> この機能は [`usePage`](./use-page)、[`usePages`](./use-pages)、[`useSite`](./use-site) に分割されました。必要に応じて、これらの専用フックを使用してください。
+
+```tsx
+import { usePageData } from '@rspress/core/runtime';
+
+export default function PageTitle() {
+  const { page } = usePageData();
+  return <h1>{page.title}</h1>;
+}
+```
+
+> 関連：[`useLang`](./use-lang) や [`useVersion`](./use-version) と組み合わせると、言語やドキュメントのバージョンに応じて内容を変えられます。

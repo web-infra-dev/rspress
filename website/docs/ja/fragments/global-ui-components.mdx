@@ -1,0 +1,41 @@
+グローバルコンポーネントを登録すると、手動でインポートしなくても、Rspress がテーマ内でその React コンポーネントを自動的にレンダリングします。
+
+グローバルコンポーネントを使うと、次のようなさまざまな独自機能を実装できます。
+
+```tsx filename="compUi.tsx"
+import React from 'react';
+
+// デフォルトエクスポートが必要です
+// props は設定から渡されます
+export default function PluginUI(props?: { foo: string }) {
+  return <div>これはグローバルレイアウトコンポーネントです</div>;
+}
+```
+
+コンポーネントの内容がテーマ内にレンダリングされます。たとえば、**BackToTop** ボタンを追加できます。
+
+グローバルコンポーネントで副作用を登録することもできます。
+
+```tsx filename="compSideEffect.tsx"
+import { useEffect } from 'react';
+import { useLocation } from '@rspress/core/runtime';
+
+// デフォルトエクスポートが必要です
+export default function PluginSideEffect() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // コンポーネントの初回レンダリング時に実行されます
+  }, []);
+
+  useEffect(() => {
+    // ルートの変更時に実行されます
+  }, [pathname]);
+  return null;
+}
+```
+
+コンポーネントの副作用がテーマ内で実行されます。たとえば、次のような用途に便利です。
+
+- 特定のページルートをリダイレクトする。
+- ページの `img` タグにクリックイベントを設定し、画像のズームを実装する。
+- ルートの変更時にページビューのデータを送信する。

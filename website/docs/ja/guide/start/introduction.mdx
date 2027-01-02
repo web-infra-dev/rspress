@@ -1,0 +1,363 @@
+---
+description: Rspress は Rsbuild ベースの高性能な静的サイトジェネレーターです。ミリ秒単位の起動、AI ネイティブな SSG-MD、MDX、全文検索、多言語対応、マルチバージョンのドキュメントを備えています。
+---
+
+# はじめに \{#introduction}
+
+Rspress は、[Rsbuild](https://rsbuild.rs/) をベースに構築された、React ベースの静的サイトジェネレーターです。デフォルトのドキュメントテーマを備えているため、ドキュメントサイトをすばやく構築できます。ブログや製品のトップページ向けにテーマをカスタマイズしたり、公式プラグインでコンポーネントライブラリのドキュメントを作成したりすることもできます。
+
+## Rspress を選ぶ理由 \{#why-rspress}
+
+Rspress は、次の中核機能を中心に設計されています。
+
+- **ビルド性能**：高速な起動により、快適に執筆できます。
+- **AI ネイティブ**：技術ドキュメントを人間の読者に届けるだけでなく、SSG-MD によって AI も理解し、活用しやすくします。
+- **テーマとカスタマイズ**：刷新されたデフォルトテーマを、CSS 変数、BEM クラス名、再エクスポートによる上書き、eject など、複数の段階でカスタマイズできます。
+- **MDX のサポート**：MDX により、ドキュメントの断片を再利用したり、独自の React コンポーネントをレンダリングしたりできます。
+- **ドキュメントの執筆体験**：ナビゲーションのメタデータ、コードブロック、リンク切れのチェックなど、執筆を支える機能を継続的に改善しています。
+- **ドキュメントサイトの必須機能**：多言語対応、マルチバージョン、全文検索、コンポーネントライブラリのドキュメントなどに対応しています。
+- **拡張性**：組み込みのプラグインシステムにより、プラグイン API で Rspress を拡張できます。
+
+これらは静的サイト開発の中核的な要件でもあります。以下で詳しく説明します。
+
+### ビルド性能 \{#build-performance}
+
+プロジェクトが大きくなるにつれ、起動時間の長さは開発の大きな妨げになります。長く続くプロジェクトほど、この負担は目立つようになります。
+
+私たちは単純な疑問から始めました。SSG フレームワークは、既存の JavaScript ツールチェーンの性能の限界を超え、ほとんどのプロジェクトでほぼ瞬時の起動を実現できるでしょうか。
+
+Rspress は、その答えとして作られました。
+
+Rspress は、複数の最適化によって高い性能を実現しています。
+
+- **`lazyCompilation`**：dev モードで必要な部分だけをコンパイルします。ページはアクセスしたときに初めてコンパイルされるため、開発時の起動が大幅に速くなり、ミリ秒単位のコールドスタートも可能です。
+- **ルートのプリロード**：リンクにホバーすると、移動先のルートのリソースを事前に読み込みます。`lazyCompilation` と組み合わせることで、待ち時間をほとんど感じない開発体験になります。
+- **永続キャッシュ**：本番ビルドでは永続キャッシュがデフォルトで有効です。ウォームスタート時に以前のコンパイル結果を再利用し、ビルド速度を 30%〜60% 向上させます。
+- **Rspack バンドラー**：Rspress は、同じチームが開発する Rust ベースのバンドラー Rspack を使用しています。マルチスレッドの並列コンパイルや増分コンパイルなどの最適化により、多くの場面で従来の JavaScript 製バンドラーより 5〜10 倍高速です。
+
+Rspress の内部では、さらにビルドの最適化を行っています。Rust 製のフロントエンドツールチェーンと組み合わせることで、SSG フレームワークの性能の上限を引き上げています。
+
+### AI ネイティブ \{#ai-native}
+
+大規模言語モデルの普及により、技術ドキュメントは人間の読者だけでなく、AI にも理解、活用しやすいものであることが求められています。
+
+Rspress の **SSG-MD** は、ページを HTML ではなく Markdown ファイルとしてレンダリングし、[llms.txt](https://llmstxt.org/) の仕様に準拠した索引ファイルを生成します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  llms: true,
+});
+```
+
+有効にすると、ビルド出力に `llms.txt`（ナビゲーションとサイドバーの順にページのタイトルと説明を並べた索引ファイル）、`llms-full.txt`（全ページの Markdown の内容を含むファイル）、各ルートに対応する `.md` ファイルが含まれます。
+
+カスタムコンポーネントでは、`import.meta.env.SSG_MD` を使って、SSG-MD モードで AI に適したプレーンテキストを出力することもできます。これにより、対話的な UX と質の高い静的情報を両立できます。
+
+SSG が静的 HTML を生成して SEO を向上させるように、SSG-MD は GEO（Generative Engine Optimization）を向上させ、大規模言語モデルにより質の高い静的情報を提供します。
+
+詳しい使い方は [SSG-MD のドキュメント](/guide/basic/ssg-md)を参照してください。
+
+ビルド性能と AI ネイティブな機能に加え、Rspress はデフォルトテーマ、レイアウトの自動生成、MDX、Shiki のコードハイライト、多言語対応、マルチバージョン、全文検索、プラグインシステムも提供しています。以下で詳しく説明します。
+
+### デフォルトテーマとカスタマイズ \{#default-theme-and-customization}
+
+Rspress は、読みやすく、高度にカスタマイズできる、洗練されたデフォルトテーマを提供しています。
+
+#### テーマのカスタマイズ \{#theme-customization}
+
+```css
+/* コンポーネントのスタイルを簡単に上書き */
+.rp-nav__title {
+  height: 32px;
+}
+.rp-nav-menu__item--active {
+  color: purple;
+}
+```
+
+デフォルトテーマは、テーマカラー、コードブロック、トップページのコンポーネントなどの CSS 変数を公開しています。組み込みコンポーネントはすべて [BEM の命名規則](https://getbem.com/)に従っているため、標準の CSS セレクターでスタイルを上書きしやすくなっています。CSS だけでは足りない場合は、`theme/index.tsx` で ESM の再エクスポートを使い、組み込みコンポーネントを上書きできます。
+
+#### `rspress eject` コマンド \{#rspress-eject-command}
+
+CSS 変数では要件を満たせない場合は、`rspress eject` コマンドで組み込みコンポーネントのソースコードをプロジェクトのテーマディレクトリにコピーし、全面的にカスタマイズできます。
+
+```bash
+# Nav コンポーネントを theme ディレクトリに書き出す
+npx rspress eject Nav
+```
+
+#### ナビゲーションバーとサイドバーのタグ \{#navbar-and-sidebar-tags}
+
+Rspress は [Tag コンポーネント](/ui/layout-components/tag)を提供しています。frontmatter で `tag` を定義すると、見出し、ナビゲーションバー、サイドバー、目次に表示できます。
+
+### レイアウトの自動生成 \{#automatic-layout-generation}
+
+ほとんどのドキュメントサイトには、本文に加えて次のレイアウトモジュールが必要です。
+
+- サイト全体の移動に使うナビゲーションバー。
+- 現在のナビゲーション項目の配下にあるページツリーを示すサイドバー。
+- 現在のページの見出し構造を示す目次。
+
+目次については、現在のページから見出しが自動的に抽出され、デフォルトで右側に表示されます。
+
+ナビゲーションバーとサイドバーには、2 つの設定方法があります。
+
+- **宣言的な設定**：ディレクトリに `_meta.json` を置いて、対応するデータを設定します。
+
+```json filename="_meta.json"
+["introduction", "install", "start"]
+```
+
+詳しくは[ナビゲーションの自動生成](/guide/basic/auto-nav-sidebar)を参照してください。
+
+- **プログラムによる設定**：Rspress の設定で [nav](/api/config/config-theme#nav) と [sidebar](/api/config/config-theme#sidebar) を直接指定します。
+
+ほとんどのサイトには宣言的な設定をおすすめします。次の利点があります。
+
+1. 設定ファイルを簡潔に保てます。
+2. ファイルツリーとサイドバーツリーの関係がよりわかりやすくなります。
+3. `rspress.config.ts` に戻らなくても、現在のディレクトリでサイドバーの項目を追加、削除できます。
+
+プログラムによる設定は、ナビゲーションを動的に生成する必要がある場合に便利です。たとえば、Rspress 公式の [TypeDoc プラグイン](/plugin/official-plugins/typedoc)は、TypeDoc の JSON データを `nav` と `sidebar` の設定に変換します。
+
+### MDX のサポート \{#mdx-support}
+
+MDX は強力なコンテンツ開発形式です。通常どおり Markdown ファイルを書けるだけでなく、Markdown の内容で React コンポーネントを使用できます。
+
+<img src="https://lf3-static.bytednsdoc.com/obj/eden-cn/uhbfnupenuhf/rspress/mdx-intro.png" />
+
+さらに、Rspress は次のような独自の構文にも対応しています。
+
+- カスタムコンテナ構文。
+- frontmatter によるメタデータの定義。
+- コードの行ハイライト構文。
+
+詳しくは [MDX の使用](/guide/use-mdx/components)を参照してください。
+
+### [Shiki](https://shiki.style/) によるコードハイライト \{#code-highlighting-with-shiki}
+
+Rspress は、コードハイライトにデフォルトで [Shiki](https://shiki.style/) を使用します。実行時にハイライトする方式と異なり、Shiki はコンパイル時にハイライトします。そのため、実行時の負荷やバンドルサイズを増やさずに、TextMate の文法に基づいた VS Code と同等の正確な構文ハイライトを実現できます。
+
+コードブロックの配色は CSS 変数でカスタマイズでき、[CSS 変数](/ui/vars)のページでさまざまな Shiki テーマを切り替えてプレビューできます。また、[twoslash](https://twoslash.netlify.app/) のようなカスタム[トランスフォーマー](https://shiki.style/guide/transformers)で機能を拡張し、表現の幅を広げることもできます。
+
+### ドキュメントの執筆体験 \{#documentation-dx}
+
+Rspress は、より充実した執筆体験も提供します。
+
+- リンク切れのチェックがデフォルトで有効になり、無効なリンクをビルド時に検出します。
+- ファイルコードブロックが `file="./path/to/file"` に対応し、サンプルを独立したソースファイルに置けます。
+- `preview` プラグインがメタベースの設定になり、ファイルコードブロックと組み合わせやすくなりました。
+- `preview` と `playground` を併用して、コンポーネントのドキュメントや対話的なサンプルを作成できるようになりました。
+
+`preview` と `playground` の具体例は、後述の[コンポーネントのドキュメント](#component-documentation)セクションを参照してください。
+
+### SSG
+
+Rspress は SSG フレームワークです。本番ビルドでは、各ページの静的 HTML を生成し、出力ディレクトリに書き込みます。
+
+生成された出力は、GitHub Pages、Netlify、Vercel など、任意の静的ホスティングサービスにデプロイできます。
+
+SSG が生成する HTML をカスタマイズする設定もあります。詳しくは[静的サイト生成](/guide/basic/ssg)を参照してください。
+
+### 多言語対応（I18n） \{#internationalization-i18n}
+
+多言語対応は、ドキュメントサイトでよく必要になります。Rspress では、次の作業に分けてシンプルに実現できます。
+
+- i18n のデータソースを定義する。
+- 言語ごとにサイトを設定する。
+- 言語ごとのドキュメントを整理する。
+- カスタムコンポーネントで i18n テキストを使用する。
+
+Rspress には、中国語、英語、日本語、韓国語などの翻訳が組み込まれており、今後も言語が追加される予定です。言語テキストは設定と使用状況に基づいて tree shaking され、必要なものだけがバンドルされます。[`i18nSource`](/api/config/config-basic#i18nsource) で翻訳を拡張、上書きすることもできます。
+
+[多言語対応のチュートリアル](/guide/basic/i18n)に従って、サイトの多言語対応を段階的に進められます。
+
+### マルチバージョン \{#multi-version}
+
+サイトによっては、製品の複数バージョンのドキュメントを管理する必要があります。Rspress には複数バージョンのサポートが組み込まれています。短い設定で有効にし、余計な概念を覚えずに、バージョンごとのディレクトリを自然に整理できます。
+
+```ts
+// 設定ファイル
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  multiVersion: {
+    default: 'v1',
+    versions: ['v1', 'v2'],
+  },
+});
+```
+
+```tree
+// ディレクトリ構造
+docs
+├── v1
+│   ├── README.md
+│   └── guide
+│       └── README.md
+└── v2
+    ├── README.md
+    └── guide
+```
+
+### 全文検索 \{#full-text-search}
+
+Rspress は、設定なしですぐに使える全文検索を提供しています。オープンソースの FlexSearch エンジンをベースにしています。
+
+<img
+  src="https://assets.rspack.rs/rspress/assets/rspress-full-text-search.png"
+  alt="Rspress v2 の全文検索の結果（英語）"
+/>
+
+### カスタムテーマ \{#custom-theme}
+
+Rspress では、2 つの方法でテーマをカスタマイズできます。
+
+1. デフォルトテーマを拡張する方法です。デフォルトテーマの各コンポーネントには、独自のレイアウト内容を追加するためのスロットが多数用意されています。例：
+
+```tsx
+// theme/index.tsx
+import { Layout as BasicLayout } from '@rspress/core/theme-original';
+
+const Layout = () => <BasicLayout beforeNavTitle={<p>カスタムブロック</p>} />;
+
+export { Layout };
+export * from '@rspress/core/theme-original';
+```
+
+2. テーマを完全に独自に作る方法です。カスタムテーマを一から作る場合は、`Layout` の内容をカスタマイズし、`usePageData` などの Rspress のランタイム API でコンパイル時のデータやルーティング情報などにアクセスします。
+
+カスタムテーマについて詳しくは、[カスタムテーマ](/guide/basic/custom-theme)を参照してください。
+
+### プラグインシステム \{#plugin-system}
+
+プラグインシステムは Rspress の中核であり、サイトのビルドの動作を拡張できます。詳しくは[プラグインの紹介](/plugin/system/introduction)を参照してください。
+
+### コンポーネントのドキュメント \{#component-documentation}
+
+Rspress は、[@rspress/plugin-preview](/plugin/official-plugins/preview) と [@rspress/plugin-playground](/plugin/official-plugins/playground) により、コンポーネントのプレビューとライブ編集を提供します。コンポーネントライブラリのドキュメントや対話的なサンプルに適しています。
+
+#### コンポーネントライブラリのデモプレビュー \{#component-library-demo-preview}
+
+mdx ファイルで ` ```tsx preview ` 構文を使用します。
+
+````mdx
+```tsx preview
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx preview
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+デモのコードを外部ファイルに置きたい場合は、ファイルコードブロックと組み合わせられます。詳しくは [@rspress/plugin-preview](/plugin/official-plugins/preview) を参照してください。
+
+#### コンポーネントライブラリのリアルタイム Playground \{#component-library-real-time-playground}
+
+mdx ファイルで ` ```tsx playground ` 構文を使用します。
+
+````mdx
+```tsx playground
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+````
+
+次のようにレンダリングされます。
+
+```tsx playground
+import { useState } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div style={{ textAlign: 'center' }}>
+      <p>現在のカウント: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+}
+
+export default App;
+```
+
+iframe プレビューモード、レイアウトの方向、`preview` との組み合わせについては、[@rspress/plugin-playground](/plugin/official-plugins/playground) を参照してください。
+
+## 他の SSG フレームワークとの違い \{#differences-from-other-ssg-frameworks}
+
+### Docusaurus との違い \{#differences-from-docusaurus}
+
+[Docusaurus](https://docusaurus.io/ 'Docusaurus') は、Meta が開発するオープンソースの SSG フレームワークです。Rspress と同様に React でレンダリングし、MDX に対応しています。主な違いは次のとおりです。
+
+1. Rspress は lazyCompilation と永続キャッシュにより、より優れたビルド性能を提供し、ミリ秒単位のコールドスタートを実現します。詳しくは[ビルド性能](#build-performance)を参照してください。
+
+2. Rspress は設定がシンプルで、学習コストが低くなっています。不要な概念を避けて認知負荷をできるだけ減らし、検索機能を組み込み、マルチバージョンも直感的に扱えます。
+
+3. Rspress は、バンドラーに対してより高いレベルの抽象化を提供します。webpack や Rspack などの低レベルのバンドラーは設定が複雑です。Docusaurus が基盤のバンドラーの設定を直接公開しているのに対し、Rspress はよりシンプルで使いやすいオプションを提供します。たとえば、`html-webpack-plugin` のようなバンドラープラグインを登録しなくても、`builderConfig.html.tags` で `<head>` にタグを追加できます。
+
+### Nextra との違い \{#differences-from-nextra}
+
+[Nextra](https://nextra.vercel.app/ 'Nextra') は、Vercel が開発するオープンソースの SSG フレームワークです。Rspress と同様に React でレンダリングし、MDX に対応しています。主な違いは次のとおりです。
+
+1. Rspress のほうがビルド性能に優れています。詳しくは「Docusaurus との違い」を参照してください。
+2. Rspress のほうが全体的に軽量です。Nextra は Next.js に依存し、SSG の処理も Next.js をベースにしています。そのため出力は純粋な HTML ではなく、Next.js のランタイムコードも含まれます。出力サイズが大きくなり、通常は純粋な静的サイトではなく、`next start` でアプリケーションとしてデプロイする必要があります。Rspress はアプリケーションフレームワークに縛られないため、出力が軽く、純粋な静的サイトとしてデプロイできます。
+
+### VitePress との違い \{#differences-from-vitepress}
+
+[VitePress](https://vitepress.dev/ 'VitePress') は、Vite ベースの静的サイトジェネレーターです。Vue でレンダリングし、性能に優れているのが特徴です。主な違いは次のとおりです。
+
+1. レンダリングフレームワークとして、Rspress は React、VitePress は Vue を使用します。
+2. コンテンツの開発に、Rspress は MDX を使用します。VitePress は Markdown を使用し、Markdown 内の Vue コンポーネントに対応しています。そのため、基盤となるコンパイルツールチェーンの実装も異なります。
+3. ビルド性能については、開発時はどちらもすばやく起動できます。本番ビルドでは、VitePress は Rollup でバンドルするため、他の JavaScript ベースのツールチェーンと同様の性能の限界があります。この段階では Rspress のほうが高速です。
+
+## Rspress を試す \{#try-rspress}
+
+[クイックスタート](/guide/start/getting-started)で、Rspress を使ってドキュメントサイトをすばやく構築する方法を確認してください。

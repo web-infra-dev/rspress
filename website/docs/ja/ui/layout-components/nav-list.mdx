@@ -1,0 +1,55 @@
+---
+description: デスクトップのナビゲーションバーとモバイルメニューに、独自のナビゲーション項目をレンダリングする NavList コンポーネントです。
+overviewHeaders: []
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# NavList
+
+<VersionBadge version="2.0.22" />
+
+`NavList` は、レイアウトの現在のナビゲーションの表示形式に合わせて、独自のナビゲーション項目のリストをレンダリングします。同じコンポーネントが、デスクトップのナビゲーションバーと、展開したモバイルメニューの両方で動作します。
+
+## 使い方 \{#usage}
+
+`NavList` は、[カスタムテーマ](/guide/basic/custom-theme)のナビゲーション項目用スロットで使用します。
+
+```tsx filename="theme/index.tsx"
+import { Layout as BasicLayout, NavList } from '@rspress/core/theme-original';
+
+const customItems = [
+  { text: 'Community', link: '/community' },
+  {
+    text: 'Resources',
+    items: [{ text: 'Examples', link: '/examples' }],
+  },
+];
+
+export function Layout() {
+  return <BasicLayout afterRightNavItems={<NavList items={customItems} />} />;
+}
+
+export * from '@rspress/core/theme-original';
+```
+
+デスクトップでは、項目がナビゲーションバーにレンダリングされます。小さい画面では、同じ項目が展開したモバイルメニューにレンダリングされるため、デスクトップ用とモバイル用に別々の実装は必要ありません。
+
+## Props
+
+### items
+
+- **型**: `NavItem[]`
+
+レンダリングするナビゲーション項目です。`text`、`link`、入れ子の `items` など、項目の形式は [`themeConfig.nav`](/api/config/config-theme#nav) と同じです。
+
+## 配置 \{#placement}
+
+`NavList` を、`Layout` の 4 つのナビゲーション項目用スロットのいずれかに渡します。
+
+- `beforeLeftNavItems`
+- `afterLeftNavItems`
+- `beforeRightNavItems`
+- `afterRightNavItems`
+
+スロットによって、左右のナビゲーション項目の前と後のどちらに表示するかが決まります。

@@ -1,0 +1,90 @@
+---
+description: 実行時にコードブロックを動的にレンダリングする CodeBlockRuntime コンポーネントです。
+overviewHeaders: []
+tag: non-ejectable
+---
+
+# CodeBlockRuntime
+
+`CodeBlockRuntime` は、実行時に[コードブロック](/guide/use-mdx/code-blocks)をレンダリングします。
+
+## 使い方 \{#usage}
+
+```tsx filename="index.mdx"
+import { CodeBlockRuntime } from '@rspress/core/theme';
+
+export default function Page() {
+  return (
+    <CodeBlockRuntime
+      lang="js"
+      title="index.js"
+      code={`console.log('Hello World!')`}
+      shikiOptions={{}}
+    />
+  );
+}
+```
+
+import { CodeBlockRuntime } from '@rspress/core/theme';
+
+<CodeBlockRuntime
+  lang="js"
+  title="index.js"
+  code={`console.log('Hello World!')`}
+  shikiOptions={{}}
+/>
+
+ブロックをレンダリングするには、`lang`、`title`、`code` を渡します。`shikiOptions` でハイライトをカスタマイズでき、トランスフォーマーにも対応しています。
+
+:::warning
+
+`CodeBlockRuntime` は必要な場合にだけ使用してください。特に複数の言語を含めると実行時のバンドルサイズが増え、コンパイル時のハイライトの利点も得られません。
+
+:::
+
+## shiki のオプションを使う \{#using-shiki-options}
+
+行と単語のハイライト、差分、フォーカス、エラー／警告の注釈の記法は、デフォルトで動作します。`shikiOptions.transformers` を使うと、カスタムトランスフォーマーを追加したり、`name` を指定して組み込みのトランスフォーマーを上書きしたりできます。
+
+設定なしで行をハイライトする例を示します。
+
+```mdx filename="foo.mdx"
+import { CodeBlockRuntime } from '@rspress/core/theme';
+
+<CodeBlockRuntime
+  lang="ts"
+  title="highlight.ts"
+  code={`console.log('ハイライト'); // [\!code highlight]
+// [\!code highlight:1]
+console.log('ハイライト');
+console.log('ハイライトなし');`}
+/>
+```
+
+<CodeBlockRuntime
+  lang="ts"
+  title="highlight.ts"
+  code={`console.log('ハイライト'); // [!code highlight]
+// [!code highlight:1]
+console.log('ハイライト');
+console.log('ハイライトなし');`}
+/>
+
+## ファイルの内容をインポートする \{#importing-file-content}
+
+`?raw` クエリを使うと、ファイルの内容を文字列としてインポートし、`code` に渡せます。詳しくは [Rsbuild - 静的アセット](https://rsbuild.rs/guide/basic/static-assets)を参照してください。
+
+```mdx filename="foo.mdx"
+import { CodeBlockRuntime } from '@rspress/core/theme';
+import codeContent from './example.ts?raw';
+
+<CodeBlockRuntime lang="ts" title="example.ts" code={codeContent} />
+```
+
+サンプルコードのファイルを表示するなど、外部ファイルの内容を動的に表示する必要がある場合に適しています。
+
+:::warning
+
+外部ファイルをコードブロックとして参照するだけなら、静的な[ファイルコードブロック](/guide/use-mdx/code-blocks#file-code-block)構文を使用してください。コンパイル時に処理されるため、性能に優れ、バンドルサイズも小さくなります。
+
+:::

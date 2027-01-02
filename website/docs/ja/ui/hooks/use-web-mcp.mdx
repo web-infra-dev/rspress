@@ -1,0 +1,82 @@
+---
+icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4m-2-2h4"/></svg>'
+description: useWebMcp を使って、コンポーネントが管理する WebMCP ツールをブラウザの Agent 向けに登録する方法を説明します。
+---
+
+import { VersionBadge } from '../../../components/VersionBadge';
+
+# useWebMcp
+
+<VersionBadge version="2.1.0" />
+
+`useWebMcp` は、ブラウザの実験的な WebMCP API にツールを登録し、コンポーネントがアンマウントされると削除します。`@rspress/core/runtime` からインポートします。
+
+```tsx
+import { usePage, useWebMcp } from '@rspress/core/runtime';
+
+export function PageTitleTool() {
+  const { page } = usePage();
+
+  useWebMcp({
+    name: 'my_site_page_title',
+    description: '現在のページのタイトルを取得する',
+    annotations: { readOnlyHint: true },
+    execute: () => ({ title: page.title }),
+  });
+
+  return null;
+}
+```
+
+コンポーネントは、その機能が属する場所にマウントしてください。サイト全体のツールは常に存在するコンポーネントに、ページ固有のツールはそのページに置きます。ツール名は、[組み込みツール](/guide/basic/webmcp)を含め、ドキュメント全体で一意である必要があります。
+
+カスタムツールは、`webMcp` の設定とは独立して動作します。ブラウザの要件は [WebMCP ガイド](/guide/basic/webmcp)を参照してください。
+
+## オプション \{#options}
+
+| オプション                | 説明                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                    | 必須。一意のツール名。                                                                                                                    |
+| `description`             | 必須。Agent 向けの説明。                                                                                                                  |
+| `title`                   | 省略可能。表示用のタイトル。                                                                                                              |
+| `inputSchema`             | 入力を記述する JSON Schema。                                                                                                              |
+| `execute(input, options)` | 必須。JSON にシリアライズできる値または Promise を返す関数。`options.signal` が渡された場合は、呼び出し元からのキャンセルを受け取れます。 |
+| `enabled`                 | ツールを登録するかどうか。デフォルトは `true`。`false` にすると登録が解除されます。                                                       |
+| `annotations`             | 省略可能。真偽値のヒント：`readOnlyHint`、`untrustedContentHint`、`consequentialHint`、`debugging`。                                      |
+| `exposedTo`               | 省略可能。ツールの検出を追加で許可するセキュアオリジンの配列。                                                                            |
+
+型には `WebMcpOptions<TInput, TResult>` または引数の型注釈を使用し、`execute` 内で入力の検証とキャンセルの処理を行ってください。
+
+```tsx
+useWebMcp({
+  name: 'my_site_lookup',
+  description: 'ドキュメントの項目を検索する',
+  inputSchema: {
+    type: 'object',
+    properties: { query: { type: 'string' } },
+    required: ['query'],
+    additionalProperties: false,
+  },
+  async execute(input: { query: string }, { signal }) {
+    if (typeof input?.query !== 'string' || !input.query.trim()) {
+      throw new TypeError('query は空でない文字列にしてください');
+    }
+    const response = await fetch(
+      `/api/lookup?q=${encodeURIComponent(input.query)}`,
+      { signal },
+    );
+    if (!response.ok) throw new Error(`検索に失敗しました: ${response.status}`);
+    return response.json();
+  },
+});
+```
+
+## 戻り値とライフサイクル \{#return-value-and-lifecycle}
+
+`WebMcpState` を返します。
+
+- `supported`: ブラウザが WebMCP に対応しているかどうか。
+- `registered`: 登録に成功したかどうか。
+- `error`: 登録時のエラー。成功した場合は `null`。
+
+ツールの呼び出しでは、最後にコミットされた props と state が使われます。ハンドラーを更新しても、ツールは再登録されません。コンポーネントを無効化またはアンマウントすると、登録が解除されます。

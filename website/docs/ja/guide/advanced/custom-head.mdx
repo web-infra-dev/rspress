@@ -1,0 +1,142 @@
+---
+description: 'Rspress が自動的に追加する head タグと、SEO やソーシャルシェア向けにカスタマイズする方法を説明します。'
+---
+
+# head タグのカスタマイズ / SEO \{#customizing-head-tags--seo}
+
+メタタグなどの head タグをページに追加することは、SEO とソーシャルメディアでの共有にとって重要です。たとえば [Open Graph](https://ogp.me/) は、ソーシャルメディアで共有されたときのページの見え方を制御する Web メタデータのプロトコルです。
+
+現在、Rspress は次の head タグを自動的に挿入します。
+
+| タグ                                                              | 説明                                                                                                                                                                                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<meta name="generator" content="Rspress v${version}">`           | サイトジェネレーターとバージョンを示します                                                                                                                                                                     |
+| `<meta name="description" content="${description}">`              | ページの説明。後述の[説明の決定方法](#how-description-is-determined)を参照                                                                                                                                     |
+| `<meta property="og:type" content="website">`                     | Open Graph のタイプ。`website` 固定                                                                                                                                                                            |
+| `<meta property="og:title" content="${title}">`                   | Open Graph のタイトル。現在のページのタイトルがあれば使用                                                                                                                                                      |
+| `<meta property="og:description" content="${description}">`       | Open Graph の説明。上記の説明と同じ                                                                                                                                                                            |
+| `<link rel="alternate" hreflang="${lang}" href="${url}">`         | 多言語サイトでの、現在のページの他言語版                                                                                                                                                                       |
+| `<link rel="sitemap" type="application/xml" href="${url}">`       | 組み込みのサイトマップが有効な場合に、本番ビルドで `sitemap.xml` を指します。無効化やカスタマイズの方法は [`sitemap.discovery.linkTag`](/api/config/config-basic#sitemapdiscoverylinktag) を参照してください。 |
+| `<link rel="preload" href="${currentRouteChunk}" as="script">`    | 現在のページの非同期ルートチャンクをプリロードする、パフォーマンスの最適化                                                                                                                                     |
+| `<link rel="alternate" type="text/markdown" href="${pageMdUrl}">` | 現在のページの Markdown 版。[SSG-MD](/api/config/config-agent#llms) が有効な場合にビルド時に追加                                                                                                               |
+| `<link rel="describedby" href="${llmsTxtUrl}">`                   | ドキュメントの索引 `llms.txt` へのリンク。[SSG-MD](/api/config/config-agent#llms) が有効な場合にビルド時に追加                                                                                                 |
+
+## 説明の決定方法 \{#how-description-is-determined}
+
+デフォルトでは、`h1` 見出しの下にある、内容を持つ最初の段落をページの説明として抽出します（[`markdown.extractDescription`](/api/config/config-markdown#markdownextractdescription) を参照）。抽出結果が適切でない場合は、[frontmatter](/api/config/config-frontmatter#description) の `description` フィールドで上書きできます。
+
+```md filename="example.mdx"
+---
+description: このページ独自の説明。
+---
+```
+
+:::tip
+[rspress-description-generator](https://github.com/rstackjs/agent-skills#rspress-description-generator) という Agent スキルを使うと、すべてのページの説明を自動生成できます。詳しくは [Agent Skills](/guide/start/ai#agent-skills) を参照してください。
+:::
+
+head タグを追加するには、次の方法があります。
+
+## グローバルな head 設定 \{#global-head-configuration}
+
+`rspress.config.ts` では、すべてのページの HTML メタデータ（head タグ）を設定できます。詳しくは[基本設定 - head](/api/config/config-basic#head) を参照してください。
+
+## Frontmatter による設定 \{#frontmatter-configuration}
+
+frontmatter の [title](/api/config/config-frontmatter#title) と [description](/api/config/config-frontmatter#description) フィールドを変更すると、個別ページのタイトルと説明を変更できます。
+
+```md filename="example.mdx"
+---
+title: 独自のページタイトル
+description: meta description と Open Graph 用のページ独自の説明。
+---
+```
+
+[frontmatter - head](/api/config/config-frontmatter#head) を使って、SEO 用のページのメタデータタグをカスタマイズすることもできます。
+
+たとえば、`<head>` タグに `<meta property="og:description" content="This is description">` を追加するには、frontmatter を次のように記述します。
+
+```md filename="example.mdx"
+---
+head:
+  - - meta
+    - property: og:title
+      content: これはタイトルです
+  - - meta
+    - property: og:description
+      content: これは説明です
+---
+```
+
+同じ `head` フィールドで `<meta name="keywords">` タグも追加できます。
+
+```md filename="example.mdx"
+---
+head:
+  - - meta
+    - name: keywords
+      content: Rspress, React, 静的サイトジェネレーター
+---
+```
+
+## Head コンポーネント \{#head-component}
+
+より複雑なカスタマイズが必要な場合は、Rspress が提供する [Head コンポーネント](/ui/runtime-components/head)を使って、ページやレイアウトコンポーネントで head タグを動的に設定できます。
+
+## useHead フック \{#usehead-hook}
+
+すでに React コンポーネントの中にいて、オブジェクト形式で宣言したい場合は [`useHead`](/ui/hooks/use-head) を使用します。
+
+```tsx
+import { useHead } from '@rspress/core/runtime';
+
+export function PageMeta() {
+  useHead({
+    title: '独自のページタイトル',
+    meta: [
+      {
+        name: 'description',
+        content: 'SEO とソーシャルシェア用のページ独自の説明。',
+      },
+    ],
+  });
+
+  return null;
+}
+```
+
+最終的なタグが props や state、再利用可能なヘルパー関数に依存する場合は、`Head` より `useHead` のほうが便利です。
+
+## Rsbuild の html.tags 設定 \{#rsbuild-htmltags-configuration}
+
+`builderConfig.html.tags` を使うと、アクセス解析コード、スクリプト、スタイルなどの独自コンテンツを HTML に挿入できます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  builderConfig: {
+    html: {
+      tags: [
+        {
+          tag: 'script',
+          attrs: {
+            src: 'https://cdn.example.com/analytics.js',
+          },
+        },
+      ],
+    },
+  },
+});
+```
+
+設定の詳細は [Rsbuild の html.tags のドキュメント](https://rsbuild.rs/config/html/tags)を参照してください。
+
+:::tip Rspress の head 設定との違い
+
+- **Rspress の head 設定**: ルートに関する情報にアクセスでき、ページごとに head タグを動的に設定できます。
+- **Rsbuild の html.tags**: ビルド時の静的な設定です。アクセス解析コードなど、同じタグを全体に挿入する用途に適しています。
+
+ページのルートに応じて head の内容を動的に変更したい場合は、[グローバルな head 設定](#global-head-configuration)、[Head コンポーネント](#head-component)、[useHead フック](#usehead-hook)のいずれかを使用してください。
+
+:::

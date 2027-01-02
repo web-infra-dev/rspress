@@ -1,0 +1,468 @@
+---
+description: 'SSG と SSG-MD を有効にできない場合の代替手段として、@rspress/plugin-llms で llms.txt と Markdown ファイルを生成する方法を説明します。'
+---
+
+# @rspress/plugin-llms <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-llms" />
+
+import { SourceCode } from '@rspress/core/theme';
+
+大規模言語モデルがドキュメントを理解しやすくなるよう、Rspress サイト用に [llms.txt](https://llmstxt.org/) 関連のファイルを生成します。
+
+:::warning
+
+`@rspress/plugin-llms` は remark で MDX のソースファイルを処理するため、React Hooks やカスタムコンポーネントなどの動的な内容のレンダリングには対応していません。
+
+このプラグインは、コードが SSR に対応しておらず、SSG と SSG-MD を有効にできない場合の代替手段です。可能な限り [SSG-MD](/guide/basic/ssg-md) を使用してください。
+
+:::
+
+## インストール \{#installation}
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="add @rspress/plugin-llms -D" />
+
+## 使い方 \{#usage}
+
+### 1. プラグインをインストールする \{#1-install-the-plugin}
+
+このプラグインを使う場合は、`llms: false` を設定して組み込みの SSG-MD による生成を無効にします。
+
+```ts
+// rspress.config.ts
+import { defineConfig } from '@rspress/core';
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
+  llms: false,
+  plugins: [pluginLlms()],
+});
+```
+
+次に `rspress build` を実行します。出力の生成時に、ナビゲーションバーとサイドバーに基づいて、`llms.txt`、`llms-full.txt`、各ルートに対応する Markdown ファイルも出力ディレクトリに生成されます。
+
+### 2. UI での表示 \{#2-ui-display}
+
+読者が大規模言語モデルでドキュメントを活用できるよう、このサイトのように、ページの上部に Markdown のコピーボタンを追加します。
+
+#### themeConfig を使う（推奨） \{#using-themeconfig-recommended}
+
+最も簡単な方法は、`themeConfig` で `llmsUI` を有効にすることです。カスタムテーマのコードを書かなくても、すべての H1 見出しの下（または目次パネル）に `LlmsCopyButton` と `LlmsViewOptions` コンポーネントが自動的に追加されます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
+  llms: false,
+  plugins: [pluginLlms()],
+  themeConfig: {
+    llmsUI: true,
+    // またはオプションをカスタマイズする：
+    // llmsUI: {
+    //   injectLlmsHint: false, // LLM 向けの HTML/Markdown の指示を無効にする
+    //   viewOptions: ['markdownLink', 'viewMarkdown', 'chatgpt', 'claude'],
+    //   placement: 'outline', // H1 の下ではなく目次パネルに表示
+    // },
+  },
+});
+```
+
+#### カスタムテーマを使う \{#using-custom-theme}
+
+より細かく制御したい場合は、[カスタムテーマ](/guide/basic/custom-theme)で Markdown のコピーボタンを追加できます。
+
+すべてのページにコピーボタンを追加する場合：
+
+```tsx filename="theme/index.tsx"
+import { getCustomMDXComponent as basicGetCustomMDXComponent } from '@rspress/core/theme-original';
+import {
+  LlmsContainer,
+  LlmsCopyButton,
+  LlmsViewOptions,
+} from '@rspress/plugin-llms/runtime';
+
+function getCustomMDXComponent() {
+  const { h1: H1, ...mdxComponents } = basicGetCustomMDXComponent();
+
+  const MyH1 = ({ ...props }) => {
+    return (
+      <>
+        <H1 {...props} />
+        {/* [!code highlight:5] */}
+        <LlmsContainer>
+          <LlmsCopyButton />
+          {/* 必要に応じて LlmsViewOptions を追加 */}
+          <LlmsViewOptions />
+        </LlmsContainer>
+      </>
+    );
+  };
+  return {
+    ...mdxComponents,
+    h1: MyH1,
+  };
+}
+
+export { getCustomMDXComponent };
+export * from '@rspress/core/theme-original';
+```
+
+特定のページにコピーボタンを追加する場合：
+
+```mdx filename="docs/hello-world.mdx"
+# Hello world
+
+<LlmsContainer>
+  <LlmsCopyButton />
+  <LlmsViewOptions /> {/* 必要に応じて LlmsViewOptions を追加 */}
+</LlmsContainer>
+
+これはサンプルのドキュメントです。
+```
+
+## 設定 \{#configuration}
+
+このプラグインには、次の型のオプションオブジェクトを渡せます。
+
+- **型**:
+
+<details>
+
+```ts
+interface LlmsTxt {
+  name: string;
+  onTitleGenerate?: (context: {
+    title: string | undefined;
+    description: string | undefined;
+  }) => string;
+  onLineGenerate?: (page: PageIndexInfo) => string;
+  onAfterLlmsTxtGenerate?: (llmsTxtContent: string) => string;
+}
+
+interface MdFiles {
+  mdxToMd?: boolean;
+  remarkPlugins?: PluggableList;
+}
+
+interface LlmsFullTxt {
+  name: string;
+}
+
+export interface Options {
+  llmsTxt?: false | LlmsTxt;
+  mdFiles?: false | MdFiles;
+  llmsFullTxt?: false | LlmsFullTxt;
+  include?: (context: { page: PageIndexInfo }) => boolean;
+  exclude?: (context: { page: PageIndexInfo }) => boolean;
+}
+```
+
+</details>
+
+- **デフォルト**:
+
+[多言語対応](/guide/basic/i18n)が無効な場合のデフォルト値：
+
+```ts
+{
+  llmsTxt: { name: 'llms.txt' },
+  llmsFullTxt: { name: 'llms-full.txt' },
+  mdFiles: { mdxToMd: false, remarkPlugins: [] }
+}
+```
+
+[多言語対応](/guide/basic/i18n)が有効な場合は[複数の設定](#group)が使用され、デフォルト値は次のとおりです。
+
+```ts
+[
+  {
+    llmsTxt: { name: 'llms.txt' },
+    llmsFullTxt: { name: 'llms-full.txt' },
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
+    include: ({ page }) => page.lang === config.lang,
+  },
+  // locales の設定に基づいて他の言語を自動的に生成
+  {
+    llmsTxt: { name: `${lang}/llms.txt` },
+    llmsFullTxt: { name: `${lang}/llms-full.txt` },
+    mdFiles: { mdxToMd: false, remarkPlugins: [] },
+    include: ({ page }) => page.lang === lang,
+  },
+  // ...
+];
+```
+
+### llmsTxt
+
+- **型**: `false | LlmsTxt`
+
+```ts
+import type { PageIndexInfo } from '@rspress/core';
+
+export interface LlmsTxt {
+  name: string;
+  onTitleGenerate?: (context: {
+    title: string | undefined;
+    description: string | undefined;
+  }) => string;
+  onLineGenerate?: (page: PageIndexInfo) => string;
+  onAfterLlmsTxtGenerate?: (llmsTxtContent: string) => string;
+}
+```
+
+- **デフォルト**: `{ name: 'llms.txt' }`
+
+`llms.txt` ファイルを生成するかどうかを制御します。フックでカスタマイズすることもできます。
+
+llms.txt ファイルのデフォルトの形式は次のとおりです。
+
+```markdown
+# {title}
+
+> {description}
+
+## {nav1.title}
+
+- [{page.title}]({ page.routePath }): {page.frontmatter.description}
+
+## {nav2.title}
+
+- [{page.title}]({ page.routePath }): {page.frontmatter.description}
+```
+
+フックを使って特定の部分を変更できます。
+
+- `onTitleGenerate`: 生成されるタイトルと説明の部分をカスタマイズします。
+- `onLineGenerate`: Markdown ファイルの各行をカスタマイズします。
+- `onAfterLlmsTxtGenerate`: `llms.txt` ファイルの最終的な内容を変更します。
+
+例：
+
+```ts
+pluginLlms({
+  llmsTxt: {
+    name: 'llms.txt',
+    onTitleGenerate: ({ title, description }) => {
+      return `# ${title} - llms.txt
+
+> ${description}
+
+Rspress は Rsbuild をベースにした静的サイトジェネレーターで、@rspress/plugin-llms を使って llms.txt を生成できます。
+`;
+    },
+  },
+});
+```
+
+生成結果は次のとおりです。
+
+```markdown
+# Rspress - llms.txt
+
+> Rsbuild ベースの静的サイトジェネレーター
+
+Rspress は Rsbuild をベースにした静的サイトジェネレーターで、@rspress/plugin-llms を使って llms.txt を生成できます。
+
+## guide
+
+- [foo](/foo.md)
+```
+
+### mdFiles
+
+- **型**: `false | MdFiles`
+
+```ts
+export interface MdFiles {
+  mdxToMd?: boolean;
+  remarkPlugins?: PluggableList;
+}
+```
+
+- **デフォルト**: `{ mdxToMd: false, remarkPlugins: [] }`
+
+対応するルートの Markdown ファイルを生成するかどうかを制御します。`false` に設定すると、そのルートの Markdown ファイルは生成されません。
+
+#### mdxToMd
+
+- **型**: `boolean`
+- **デフォルト**: `false`
+
+MDX の内容を Markdown に変換するかどうかを制御します。有効にすると、デフォルトの方式で MDX ファイルが Markdown ファイルに変換されますが、一部の情報が失われる場合があります。
+
+#### remarkPlugins
+
+- **型**: `PluggableList`
+- **デフォルト**: `[]`
+
+カスタム remark プラグインを渡して、Markdown の内容を変更できます。
+
+### llmsFullTxt
+
+- **型**: `false | LlmsFullTxt`
+
+```ts
+export interface LlmsFullTxt {
+  name: string;
+}
+```
+
+- **デフォルト**: `{ name: 'llms-full.txt' }`
+
+`llms-full.txt` を生成するかどうかを制御します。`false` に設定すると生成されません。
+
+### include
+
+- **型**: `(context: { page: PageIndexInfo }) => boolean`
+- **デフォルト**: `undefined`（対象の絞り込みなし）
+
+生成に含めるページを制御します。通常は `llms.txt` を簡潔にするために使用します。
+
+- 例：
+
+言語が英語のページだけを対象に、`llms.txt` などの関連ファイルを生成する場合：
+
+```ts
+pluginLlms({
+  llmsTxt: {
+    name: 'llms.txt',
+  },
+  llmsFullTxt: {
+    name: 'llms-full.txt',
+  },
+  include: ({ page }) => {
+    return page.lang === 'en';
+  },
+});
+```
+
+### exclude
+
+- **型**: `(context: { page: PageIndexInfo }) => boolean`
+- **デフォルト**: `undefined`（除外なし）
+
+除外するページを制御します。`include` の後に実行されます。
+
+- 例：
+
+`/foo` ルートのページだけを除外する場合：
+
+```ts
+pluginLlms({
+  llmsTxt: {
+    name: 'llms.txt',
+  },
+  llmsFullTxt: {
+    name: 'llms-full.txt',
+  },
+  exclude: ({ page }) => {
+    return page.routePath === '/foo';
+  },
+});
+```
+
+## UI コンポーネントの props \{#ui-component-props}
+
+### LlmsCopyButtonProps
+
+- **型**: `LlmsCopyButtonProps`
+
+```ts
+interface LlmsCopyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+```
+
+### LlmsViewOptionsProps
+
+- **型**: `LlmsViewOptionsProps`
+
+```ts
+type LlmsViewOptionsItem =
+  | {
+      title: string;
+      icon?: React.ReactNode;
+      onClick?: () => void;
+    }
+  | {
+      title: string;
+      href: string;
+      icon?: React.ReactNode;
+    }
+  | 'markdownLink'
+  | 'viewMarkdown'
+  | 'chatgpt'
+  | 'claude';
+
+interface LlmsViewOptionsProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  options?: LlmsViewOptionsItem[];
+}
+```
+
+#### options
+
+- **型**: `LlmsViewOptionsItem[]`
+
+```ts
+type LlmsViewOptionsItem =
+  | {
+      title: string;
+      icon?: React.ReactNode;
+      onClick?: () => void;
+    }
+  | {
+      title: string;
+      href: string;
+      icon?: React.ReactNode;
+    }
+  | 'markdownLink'
+  | 'viewMarkdown'
+  | 'chatgpt'
+  | 'claude';
+```
+
+- **デフォルト**: `['markdownLink', 'viewMarkdown', 'chatgpt', 'claude']`
+
+ドロップダウンメニューのオプションをカスタマイズします。デフォルトでは、「Markdown リンクをコピー」、「Markdown として表示」（Markdown ファイルを新しいタブで開く）、[ChatGPT](https://chatgpt.com/)、[Claude](https://claude.ai) に対応しています。
+
+## 複数の `llms.txt` を同時に生成する \{#group}
+
+多言語サイトなどでは、複数の `llms.txt` を生成する必要がある場合があります。その場合は配列を渡します。
+
+- 例：
+
+```ts
+// rspress.config.ts
+import { defineConfig } from '@rspress/core';
+import { pluginLlms } from '@rspress/plugin-llms';
+
+export default defineConfig({
+  llms: false,
+  lang: 'en',
+  locales: [
+    { lang: 'en', label: 'English' },
+    { lang: 'zh', label: '中文' },
+  ],
+  plugins: [
+    pluginLlms([
+      {
+        llmsTxt: {
+          name: 'llms.txt',
+        },
+        llmsFullTxt: {
+          name: 'llms-full.txt',
+        },
+        include: ({ page }) => page.lang === 'en',
+      },
+      {
+        llmsTxt: {
+          name: 'zh/llms.txt',
+        },
+        llmsFullTxt: {
+          name: 'zh/llms-full.txt',
+        },
+        include: ({ page }) => page.lang === 'zh',
+      },
+    ]),
+  ],
+});
+```

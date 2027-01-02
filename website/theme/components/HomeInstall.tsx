@@ -11,9 +11,30 @@ import styles from './HomeInstall.module.scss';
 
 const command = 'npm create rspress@latest';
 
+const LABELS = {
+  en: {
+    command: 'Copy create command',
+    agent: 'Copy setup prompt for your agent',
+    copied: 'Copied!',
+    failed: 'Copy failed. Please try again.',
+  },
+  zh: {
+    command: '复制初始化命令',
+    agent: '复制 Agent 初始化指引',
+    copied: '已复制',
+    failed: '复制失败，请重试。',
+  },
+  ja: {
+    command: '作成コマンドをコピー',
+    agent: 'エージェント向けセットアップのプロンプトをコピー',
+    copied: 'コピーしました',
+    failed: 'コピーに失敗しました。もう一度お試しください。',
+  },
+};
+
 export function HomeInstall() {
-  const lang = useLang();
-  const isZh = lang === 'zh';
+  const siteLang = useLang();
+  const lang = siteLang === 'zh' || siteLang === 'ja' ? siteLang : 'en';
   const [copied, setCopied] = useState<'command' | 'agent' | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [ripple, setRipple] = useState<{
@@ -24,12 +45,7 @@ export function HomeInstall() {
   } | null>(null);
   const rippleId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const labels = {
-    command: isZh ? '复制初始化命令' : 'Copy create command',
-    agent: isZh ? '复制 Agent 初始化指引' : 'Copy setup prompt for your agent',
-    copied: isZh ? '已复制' : 'Copied!',
-    failed: isZh ? '复制失败，请重试。' : 'Copy failed. Please try again.',
-  };
+  const labels = LABELS[lang];
 
   useEffect(() => {
     return () => {
@@ -49,8 +65,7 @@ export function HomeInstall() {
       y: event.detail === 0 ? bounds.height / 2 : event.clientY - bounds.top,
     });
 
-    const text =
-      target === 'command' ? command : quickStartPrompts[isZh ? 'zh' : 'en'];
+    const text = target === 'command' ? command : quickStartPrompts[lang];
     if (!(await copyToClipboard(text))) {
       setAnnouncement(labels.failed);
       return;

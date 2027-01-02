@@ -1,0 +1,265 @@
+---
+description: 言語の設定、多言語ドキュメントの構成、ナビゲーションのローカライズの方法と、必要に応じて使う i18n テキストデータと useI18n フックを説明します。
+---
+
+import { Tabs, Tab } from '@rspress/core/theme';
+
+# i18n
+
+Rspress のドキュメントサイトを多言語に対応させるには、次の手順を行います。
+
+1. `rspress.config.ts` で言語の一覧とデフォルト言語を設定する。
+1. 言語ごとにドキュメントとナビゲーションのファイルを作成する。
+
+カスタムコンポーネントに翻訳テキストが必要な場合や、組み込みの UI テキストを変更したい場合は、後述の「任意」のセクションを参照してください。
+
+## `rspress.config.ts` の設定 \{#configure-rspressconfigts}
+
+`rspress.config.ts` を編集し、次の項目を設定します。
+
+- [`locales`](/api/config/config-basic#locales): 対応する言語と、`title` や `description` など言語ごとのサイト情報。
+- [`lang`](/api/config/config-basic#lang): サイトのデフォルト言語。`locales` のいずれかの `lang` と一致している必要があります。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  lang: 'en',
+  locales: [
+    {
+      lang: 'en',
+      // ナビゲーションバーの言語切り替えに表示するラベル
+      label: 'English',
+      title: 'Rspress',
+      description: 'Static Site Generator',
+    },
+    {
+      lang: 'zh',
+      label: '简体中文',
+      title: 'Rspress',
+      description: '静态网站生成器',
+    },
+  ],
+});
+```
+
+:::tip
+
+デフォルト言語のルートでは、言語プレフィックスが取り除かれます。`lang: 'en'` の場合、`/en/guide/start/introduction` は `/guide/start/introduction` になり、中国語のルートは `/zh/guide/start/introduction` のようにプレフィックスが残ります。
+
+:::
+
+:::warning
+
+`themeConfig.locales` にも `locales` のすべてのフィールドが含まれますが、将来削除される予定です。代わりに `locales` を使用してください。
+
+:::
+
+## 言語ごとにドキュメントを作成する \{#create-docs-for-each-language}
+
+ドキュメントのルート配下に、言語ごとのディレクトリを作成します。ディレクトリ名は `locales` の `lang` の値と一致させてください。
+
+```tree
+├── docs
+│   ├── en
+│   │   ├── _nav.json
+│   │   ├── api
+│   │   │   └── index.mdx
+│   │   ├── guide
+│   │   │   ├── _meta.json
+│   │   │   └── start
+│   │   │       ├── introduction.mdx
+│   │   │       └── quick-start.mdx
+│   │   └── index.md
+│   └── zh
+│       ├── _nav.json
+│       ├── api
+│       │   └── index.mdx
+│       ├── guide
+│       │   ├── _meta.json
+│       │   └── start
+│       │       ├── introduction.mdx
+│       │       └── quick-start.mdx
+│       └── index.md
+├── package.json
+├── rspress.config.ts
+└── tsconfig.json
+```
+
+この例では、各言語のドキュメントが `docs` 配下の `en` と `zh` ディレクトリに置かれ、言語版を簡単に見分けられます。
+
+各言語のディレクトリで、`_nav.json` と `_meta.json` を使ってナビゲーションバーとサイドバーを設定します。詳しくは[ナビゲーションの自動生成](/guide/basic/auto-nav-sidebar)を参照してください。
+
+### ナビゲーションバー \_nav.json \{#navigation-bar-\_navjson}
+
+各言語の `_nav.json` で、`"text"` にその言語のテキストを設定します。
+
+<Tabs>
+<Tab label="docs/en/_nav.json">
+
+```json
+[
+  {
+    "text": "Guide",
+    "link": "/guide/start/introduction"
+  },
+  {
+    "text": "API",
+    "link": "/api/"
+  }
+]
+```
+
+</Tab>
+<Tab label="docs/zh/_nav.json">
+
+```json
+[
+  {
+    "text": "指南",
+    "link": "/guide/start/introduction"
+  },
+  {
+    "text": "API",
+    "link": "/api/"
+  }
+]
+```
+
+</Tab>
+</Tabs>
+
+### サイドバー \_meta.json \{#sidebar-\_metajson}
+
+同様に、`"label"` に各言語のテキストを設定します。
+
+<Tabs>
+<Tab label="docs/en/guide/_meta.json">
+
+```json
+[
+  {
+    "type": "dir",
+    "name": "start",
+    "label": "Getting Started"
+  }
+]
+```
+
+</Tab>
+<Tab label="docs/zh/guide/_meta.json">
+
+```json
+[
+  {
+    "type": "dir",
+    "name": "start",
+    "label": "开始"
+  }
+]
+```
+
+</Tab>
+</Tabs>
+
+言語別のナビゲーションファイルには、別途翻訳データを用意する必要はありません。
+
+## 翻訳を定義する（任意） \{#define-translations-optional}
+
+多言語ドキュメントサイトは、ここまでの設定で完成です。カスタムコンポーネントに翻訳テキストが必要な場合は、`welcomeMessage` のようなキーを定義し、各言語の値を用意します。
+
+同じ翻訳データを 2 つの方法で指定できます。
+
+:::tip
+
+`i18n.json` か `i18nSource` のどちらかを選んでください。両方を使う必要はありません。
+
+:::
+
+<Tabs>
+<Tab label="i18n.json">
+
+`rspress.config.ts` と同じ場所に `i18n.json` を作成します。各キーで、言語コードと翻訳テキストを対応付けます。
+
+```json filename="i18n.json"
+{
+  "welcomeMessage": {
+    "en": "Welcome",
+    "zh": "欢迎"
+  }
+}
+```
+
+</Tab>
+<Tab label="i18nSource">
+
+または、同じデータを `rspress.config.ts` の `i18nSource` オプションに記述します。この場合、`i18n.json` は不要です。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  i18nSource: {
+    welcomeMessage: {
+      en: 'Welcome',
+      zh: '欢迎',
+    },
+  },
+});
+```
+
+</Tab>
+</Tabs>
+
+両方を設定した場合、同じキーと言語についてはオブジェクト形式の `i18nSource` が優先され、それ以外の翻訳は維持されます。
+
+関数形式の `i18nSource` については [API リファレンス](/api/config/config-basic#i18nsource)を参照してください。JSON ファイルを別の場所から読み込むには、[`i18nSourcePath`](/api/config/config-basic#i18nsourcepath) を使用します。
+
+## カスタムコンポーネントで `useI18n` を使う（任意） \{#use-usei18n-in-custom-components-optional}
+
+MDX コンポーネントや[カスタムテーマ](/guide/basic/custom-theme)で `useI18n()` を使うと、`i18n.json` と `i18nSource` のどちらで定義したキーも同じように読み取れます。
+
+```jsx
+import { useI18n } from '@rspress/core/runtime';
+
+export function MyComponent() {
+  const t = useI18n();
+  return <div>{t('welcomeMessage')}</div>;
+}
+```
+
+TypeScript で型のヒントを使うには、[`tsconfig.json` で `i18n` を `i18n.json` に対応付け](/ui/hooks/use-i18n)、`const t = useI18n<typeof import('i18n')>();` と記述します。
+
+## i18n テキストのカスタマイズ \{#customize-i18n-text}
+
+Rspress のデフォルトテーマには、いくつかの言語の UI 翻訳が含まれています。翻訳がない場合は英語が使われます。
+
+組み込みのテキストも、上記の翻訳ソースで上書きできます。新しいキーを定義する代わりに既存のキーを使用してください。たとえば、編集リンクのテキストを変更するには、選んだソースに `editLinkText` を追加します。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  i18nSource: {
+    editLinkText: {
+      en: 'Edit this page on GitLab',
+      zh: '在 GitLab 上编辑此页',
+    },
+  },
+});
+```
+
+`i18n.json` を使っている場合は、同じ項目をそちらに追加します。
+
+```json filename="i18n.json"
+{
+  "editLinkText": {
+    "en": "Edit this page on GitLab",
+    "zh": "在 GitLab 上编辑此页"
+  }
+}
+```
+
+別の言語を追加するには、`i18nSource` または `i18n.json` の各テキストキーに、サイト設定と同じ言語コードと翻訳テキストを追加します。翻訳していない組み込みテキストには、引き続き英語が使われます。
+
+UI テキストのカスタマイズは任意で、単一言語のサイトでも使用できます。組み込みの翻訳キーの一覧は [API リファレンス](/api/config/config-basic#i18nsource)を参照してください。

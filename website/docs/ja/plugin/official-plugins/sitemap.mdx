@@ -1,0 +1,149 @@
+---
+description: '@rspress/plugin-sitemap で Rspress のサイトマップを生成し、サイトの URL と個別ページのサイトマップのフィールドを設定する方法を説明します。'
+---
+
+# @rspress/plugin-sitemap <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-sitemap" />
+
+import { SourceCode } from '@rspress/core/theme';
+
+検索エンジンがサイトをクロールしやすくなるよう、SEO 用の[サイトマップ](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview)を自動生成します。
+
+:::info
+
+2.1.0 以降は、代わりに [`sitemap`](/api/config/config-basic#sitemap) の設定を使用してください。
+
+:::
+
+## インストール \{#installation}
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="add @rspress/plugin-sitemap -D" />
+
+## 使い方 \{#usage}
+
+`rspress.config.ts` に次の設定を追加します。
+
+```ts
+// rspress.config.ts
+import path from 'path';
+import { defineConfig } from '@rspress/core';
+import { pluginSitemap } from '@rspress/plugin-sitemap';
+
+export default defineConfig({
+  plugins: [
+    pluginSitemap({
+      siteUrl: 'https://example.com', // ご自身のサイトの URL に置き換えてください
+    }),
+  ],
+});
+```
+
+## 設定 \{#configuration}
+
+このプラグインには、次の型のオプションオブジェクトを渡せます。
+
+```ts
+type ChangeFreq =
+  'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+
+type Priority =
+  | '0.0'
+  | '0.1'
+  | '0.2'
+  | '0.3'
+  | '0.4'
+  | '0.5'
+  | '0.6'
+  | '0.7'
+  | '0.8'
+  | '0.9'
+  | '1.0';
+
+// https://www.sitemaps.org/protocol.html
+interface Sitemap {
+  loc: string;
+  lastmod?: string;
+  changefreq?: ChangeFreq;
+  priority?: Priority;
+}
+
+interface CustomMaps {
+  [routePath: string]: Sitemap;
+}
+
+export interface PluginSitemapOptions {
+  siteUrl?: string;
+  customMaps?: CustomMaps;
+  defaultPriority?: Priority;
+  defaultChangeFreq?: ChangeFreq;
+}
+```
+
+### siteUrl
+
+- **型**: `string`
+- **デフォルト**: [`siteOrigin`](/api/config/config-basic#siteorigin) + [`base`](/api/config/config-basic#base)。`siteOrigin` が未設定の場合は `base`
+
+デプロイしたサイトの URL です。例：`https://example.com`
+
+サイトマップの `<loc>` は、`https://example.com/base/` のように、プロトコルとドメインを含む絶対 URL にする必要があります。`base` を設定している場合、プラグインの `siteUrl` には `base` パスを含める必要があります。
+
+Rspress で [`siteOrigin`](/api/config/config-basic#siteorigin) と [`base`](/api/config/config-basic#base) を設定している場合は、プラグインの `siteUrl` を省略できます。完全な URL は `siteOrigin + base + routePath` の順に連結されます。プラグインの `siteUrl` と `siteOrigin` のどちらも未設定の場合は `base` が使われます。この場合、既存の相対パスの動作は維持されますが、サイトマップの URL は絶対 URL になりません。
+
+```ts
+// rspress.config.ts
+import path from 'path';
+import { defineConfig } from '@rspress/core';
+import { pluginSitemap } from '@rspress/plugin-sitemap';
+
+export default defineConfig({
+  siteOrigin: 'https://example.com',
+  base: '/base/',
+  plugins: [
+    // siteUrl のデフォルトは 'https://example.com/base/'
+    pluginSitemap(),
+  ],
+});
+```
+
+### customMaps
+
+- **型**:
+
+```ts
+interface Sitemap {
+  loc: string;
+  lastmod?: string;
+  changefreq?: ChangeFreq;
+  priority?: Priority;
+}
+
+interface CustomMaps {
+  [routePath: string]: Sitemap;
+}
+```
+
+- **デフォルト**: `{}`
+
+特定の重要なページに、独自のサイトマップの値を設定します。
+
+### defaultChangeFreq
+
+- **型**: `ChangeFreq`
+- **デフォルト**: `'monthly'`
+- **選択肢**: `"always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never"`
+
+> changefreq: ページが変更される頻度の目安です。検索エンジンに一般的な情報を提供するもので、実際のクロールの頻度とは一致しない場合があります。
+
+生成されるサイトマップの各ページについて、[changefreq](https://www.sitemaps.org/protocol.html) のデフォルト値を設定します。
+
+### defaultPriority
+
+- **型**: `Priority`
+- **デフォルト**: `'0.5'`
+- **選択肢**: `"0.0" | "0.1" | "0.2" | "0.3" | "0.4" | "0.5" | "0.6" | "0.7" | "0.8" | "0.9" | "1.0"`
+
+> priority: サイト内の他の URL に対する、この URL の相対的な優先度です。
+
+生成されるサイトマップの各ページについて、[priority](https://www.sitemaps.org/protocol.html) のデフォルト値を設定します。

@@ -1,0 +1,22 @@
+---
+description: トップページの下部にフッターをレンダリングする HomeFooter コンポーネントです。
+overviewHeaders: []
+---
+
+# HomeFooter
+
+このコンポーネントは[トップページ](/guide/basic/home-page)の一部です。`HomeFooter` は、トップページの下部にフッターの情報をレンダリングします。
+
+## 使い方 \{#usage}
+
+[カスタムテーマ](/guide/basic/custom-theme)で変更または上書きできます。
+
+```tsx preview
+import { HomeFooter as BasicHomeFooter } from '@rspress/core/theme-original';
+
+export default function HomeFooter() {
+  return <BasicHomeFooter />;
+}
+```
+
+このコンポーネントに props はありません。内部で [`useSite`](/ui/hooks/use-site) を使って [`themeConfig.footer`](/api/config/config-theme#footer) の設定を読み取ります。

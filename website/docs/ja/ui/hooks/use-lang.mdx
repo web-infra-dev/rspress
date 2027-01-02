@@ -1,0 +1,20 @@
+---
+description: 言語ごとのレンダリングやルートの移動のために、現在の言語コードを取得する useLang フックです。
+---
+
+# useLang
+
+`useLang` は現在のロケールコードを返します。言語固有の内容をレンダリングしたり、ユーザーを適切なルートに誘導したりできます。
+
+- **型**: `() => string`
+
+このフックは、ランタイムコンテキストからアクティブな言語を読み取り、ユーザーが言語を切り替えると同期して更新されます。
+
+```tsx preview
+import { useLang } from '@rspress/core/runtime';
+
+export default function Comp() {
+  const lang = useLang();
+  return <span>現在の言語: {lang}</span>;
+}
+```

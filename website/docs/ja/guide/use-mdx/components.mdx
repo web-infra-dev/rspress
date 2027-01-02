@@ -1,0 +1,119 @@
+---
+description: MDX で React コンポーネントをインポートし、Markdown 内でレンダリングする方法を説明します。ドキュメントの断片とカスタムコンポーネントのスロットにも対応しています。
+---
+
+# MDX と React コンポーネント \{#mdx-and-react-components}
+
+Rspress は、Markdown と JSX をシームレスに組み合わせるコンテンツ執筆形式の [MDX](https://mdxjs.com/) に対応しています。ドキュメント内で React コンポーネントを直接使用でき、Markdown の簡潔な構文と React のエコシステムを組み合わせられます。対話的なコンポーネントベースの技術ドキュメントに最適です。
+
+## MDX とは \{#what-is-mdx}
+
+MDX は Markdown と JSX の構文を組み合わせたもので、同じファイルに Markdown の内容を書き、React コンポーネントを使用できます。
+
+すべてのドキュメントファイルに `.mdx` を使うことをおすすめします。通常の Markdown と同じように書きながら、Rspress の[組み込みコンポーネント](/ui/components/index.mdx)をインポートして使用できます。
+
+```mdx filename="docs/index.mdx"
+# Hello, world!
+
+import { PackageManagerTabs } from '@rspress/core/theme';
+
+<PackageManagerTabs command="create rspress@latest" />
+```
+
+## MDX フラグメント \{#fragments}
+
+MDX では、すべての `.mdx` ファイルが React コンポーネントにコンパイルされます。そのため、他のコンポーネントと同じようにインポートでき、React コンポーネントも自由にレンダリングできます。例：
+
+import { Tabs, Tab } from '@rspress/core/theme';
+import { Border } from '../../../components/Border';
+
+<Tabs>
+<Tab label="docs/index.mdx">
+
+```mdx
+import MdxFragment from './_mdx-fragment.mdx';
+import TsxComponent from './_tsx-component';
+
+MDX フラグメントと React コンポーネントの使用例です。
+
+<MdxFragment />
+
+<TsxComponent />
+```
+
+</Tab>
+
+<Tab label="docs/_mdx-fragment.mdx">
+
+```mdx file="./_mdx-fragment.mdx"
+
+```
+
+</Tab>
+
+<Tab label="docs/_tsx-component.tsx">
+
+```tsx file="./_tsx-component.tsx"
+
+```
+
+</Tab>
+
+</Tabs>
+
+次のようにレンダリングされます。
+
+import MdxFragment from './_mdx-fragment.mdx';
+import TsxComponent from './_tsx-component';
+
+<Border className='rp-toc-exclude'>
+MDX フラグメントと React コンポーネントの使用例です。
+
+<MdxFragment />
+
+<TsxComponent />
+</Border>
+
+`.mdx` ファイルでは、Rspress の[組み込みコンポーネント](/ui/components/index.mdx)を使ったり、React のコンポーネントライブラリをインストールしたりして、ドキュメントを充実させることができます。
+
+## ルーティング規約 \{#routing-convention}
+
+import RouteConvention from '@ja/fragments/route-convention.mdx';
+
+<RouteConvention />
+
+## Escape hatch：tsx でドキュメントの内容を書く \{#escape-hatch-writing-document-content-in-tsx}
+
+```tsx file="./_escape-hatch.tsx" filename="_escape-hatch.tsx"
+
+```
+
+import EscapeHatch from './_escape-hatch';
+
+次のようにレンダリングされます。
+
+<Border className="rp-toc-exclude">
+  <EscapeHatch />
+</Border>
+
+:::warning
+
+TSX や HTML の構文では、ローカル検索のインデックスなどの静的な情報を抽出しにくくなる場合があります。
+
+ドキュメントの内容には `.mdx` ファイルを、対話的で動的な内容には `.tsx` ファイルを使うことをおすすめします。
+
+:::
+
+## React のバージョン要件 \{#react-version-requirements}
+
+| 依存関係           | 許容範囲               | デフォルトのバージョン | 備考                                                   |
+| ------------------ | ---------------------- | ---------------------- | ------------------------------------------------------ |
+| `react`            | `^18.0.0 \|\| ^19.0.0` | 19                     | React 17 はサポート終了                                |
+| `react-dom`        | `^18.0.0 \|\| ^19.0.0` | 19                     | react のバージョンと揃えます                           |
+| `react-router-dom` | `^6.0.0 \|\| ^7.0.0`   | 7                      | インストール済みの場合はプロジェクトのバージョンを使用 |
+
+:::tip
+
+プロジェクトに `react`、`react-dom`、`react-router-dom` がすでにインストールされている場合は、組み込みのデフォルトよりもプロジェクトのバージョンが優先されます。
+
+:::

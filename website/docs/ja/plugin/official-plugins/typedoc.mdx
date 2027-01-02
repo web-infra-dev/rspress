@@ -1,0 +1,116 @@
+---
+description: '@rspress/plugin-typedoc で TypeScript モジュールの API ドキュメントを生成し、エントリーポイント、出力、TypeDoc のセットアップを設定する方法を説明します。'
+---
+
+# @rspress/plugin-typedoc <SourceCode href="https://github.com/web-infra-dev/rspress/tree/main/packages/plugin-typedoc" />
+
+import { SourceCode, PackageManagerTabs } from '@rspress/core/theme';
+
+[TypeDoc](https://github.com/TypeStrong/typedoc) を組み込み、TypeScript モジュールの API ドキュメントを自動生成する Rspress プラグインです。
+
+## インストール \{#installation}
+
+<PackageManagerTabs command="add @rspress/plugin-typedoc -D" />
+
+## 使い方 \{#usage}
+
+```ts
+import { defineConfig } from '@rspress/core';
+import { pluginTypeDoc } from '@rspress/plugin-typedoc';
+import path from 'path';
+
+export default defineConfig({
+  plugins: [
+    pluginTypeDoc({
+      entryPoints: [
+        path.join(__dirname, 'src', 'foo.ts'),
+        path.join(__dirname, 'src', 'bar.ts'),
+      ],
+    }),
+  ],
+});
+```
+
+```ts filename="src/foo.ts"
+/**
+ * 加算する関数です。
+ */
+export function add(
+  /**
+   * 1 つ目の引数です。
+   */
+  param1: string,
+  /**
+   * 2 つ目の引数です。
+   */
+  param2: number,
+) {
+  return 1;
+}
+```
+
+```ts filename="src/bar.ts"
+/**
+ * 乗算する関数です。
+ */
+export function multi(
+  /**
+   * 1 つ目の引数です。
+   */
+  param1?: string,
+  /**
+   * 2 つ目の引数です。
+   */
+  param2?: number,
+) {
+  return 1;
+}
+```
+
+プロジェクトの起動時またはビルド時に、ドキュメントのルートに `api` ディレクトリが自動生成されます。ディレクトリ構造は次のとおりです。
+
+```tree
+api
+├── _meta.json
+├── index.md
+├── functions
+│   ├── bar.multi.md
+│   └── foo.add.md
+├── interfaces
+│   ├── foo.RunTestsOptions.md
+│   └── foo.TestMessage.md
+└── modules
+    ├── bar.md
+    └── foo.md
+```
+
+プラグインは内部で TypeDoc を呼び出し、モジュールの一覧、インターフェースの詳細、関数の詳細（引数、戻り値、説明など）を含む API ドキュメントを生成します。
+
+`.md` のドキュメントファイルは、最新のモジュールの内容を反映するため、プロジェクトを起動するたびに再生成されます。そのため、`api` ディレクトリ内の `.md` ファイルを `.gitignore` に追加することをおすすめします（例：`docs/api/**/*.md`）。後述の `outDir` で出力ディレクトリを変更した場合は、対応する `.md` ファイルも `.gitignore` に追加してください。
+
+`_meta.json` は初回の実行時にだけ自動生成され、その後は上書きされません。そのため、手動で編集してサイドバーの構造をカスタマイズし（区切り線の追加や順序の調整など）、Git にコミットできます。
+
+`api` ディレクトリに生成された `.md` ドキュメントは変更しないでください。モジュールの変更を反映するため、プロジェクトを起動するたびに上書きされます。
+
+## オプション \{#options}
+
+### entryPoints
+
+- **型**: `string[]`
+- **デフォルト**: `[]`
+
+ドキュメントを生成する TypeScript モジュールの絶対パスを指定します。
+
+### outDir
+
+- **型**: `string`
+- **デフォルト**: `api`
+
+ドキュメントの出力ディレクトリをカスタマイズします。`api/custom` のような相対パスで指定します。
+
+### setup
+
+- **型**: `(app: Application) => Promise<Application> | Promise<void> | void`
+- **デフォルト**: `() => {}`
+
+TypeDoc アプリケーションをセットアップする関数です。ドキュメントの生成前に TypeDoc の設定をカスタマイズする場合に使用します。

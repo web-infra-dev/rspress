@@ -1,0 +1,43 @@
+---
+description: React コンポーネントやレイアウトでドキュメントの head タグを宣言する useHead フックです。
+---
+
+# useHead
+
+`useHead` を使うと、React コンポーネントやカスタムレイアウトからドキュメントの head タグを宣言できます。
+
+- **型**: `(input: UseHeadInput) => ActiveHeadEntry | void`
+
+Rspress はこのフックを `@rspress/core/runtime` から再エクスポートしているため、カスタムページ、テーマコンポーネント、レイアウトのコードで同じ head API を使用できます。
+
+```tsx
+import { useHead } from '@rspress/core/runtime';
+
+export function ProductMeta() {
+  useHead({
+    title: 'Rspress',
+    meta: [
+      {
+        name: 'description',
+        content: 'Rsbuild と MDX をベースにした静的サイトジェネレーター。',
+      },
+      {
+        property: 'og:title',
+        content: 'Rspress',
+      },
+    ],
+    link: [
+      {
+        rel: 'canonical',
+        href: 'https://rspress.dev/',
+      },
+    ],
+  });
+
+  return null;
+}
+```
+
+head のデータを JavaScript オブジェクトから組み立てたい場合や、コンポーネントの state や props に依存する場合は、`useHead` を使用します。
+
+> MDX でタグを直接書きたい場合は、代わりに [`Head`](/ui/runtime-components/head) コンポーネントを使用してください。

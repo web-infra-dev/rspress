@@ -1,0 +1,60 @@
+---
+description: ページの最終更新日時と更新者を表示する LastUpdated コンポーネントです。
+overviewHeaders: []
+---
+
+# LastUpdated
+
+`LastUpdated` は、ページの最終更新日時と、必要に応じて最後の更新者を表示します。通常は、テーマの `lastUpdated` 設定と一緒に使用します。
+
+## 使い方 \{#usage}
+
+```tsx preview
+import { LastUpdated as BasicLastUpdated } from '@rspress/core/theme-original';
+
+export default function LastUpdated() {
+  return <BasicLastUpdated />;
+}
+```
+
+このコンポーネントに props はありません。最終更新日時は、ページのメタデータから自動的に読み取られます。
+
+## 関連する設定 \{#related-configuration}
+
+`rspress.config.ts` で `lastUpdated` を有効にします。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    lastUpdated: true,
+  },
+});
+```
+
+`lastUpdated` を有効にすると、コンポーネントがページのメタデータを自動的に読み取り、整形して表示します。
+
+### 更新者を表示する \{#displaying-the-author}
+
+`lastUpdated.author` を設定すると、最後にコミットした人が表示されます。
+
+```ts filename="rspress.config.ts"
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  themeConfig: {
+    lastUpdated: {
+      // コミットの作成者名を表示する：
+      // author: true,
+
+      // または独自の表示テキストを使用する：
+      author: ({ name, email }) => `${name} <${email}>`,
+    },
+  },
+});
+```
+
+コールバックは `{ name, email, filePath }`（`git log` のコミット作成者の情報とソースファイルのパス）を受け取り、レンダリングする文字列を返します。
+
+表示テキストや日時の形式をカスタマイズするには、`rspress eject LastUpdated` で `theme/components/LastUpdated/index.tsx` を書き出して変更します。

@@ -1,0 +1,21 @@
+[
+  {
+    "type": "section-header",
+    "label": "概要"
+  },
+  {
+    "type": "file",
+    "name": "index",
+    "label": "apiOverview"
+  },
+  {
+    "type": "section-header",
+    "label": "設定"
+  },
+  {
+    "type": "dir",
+    "name": "config",
+    "label": "config"
+  },
+  "commands"
+]
