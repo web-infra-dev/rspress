@@ -45,6 +45,22 @@ https://rspress.rs/ja/guide/start/getting-started.md.
 
 プロンプトの内容は折りたためます。カードのどこをクリックしても、プロンプト全体がコピーされます。
 
+:::tip
+プロンプトの内容が長い場合は、別のファイルに置いて `?raw` でインポートできます。
+
+```mdx filename="index.mdx"
+import { Prompt } from '@rspress/core/theme';
+import promptText from './_prompt.txt?raw';
+
+<Prompt
+  title="Rspress プロジェクトをワンショットで開始"
+  description="このプロンプトをコピーして AI Agent に送ってください。"
+  prompt={promptText}
+/>
+```
+
+:::
+
 ## 内容のカスタマイズ \{#custom-content}
 
 `custom` を設定すると、上部の小見出しと外枠だけを残し、MDX の children で内側の内容をレンダリングします。この場合、コピーと折りたたみの機能はありません。
@@ -62,22 +78,6 @@ https://rspress.rs/ja/guide/start/getting-started.md.
 **hello** world
 
 </Prompt>
-
-:::tip
-プロンプトの内容が長い場合は、別のファイルに置いて `?raw` でインポートできます。
-
-```mdx filename="index.mdx"
-import { Prompt } from '@rspress/core/theme';
-import promptText from './_prompt.txt?raw';
-
-<Prompt
-  title="Rspress プロジェクトをワンショットで開始"
-  description="このプロンプトをコピーして AI Agent に送ってください。"
-  prompt={promptText}
-/>
-```
-
-:::
 
 ## カスタムテーマで使う \{#use-with-custom-themes}
 

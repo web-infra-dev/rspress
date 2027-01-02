@@ -73,6 +73,12 @@ export const greeting = 'Hello';
 
 コードブロックに内容を書かずに `file="./path/to/file"` 属性を使うと、外部ファイルのテキストを参照できます。
 
+:::tip
+
+ドキュメントディレクトリ内のファイルをコード例としてのみ使う場合は、ファイル名を `_` で始めてください（例：`_demo.tsx`）。Rspress はデフォルトで、こうしたファイルを[ルーティングから除外](./components.mdx#routing-convention)します。
+
+:::
+
 ### 相対パス \{#relative-paths}
 
 `./` または `../` で始まる相対パスを使うと、現在の MDX ファイルを基準にファイルを参照できます。
@@ -125,12 +131,6 @@ export const greeting = 'Hello';
 ````
 
 たとえば、プロジェクトのルートが `/project` の場合、`<root>/src/components/Button.tsx` は `/project/src/components/Button.tsx` に解決されます。
-
-:::tip
-
-外部ファイルのコードブロックは、[ルーティング規約](./components.mdx#routing-convention)と組み合わせて使うのが一般的です。ファイル名は `_` で始めてください。
-
-:::
 
 ## 記法による行ハイライト \{#notation-line-highlight}
 

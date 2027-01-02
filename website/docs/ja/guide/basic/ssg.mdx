@@ -6,7 +6,7 @@ description: ビルド時にページを静的 HTML に事前レンダリング�
 
 ## SSG とは \{#what-is-ssg}
 
-SSG（Static Site Generation）とは、ユーザーがアクセスしたときではなく、**ビルド時**にページを HTML ファイルへ事前レンダリングすることです。
+SSG（Static Site Generation、静的サイト生成）とは、ユーザーがアクセスしたときではなく、**ビルド時**にページを HTML ファイルへ事前レンダリングすることです。
 
 **SSG の利点：**
 
@@ -28,6 +28,10 @@ Rspress は、モードによって異なるレンダリング方式を使用し
 | 重視する点       | デバッグ、HMR                                | パフォーマンス、SEO                          |
 | プレビュー方法   | 開発サーバーに直接アクセス                   | `rspress preview`                            |
 
+:::tip
+dev モードでは動くのに build モードでエラーになる場合、多くは SSG が Node.js 環境でレンダリングを行い、`window` や `document` などのブラウザ API にアクセスできないことが原因です。後述の[「よくある問題と解決方法」](#common-issues-and-solutions)を参照してください。
+:::
+
 ### dev モード \{#dev-mode}
 
 ```bash
@@ -35,10 +39,6 @@ rspress dev
 ```
 
 dev モードでは、事前レンダリングを行わない**純粋なクライアントサイドレンダリング（CSR）**を使用します。これにより、反復の速さとホットモジュールリプレースメント（HMR）を優先します。
-
-:::tip
-dev モードでは動くのに build モードでエラーになる場合、多くは SSG が Node.js 環境でレンダリングを行い、`window` や `document` などのブラウザ API にアクセスできないことが原因です。後述の[「よくある問題と解決方法」](#common-issues-and-solutions)を参照してください。
-:::
 
 ### build モード \{#build-mode}
 

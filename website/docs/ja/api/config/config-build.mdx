@@ -103,7 +103,7 @@ export default defineConfig({
   builderConfig: {
     plugins: [
       pluginOpenGraph({
-        title: 'マイサイト',
+        title: '私のサイト',
         type: 'website',
         // ...オプション
       }),
@@ -131,14 +131,14 @@ export default defineConfig({
 });
 ```
 
-### デフォルト設定 \{#default-config}
+## 最終的な設定をデバッグする \{#debug-the-full-configuration}
 
-Rspack または Rsbuild のデフォルト設定を確認するには、`DEBUG=rsbuild` を付けて `rspress dev` または `rspress build` を実行します。
+`DEBUG=rsbuild` を付けて `rspress dev` または `rspress build` を実行すると、`builderConfig` での変更も含めた Rsbuild と Rspack の最終的な設定を確認できます。
 
 ```bash
 DEBUG=rsbuild rspress dev
 ```
 
-実行すると、`doc_build` ディレクトリに `rsbuild.config.js` が作成されます。このファイルには `builderConfig` 全体の内容が含まれます。
+ターミナルに設定ファイルのパスが表示されます。デフォルトでは、開発サーバーは `doc_build/.rsbuild/` に `rsbuild.config.mjs` と `rspack.config.web.mjs` を書き出します。本番ビルドでは、`rsbuild.config.web.mjs` や `rsbuild.config.node.mjs` のように、環境ごとに別のファイルが生成されることがあります。
 
 > Rsbuild のデバッグについて詳しくは、[Rsbuild - デバッグモード](https://rsbuild.rs/guide/debug/debug-mode)を参照してください。

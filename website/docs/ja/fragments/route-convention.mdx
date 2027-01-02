@@ -3,22 +3,25 @@ import { Border } from '../../components/Border';
 
 [ドキュメントディレクトリ](/api/config/config-basic#root)では、MDX フラグメントや React コンポーネントを [route.exclude](/api/config/config-basic#routeexclude) でルーティングから除外する必要があります。便宜のため、[route.excludeConvention](/api/config/config-basic#routeexcludeconvention) により「\_」で始まるファイルはデフォルトで除外されます。
 
-ドキュメントディレクトリの外にある隣接ディレクトリにコンポーネントを置くこともできます。例：
+コンポーネントはドキュメントディレクトリの外に置くこともできます。この例では `docs` と `components` が同じ階層にあるため、ルーティングから除外する必要があるのは `_button.mdx` だけです。
 
 ```tree
-docs
-├── _button.mdx
-└── index.mdx
-components
-└── button.tsx
+my-project
+├── docs
+│   ├── index.mdx
+│   └── _button.mdx
+└── components
+    └── button.tsx
 ```
+
+`docs/index.mdx` からは、同じディレクトリのフラグメントを `./_button.mdx`、1 つ上の階層のコンポーネントを `../components/button` で参照します。
 
 <Tabs>
 <Tab label="docs/index.mdx">
 
 ```mdx
 import ButtonFragment from './_button.mdx';
-import Button from '../../components/button';
+import Button from '../components/button';
 
 <ButtonFragment />
 <Button />

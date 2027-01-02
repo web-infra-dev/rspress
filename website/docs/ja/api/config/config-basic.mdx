@@ -80,7 +80,7 @@ export default defineConfig({
 import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
-  title: 'マイサイト',
+  title: '私のサイト',
 });
 ```
 
@@ -177,8 +177,8 @@ export default defineConfig({
     {
       lang: 'en',
       label: 'English',
-      title: 'マイサイト',
-      description: 'サイトの説明',
+      title: 'My Site',
+      description: 'My site description',
     },
     {
       lang: 'zh',
@@ -857,6 +857,18 @@ export default defineConfig({
 `route.cleanUrls` は生成されるリンクで優先する URL の形式を決めるもので、
 `route.cleanUrlsRedirect` はブラウザのアドレスバーだけを正規化します。
 
+ブラウザの URL の正規化を無効にするには、`cleanUrlsRedirect` を `false` に設定します。
+
+```js
+import { defineConfig } from '@rspress/core';
+
+export default defineConfig({
+  route: {
+    cleanUrlsRedirect: false,
+  },
+});
+```
+
 :::warning クライアント側での代替手段です
 
 このオプションは、リクエストされたページの HTML とクライアントランタイムが読み込まれた後に動作します。
@@ -866,6 +878,16 @@ export default defineConfig({
 返す必要があります。可能であれば、サーバー側のリダイレクトを使用してください。
 
 :::
+
+たとえば、`/zh/guide/start/introduction.html` と
+`/zh/guide/start/introduction/index.html` は、どちらも
+`/zh/guide/start/introduction` に一致します。最終的な URL は、ロケールのプレフィックスを保ったまま、設定した
+`cleanUrls` の形式に従います。
+
+正規 URL の形式は Cloudflare の
+[HTML の処理](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)に合わせています。
+ただし、Cloudflare がサーバー側で HTTP リダイレクトを行うのに対し、このオプションは
+ブラウザ上の URL を更新するだけです。
 
 #### `cleanUrls: true` の場合 \{#with-cleanurls-true}
 
@@ -902,28 +924,6 @@ export default defineConfig({
 | `/folder/`           | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
 | `/folder/index`      | `/folder/`     | `replaceState` で `/folder/index.html` に更新 |
 | `/folder/index.html` | `/folder/`     | 更新なし                                      |
-
-たとえば、`/zh/guide/start/introduction.html` と
-`/zh/guide/start/introduction/index.html` は、どちらも
-`/zh/guide/start/introduction` に一致します。最終的な URL は、ロケールのプレフィックスを保ったまま、設定した
-`cleanUrls` の形式に従います。
-
-正規 URL の形式は Cloudflare の
-[HTML の処理](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)に合わせています。
-ただし、Cloudflare がサーバー側で HTTP リダイレクトを行うのに対し、このオプションは
-ブラウザ上の URL を更新するだけです。
-
-ブラウザの URL の正規化を無効にするには、`cleanUrlsRedirect` を `false` に設定します。
-
-```js
-import { defineConfig } from '@rspress/core';
-
-export default defineConfig({
-  route: {
-    cleanUrlsRedirect: false,
-  },
-});
-```
 
 ### route.localeRedirect
 
