@@ -1,0 +1,4 @@
+[
+  { "type": "dir-section-header", "name": "start", "label": "gettingStarted" },
+  { "type": "dir-section-header", "name": "basic", "label": "features" }
+]

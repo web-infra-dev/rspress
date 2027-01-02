@@ -1,0 +1,16 @@
+[
+  {
+    "text": "الدليل",
+    "link": "/guide/start/introduction",
+    "activeMatch": "/guide/start/"
+  },
+  {
+    "text": "الميزات",
+    "link": "/guide/basic/auto-nav-sidebar",
+    "activeMatch": "/guide/basic/"
+  },
+  {
+    "text": "الإصدارات",
+    "link": "https://github.com/web-infra-dev/rspress/releases"
+  }
+]
